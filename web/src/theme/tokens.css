@@ -1,0 +1,41 @@
+:root {
+  --ink: #1d1d1d;
+  --muted: #6b6862;
+  --line: #ebe8e1;
+  --page: #ffffff;
+  --sidebar: #fbfbf9;
+  --sidebar-active: #efede7;
+  --salmon: #f9b5a2;
+  --butter: #f6e08d;
+  --pink: #f7cee0;
+  --sky: #b6d5f4;
+  --mint: #e6f2e9;
+  --stone: #f1efe9;
+  --blue-panel: #f4f8ff;
+  --blue-edge: #dce8fa;
+  --pink-panel: #fff5f3;
+  --pink-edge: #fbe0d9;
+  --cream-panel: #fffdf1;
+  --cream-edge: #f5edc4;
+  --plain-panel: #fcfcfe;
+  --running: #2f8f5b;
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: "DM Sans", system-ui, sans-serif;
+  --mono: "DM Mono", ui-monospace, monospace;
+  --radius-small: 8px;
+  --radius: 10px;
+  --radius-large: 16px;
+  --touch: 44px;
+}
+
+.tone-sky { background: var(--sky); }
+.tone-salmon { background: var(--salmon); }
+.tone-pink { background: var(--pink); }
+.tone-butter { background: var(--butter); }
+.tone-mint { background: var(--mint); }
+.tone-lilac { background: #dcd3f5; }
+.tone-stone { background: var(--stone); }
+.panel-blue { background: var(--blue-panel); border-color: var(--blue-edge); }
+.panel-pink { background: var(--pink-panel); border-color: var(--pink-edge); }
+.panel-cream { background: var(--cream-panel); border-color: var(--cream-edge); }
+.panel-plain { background: var(--plain-panel); border-color: var(--line); }

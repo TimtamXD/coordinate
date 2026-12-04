@@ -5,7 +5,7 @@ use crate::platform::errors::{HouseholdError, HouseholdResult, invalid};
 use crate::platform::ids::{new_id, new_secret};
 
 const PERSON_COLOURS: [&str; 6] = [
-    "#3d74b8", "#c4692a", "#2f8f5b", "#8a4fb8", "#b8434f", "#1f8a8a",
+    "sky", "salmon", "pink", "butter", "mint", "lilac",
 ];
 
 impl Household {

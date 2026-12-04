@@ -1,7 +1,6 @@
 /server/target
 /web/node_modules
 /web/dist/*
-!/web/dist/.gitkeep
 /web/test-results
 /web/playwright-report
 /.check
