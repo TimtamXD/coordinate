@@ -1,0 +1,7 @@
+{
+  "threshold": 3,
+  "minTokens": 60,
+  "reporters": ["console"],
+  "ignore": ["**/node_modules/**", "**/dist/**", "**/target/**"],
+  "format": ["typescript", "tsx", "rust"]
+}
