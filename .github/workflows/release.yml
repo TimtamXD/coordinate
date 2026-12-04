@@ -15,7 +15,7 @@ jobs:
           - { runner: ubuntu-latest, asset: coordinate-linux-x64, binary: coordinate }
           - { runner: ubuntu-24.04-arm, asset: coordinate-linux-arm64, binary: coordinate }
           - { runner: macos-latest, asset: coordinate-macos-arm64, binary: coordinate }
-          - { runner: macos-13, asset: coordinate-macos-x64, binary: coordinate }
+          - { runner: macos-15-intel, asset: coordinate-macos-x64, binary: coordinate }
           - { runner: windows-latest, asset: coordinate-windows-x64.exe, binary: coordinate.exe }
     runs-on: ${{ matrix.runner }}
     steps:

@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use chrono::{Days, Months, NaiveDateTime};
+use chrono::{Datelike, Days, Months, NaiveDateTime};
 
 use super::model::{Cadence, Chore, FairShare};
 
@@ -12,6 +12,16 @@ pub fn next_occurrence(cadence: Cadence, starts_at: NaiveDateTime) -> Option<Nai
         Cadence::Fortnightly => starts_at.checked_add_days(Days::new(14)),
         Cadence::Monthly => starts_at.checked_add_months(Months::new(1)),
     }
+}
+
+pub fn next_monthly(first_starts_at: NaiveDateTime, starts_at: NaiveDateTime) -> NaiveDateTime {
+    let months_since_first = (starts_at.year() - first_starts_at.year()) * 12
+        + starts_at.month() as i32
+        - first_starts_at.month() as i32;
+    let months_ahead = u32::try_from(months_since_first + 1).unwrap_or(1);
+    first_starts_at
+        .checked_add_months(Months::new(months_ahead))
+        .unwrap_or(starts_at)
 }
 
 pub fn fair_share(chores: &[Chore]) -> Vec<FairShare> {

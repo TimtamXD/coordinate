@@ -27,6 +27,11 @@ impl Household {
                 "That change was already undone".into(),
             ));
         }
+        if store::has_newer_live_change(&connection, &entry)? {
+            return Err(HouseholdError::Conflict(
+                "Something newer changed this too. Undo that first".into(),
+            ));
+        }
         match &entry.before_body {
             Some(before) => save_body(&connection, entry.record_kind, &entry.record_id, before)?,
             None => delete_body(&connection, entry.record_kind, &entry.record_id)?,

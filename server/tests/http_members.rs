@@ -130,3 +130,14 @@ async fn a_new_key_stops_the_old_one_working() {
         (StatusCode::UNAUTHORIZED, StatusCode::OK)
     );
 }
+
+#[tokio::test]
+async fn agent_sign_in_discovery_paths_are_not_found_rather_than_the_dashboard() {
+    let home = TestHome::set_up().await;
+
+    let reply = home
+        .anonymous("GET", "/.well-known/oauth-protected-resource", None)
+        .await;
+
+    assert_eq!(reply.status, StatusCode::NOT_FOUND);
+}

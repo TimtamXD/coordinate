@@ -16,6 +16,7 @@ fn vacuum_on_saturday() -> Chore {
         starts_at: Some(moment("2026-12-05 09:00")),
         done_at: None,
         created_by: "alex".into(),
+        first_starts_at: None,
     }
 }
 
@@ -69,4 +70,16 @@ fn a_finished_one_off_chore_is_left_out_of_the_calendar() {
     let feed = calendar_feed("Alex's chores", &[finished]);
 
     assert!(!feed.contains("BEGIN:VEVENT"));
+}
+
+#[test]
+fn a_monthly_chore_on_the_31st_falls_on_the_last_day_of_shorter_months() {
+    let mut chore = vacuum_on_saturday();
+    chore.cadence = Cadence::Monthly;
+    chore.starts_at = Some(moment("2027-01-31 18:00"));
+    chore.first_starts_at = Some(moment("2027-01-31 18:00"));
+
+    let feed = calendar_feed("Alex's chores", &[chore]);
+
+    assert!(feed.contains("RRULE:FREQ=MONTHLY;BYMONTHDAY=28,29,30,31;BYSETPOS=-1\r\n"));
 }

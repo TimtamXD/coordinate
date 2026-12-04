@@ -4,9 +4,7 @@ use crate::household::Household;
 use crate::platform::errors::{HouseholdError, HouseholdResult, invalid};
 use crate::platform::ids::{new_id, new_secret};
 
-const PERSON_COLOURS: [&str; 6] = [
-    "sky", "salmon", "pink", "butter", "mint", "lilac",
-];
+const PERSON_COLOURS: [&str; 6] = ["sky", "salmon", "pink", "butter", "mint", "lilac"];
 
 impl Household {
     pub fn home_status(&self) -> HouseholdResult<HomeStatus> {

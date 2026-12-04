@@ -41,3 +41,21 @@ test("an empty pantry says so and suggests what to tell your agent", async ({ pa
 
   await expect(page.getByText("Nothing in the pantry yet")).toBeVisible();
 });
+
+test("undoing an older change after a newer one explains why it can't", async ({ page }) => {
+  await setUpHome(page);
+  await page.getByRole("link", { name: "Fridge & house" }).click();
+  await page.getByRole("button", { name: "Add item" }).click();
+  await page.getByLabel("Item", { exact: true }).fill("Eggs");
+  await page.getByLabel("How much").fill("12");
+  await page.getByRole("button", { name: "Add to fridge" }).click();
+  await page.getByRole("button", { name: "One less Eggs" }).click();
+  await expect(page.getByRole("row", { name: /Eggs/ })).toContainText("11");
+  await page.getByRole("button", { name: "One less Eggs" }).click();
+  await expect(page.getByRole("row", { name: /Eggs/ })).toContainText("10");
+  await page.getByRole("link", { name: "Home" }).click();
+
+  await page.getByRole("button", { name: "Undo Eggs now 11" }).click();
+
+  await expect(page.getByRole("status")).toContainText("Undo that first");
+});

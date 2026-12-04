@@ -12,6 +12,7 @@
 ## Milestone 2: talk to other apps
 
 - Link Todoist per person, so chores assigned to them also appear in their Todoist.
+- Google Calendar: push chores into each person's Google Calendar (its servers can't fetch a link from a home computer).
 - Two-way Google Calendar: find free times for both people before suggesting a chore time.
 - "Tell Coordinate…" box on every page that hands the sentence to the person's agent.
 

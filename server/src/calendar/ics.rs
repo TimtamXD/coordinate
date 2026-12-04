@@ -1,9 +1,10 @@
-use chrono::{Duration, NaiveDateTime};
+use chrono::{Datelike, Duration, NaiveDateTime};
 
 use crate::chores::model::{Cadence, Chore};
 
 const LINE_END: &str = "\r\n";
 const ICS_TIME: &str = "%Y%m%dT%H%M%S";
+const SHORTEST_MONTH_DAYS: u32 = 28;
 
 pub fn calendar_feed(calendar_name: &str, chores: &[Chore]) -> String {
     let mut lines = vec![
@@ -35,21 +36,35 @@ fn chore_event(chore: &Chore) -> Vec<String> {
         format!("DTEND:{}", ics_time(ends_at)),
         format!("SUMMARY:{}", escape_text(&chore.title)),
     ];
-    if let Some(rule) = repeat_rule(chore.cadence) {
+    if let Some(rule) = repeat_rule(chore) {
         event.push(format!("RRULE:{rule}"));
     }
     event.push("END:VEVENT".to_string());
     event
 }
 
-fn repeat_rule(cadence: Cadence) -> Option<&'static str> {
-    match cadence {
-        Cadence::Once => None,
-        Cadence::Daily => Some("FREQ=DAILY"),
-        Cadence::Weekly => Some("FREQ=WEEKLY"),
-        Cadence::Fortnightly => Some("FREQ=WEEKLY;INTERVAL=2"),
-        Cadence::Monthly => Some("FREQ=MONTHLY"),
+fn repeat_rule(chore: &Chore) -> Option<String> {
+    let rule = match chore.cadence {
+        Cadence::Once => return None,
+        Cadence::Daily => "FREQ=DAILY".to_string(),
+        Cadence::Weekly => "FREQ=WEEKLY".to_string(),
+        Cadence::Fortnightly => "FREQ=WEEKLY;INTERVAL=2".to_string(),
+        Cadence::Monthly => monthly_rule(chore.first_starts_at.or(chore.starts_at)?.day()),
+    };
+    Some(rule)
+}
+
+fn monthly_rule(anchor_day: u32) -> String {
+    if anchor_day <= SHORTEST_MONTH_DAYS {
+        return "FREQ=MONTHLY".to_string();
     }
+    let possible_days: Vec<String> = (SHORTEST_MONTH_DAYS..=anchor_day)
+        .map(|day| day.to_string())
+        .collect();
+    format!(
+        "FREQ=MONTHLY;BYMONTHDAY={};BYSETPOS=-1",
+        possible_days.join(",")
+    )
 }
 
 fn ics_time(moment: NaiveDateTime) -> String {

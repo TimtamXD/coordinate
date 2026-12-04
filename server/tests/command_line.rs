@@ -19,7 +19,8 @@ fn running_with_no_words_starts_the_dashboard_on_the_usual_port() {
         Ok(Command::Start(StartOptions {
             port: 7420,
             data_folder: home().join(".coordinate"),
-            opens_browser: true
+            opens_browser: true,
+            is_shared_on_network: false
         }))
     );
 }
@@ -79,4 +80,30 @@ fn an_unknown_word_is_refused_with_help() {
     let command = parse_command(&words("explode"), home());
 
     assert!(command.is_err_and(|message| message.contains("coordinate")));
+}
+
+#[test]
+fn sharing_on_the_home_network_is_off_unless_asked_for() {
+    let command = parse_command(&words(""), home());
+
+    assert!(matches!(
+        command,
+        Ok(Command::Start(StartOptions {
+            is_shared_on_network: false,
+            ..
+        }))
+    ));
+}
+
+#[test]
+fn sharing_on_the_home_network_can_be_turned_on() {
+    let command = parse_command(&words("--share"), home());
+
+    assert!(matches!(
+        command,
+        Ok(Command::Start(StartOptions {
+            is_shared_on_network: true,
+            ..
+        }))
+    ));
 }

@@ -9,8 +9,16 @@ const INDEX_PAGE: &str = "index.html";
 #[folder = "../web/dist/"]
 struct WebAssets;
 
+const NOT_DASHBOARD_PREFIXES: [&str; 3] = [".well-known/", "api/", "mcp"];
+
 pub async fn serve_dashboard(uri: Uri) -> Response {
     let wanted = uri.path().trim_start_matches('/');
+    if NOT_DASHBOARD_PREFIXES
+        .iter()
+        .any(|prefix| wanted.starts_with(prefix))
+    {
+        return StatusCode::NOT_FOUND.into_response();
+    }
     asset_response(wanted)
         .or_else(|| asset_response(INDEX_PAGE))
         .unwrap_or_else(missing_dashboard)

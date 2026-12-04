@@ -37,7 +37,12 @@ pub fn home_folder() -> PathBuf {
 
 async fn start(options: StartOptions) -> Result<(), String> {
     let database = open_database(&options.data_folder)?;
-    let address = SocketAddr::from(([127, 0, 0, 1], options.port));
+    let listening_on = if options.is_shared_on_network {
+        [0, 0, 0, 0]
+    } else {
+        [127, 0, 0, 1]
+    };
+    let address = SocketAddr::from((listening_on, options.port));
     let listener = tokio::net::TcpListener::bind(address)
         .await
         .map_err(|problem| {
@@ -50,6 +55,12 @@ async fn start(options: StartOptions) -> Result<(), String> {
     let dashboard_address = format!("http://localhost:{}", options.port);
     println!("Coordinate is running at {dashboard_address}");
     println!("Agents connect to {dashboard_address}/mcp. Press Ctrl+C to stop.");
+    if options.is_shared_on_network {
+        println!(
+            "Shared on your home network: others open http://<this computer's name or address>:{}",
+            options.port
+        );
+    }
     if options.opens_browser {
         open_in_browser(&dashboard_address);
     }

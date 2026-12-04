@@ -3,7 +3,7 @@
 A household control room that runs on your own computer. Plan chores between the people you live with, keep track of what's in the fridge and the house, and let any AI agent (Claude, ChatGPT, Grok, or anything that speaks [MCP](https://modelcontextprotocol.io)) read and change it for you.
 
 - **Chores**: who does what, when. A week grid per person, repeating chores, and a fair-share count.
-- **Calendars**: every person gets a private calendar link for Google, Apple or Outlook calendar.
+- **Calendars**: every person gets a private calendar link to subscribe to from Apple Calendar, Outlook or Thunderbird on the same network. Google Calendar fetches links from its own servers, so it can't reach a computer at home yet (see the plan).
 - **Fridge and house**: what you have, what to use soon, what's running low, and a shared shopping list.
 - **Agents**: each person connects their own agent with their own key. Voice notes (from Wispr Flow or any dictation app) land in the inbox, and every change shows up with an undo.
 
@@ -33,7 +33,7 @@ coordinate
 
 Your browser opens at <http://localhost:7420>. Name your home, add your name, and you're in. Invite the people you live with from **People & agents**: each gets a key to paste when they open Coordinate and into their AI agent.
 
-Options: `coordinate --port 8080`, `coordinate --no-open`, `coordinate --data <folder>`.
+Options: `coordinate --port 8080`, `coordinate --no-open`, `coordinate --data <folder>`, and `coordinate --share` to let phones and laptops on your home network open it too (everyone still needs their own key).
 
 ## Connect an AI agent
 

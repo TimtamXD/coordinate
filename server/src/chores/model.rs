@@ -21,6 +21,8 @@ pub struct Chore {
     pub starts_at: Option<NaiveDateTime>,
     pub done_at: Option<NaiveDateTime>,
     pub created_by: String,
+    #[serde(default)]
+    pub first_starts_at: Option<NaiveDateTime>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

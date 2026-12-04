@@ -74,3 +74,15 @@ pub fn mark_undone(
     )?;
     Ok(())
 }
+
+pub fn has_newer_live_change(
+    connection: &Connection,
+    entry: &ActivityEntry,
+) -> HouseholdResult<bool> {
+    let newer: i64 = connection.query_row(
+        "SELECT COUNT(*) FROM activity WHERE record_id = ?1 AND undone_at IS NULL AND rowid > (SELECT rowid FROM activity WHERE id = ?2)",
+        params![entry.record_id, entry.id],
+        |row| row.get(0),
+    )?;
+    Ok(newer > 0)
+}

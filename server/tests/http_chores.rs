@@ -202,3 +202,20 @@ async fn a_made_up_calendar_link_is_not_found() {
 
     assert_eq!(feed.status, StatusCode::NOT_FOUND);
 }
+
+#[tokio::test]
+async fn a_monthly_chore_on_the_31st_ticked_off_twice_is_back_on_the_31st_in_march() {
+    let home = TestHome::set_up().await;
+    let created = home
+        .as_alex("POST", "/api/chores", Some(json!({"title": "Pay rent", "cadence": "monthly", "starts_at": "2027-01-31T09:00:00"})))
+        .await;
+    let chore_id = created.body["id"].as_str().expect("chore id");
+
+    home.as_alex("POST", &format!("/api/chores/{chore_id}/done"), None)
+        .await;
+    let reply = home
+        .as_alex("POST", &format!("/api/chores/{chore_id}/done"), None)
+        .await;
+
+    assert_eq!(reply.body["starts_at"], json!("2027-03-31T09:00:00"));
+}

@@ -6,6 +6,7 @@ pub const HELP: &str = "Usage:
   coordinate                 start the dashboard and open it
   coordinate --port 8080     start on another port
   coordinate --no-open       start without opening the browser
+  coordinate --share         let phones and laptops on your home network open it too
   coordinate --data <folder> keep the household data somewhere else
   coordinate mcp --key <key> talk MCP over standard input (for desktop AI apps)";
 
@@ -14,6 +15,7 @@ pub struct StartOptions {
     pub port: u16,
     pub data_folder: PathBuf,
     pub opens_browser: bool,
+    pub is_shared_on_network: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -28,6 +30,7 @@ pub fn parse_command(words: &[String], home: PathBuf) -> Result<Command, String>
         port: DEFAULT_PORT,
         data_folder: home.join(DATA_FOLDER_NAME),
         opens_browser: true,
+        is_shared_on_network: false,
     };
     let mut key: Option<String> = None;
     let mut wants_mcp = false;
@@ -38,6 +41,7 @@ pub fn parse_command(words: &[String], home: PathBuf) -> Result<Command, String>
             "mcp" => wants_mcp = true,
             "--version" => return Ok(Command::Version),
             "--no-open" => options.opens_browser = false,
+            "--share" => options.is_shared_on_network = true,
             "--port" => {
                 options.port = value_after(word, remaining.next())?
                     .parse()

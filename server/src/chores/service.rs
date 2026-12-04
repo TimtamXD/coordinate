@@ -2,7 +2,7 @@ use chrono::NaiveDate;
 
 use super::model::{Cadence, Chore, FairShare};
 use super::requests::{ChoreChanges, ChoreDraft, DayRange};
-use super::schedule::{fair_share, next_occurrence};
+use super::schedule::{fair_share, next_monthly, next_occurrence};
 use crate::activity::service::TrackedRecord;
 use crate::household::Household;
 use crate::members::model::Actor;
@@ -15,10 +15,10 @@ const DEFAULT_CHORE_MINUTES: u32 = 30;
 
 impl Household {
     pub fn chores(&self, range: DayRange) -> HouseholdResult<Vec<Chore>> {
-        if let (Some(from), Some(to)) = (range.from, range.to) {
-            if to < from {
-                return invalid("The end of the week is before its start");
-            }
+        if let (Some(from), Some(to)) = (range.from, range.to)
+            && to < from
+        {
+            return invalid("The end of the week is before its start");
         }
         let chores: Vec<Chore> = load_all(&self.database.lock(), RecordKind::Chore)?;
         let mut in_range: Vec<Chore> = chores
@@ -60,6 +60,7 @@ impl Household {
             starts_at: draft.starts_at,
             done_at: None,
             created_by: actor.member.id.clone(),
+            first_starts_at: draft.starts_at,
         };
         self.store_chore(actor, &chore, format!("Added chore: {}", chore.title))?;
         Ok(chore)
@@ -81,7 +82,10 @@ impl Household {
         }
         chore.cadence = changes.cadence.unwrap_or(chore.cadence);
         chore.minutes = changes.minutes.unwrap_or(chore.minutes);
-        chore.starts_at = changes.starts_at.or(chore.starts_at);
+        if changes.starts_at.is_some() {
+            chore.starts_at = changes.starts_at;
+            chore.first_starts_at = changes.starts_at;
+        }
         self.store_chore(actor, &chore, format!("Changed chore: {}", chore.title))?;
         Ok(chore)
     }
@@ -90,7 +94,7 @@ impl Household {
         let mut chore = self.chore(chore_id)?;
         match chore
             .starts_at
-            .and_then(|starts_at| next_occurrence(chore.cadence, starts_at))
+            .and_then(|starts_at| next_time_for(&chore, starts_at))
         {
             Some(next_time) => chore.starts_at = Some(next_time),
             None => chore.done_at = Some(self.clock.now()),
@@ -126,6 +130,13 @@ impl Household {
             },
             chore,
         )
+    }
+}
+
+fn next_time_for(chore: &Chore, starts_at: chrono::NaiveDateTime) -> Option<chrono::NaiveDateTime> {
+    match (chore.cadence, chore.first_starts_at) {
+        (Cadence::Monthly, Some(first_starts_at)) => Some(next_monthly(first_starts_at, starts_at)),
+        _ => next_occurrence(chore.cadence, starts_at),
     }
 }
 

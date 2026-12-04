@@ -1,7 +1,7 @@
 use chrono::NaiveDateTime;
 use coordinate::chores::model::Cadence;
 use coordinate::chores::model::Chore;
-use coordinate::chores::schedule::{fair_share, next_occurrence};
+use coordinate::chores::schedule::{fair_share, next_monthly, next_occurrence};
 
 fn moment(text: &str) -> NaiveDateTime {
     NaiveDateTime::parse_from_str(text, "%Y-%m-%d %H:%M").expect("test time")
@@ -17,6 +17,7 @@ fn chore_for(assignee: &str, minutes: u32) -> Chore {
         starts_at: Some(moment("2026-12-05 09:00")),
         done_at: None,
         created_by: "alex".into(),
+        first_starts_at: None,
     }
 }
 
@@ -87,4 +88,17 @@ fn unassigned_chores_are_left_out_of_the_fair_share() {
     let shares = fair_share(&[unassigned]);
 
     assert!(shares.is_empty());
+}
+
+#[test]
+fn a_monthly_chore_from_the_31st_goes_back_to_the_31st_after_a_short_month() {
+    let first = moment("2027-01-31 18:00");
+
+    let february = next_monthly(first, moment("2027-01-31 18:00"));
+    let march = next_monthly(first, february);
+
+    assert_eq!(
+        (february, march),
+        (moment("2027-02-28 18:00"), moment("2027-03-31 18:00"))
+    );
 }
