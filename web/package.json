@@ -10,7 +10,8 @@
     "lint": "eslint src tests",
     "test": "vitest run --reporter=dot",
     "e2e": "playwright test --reporter=dot --trace off",
-    "duplication": "jscpd src ../server/src --silent"
+    "duplication": "jscpd src ../server/src --config .jscpd.json --silent",
+    "check": "../scripts/check.sh"
   },
   "dependencies": {
     "react": "^19.3.1",
