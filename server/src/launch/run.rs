@@ -1,0 +1,80 @@
+use std::fs;
+use std::io::{stdin, stdout};
+use std::net::SocketAddr;
+use std::path::{Path, PathBuf};
+use std::process::Command as Process;
+
+use super::command_line::{Command, StartOptions};
+use crate::app::build_app;
+use crate::household::Household;
+use crate::mcp::stdio::serve_stdio;
+use crate::platform::clock::SystemClock;
+use crate::platform::database::Database;
+
+const DATABASE_FILE: &str = "household.db";
+
+pub async fn run(command: Command) -> Result<(), String> {
+    match command {
+        Command::Version => {
+            println!("coordinate {}", env!("CARGO_PKG_VERSION"));
+            Ok(())
+        }
+        Command::Mcp { key, data_folder } => {
+            let household = Household::new(open_database(&data_folder)?, SystemClock);
+            serve_stdio(&household, &key, stdin().lock(), stdout().lock())
+                .map_err(|problem| problem.to_string())
+        }
+        Command::Start(options) => start(options).await,
+    }
+}
+
+pub fn home_folder() -> PathBuf {
+    std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("."))
+}
+
+async fn start(options: StartOptions) -> Result<(), String> {
+    let database = open_database(&options.data_folder)?;
+    let address = SocketAddr::from(([127, 0, 0, 1], options.port));
+    let listener = tokio::net::TcpListener::bind(address)
+        .await
+        .map_err(|problem| {
+            format!(
+                "Port {} is busy ({problem}). Try: coordinate --port {}",
+                options.port,
+                options.port + 1
+            )
+        })?;
+    let dashboard_address = format!("http://localhost:{}", options.port);
+    println!("Coordinate is running at {dashboard_address}");
+    println!("Agents connect to {dashboard_address}/mcp. Press Ctrl+C to stop.");
+    if options.opens_browser {
+        open_in_browser(&dashboard_address);
+    }
+    axum::serve(listener, build_app(database, SystemClock))
+        .await
+        .map_err(|problem| problem.to_string())
+}
+
+fn open_database(data_folder: &Path) -> Result<Database, String> {
+    fs::create_dir_all(data_folder)
+        .map_err(|problem| format!("Can't create {}: {problem}", data_folder.display()))?;
+    Database::open(&data_folder.join(DATABASE_FILE)).map_err(|problem| problem.to_string())
+}
+
+fn open_in_browser(address: &str) {
+    let launched = if cfg!(target_os = "windows") {
+        Process::new("cmd")
+            .args(["/C", "start", "", address])
+            .spawn()
+    } else if cfg!(target_os = "macos") {
+        Process::new("open").arg(address).spawn()
+    } else {
+        Process::new("xdg-open").arg(address).spawn()
+    };
+    if launched.is_err() {
+        println!("Open {address} in your browser.");
+    }
+}

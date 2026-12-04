@@ -1,0 +1,50 @@
+use axum::extract::State;
+use axum::http::{HeaderMap, StatusCode};
+use axum::response::{IntoResponse, Response};
+use axum::routing::post;
+use axum::{Json, Router};
+use serde_json::Value;
+
+use super::protocol::{PARSE_ERROR, RpcRequest, failure};
+use super::session::{answer, client_name};
+use crate::household::Household;
+use crate::http::errors::ApiError;
+use crate::platform::errors::HouseholdError;
+
+pub fn routes() -> Router<Household> {
+    Router::new().route("/mcp", post(handle))
+}
+
+async fn handle(
+    State(household): State<Household>,
+    headers: HeaderMap,
+    body: String,
+) -> Result<Response, ApiError> {
+    let key = bearer_from(&headers).ok_or(HouseholdError::Unauthorised)?;
+    let actor = household.actor_for_key(&key, household.agent_for_key(&key))?;
+    let Ok(request) = serde_json::from_str::<RpcRequest>(&body) else {
+        return Ok(Json(failure(
+            Value::Null,
+            PARSE_ERROR,
+            "That wasn't a JSON-RPC request",
+        ))
+        .into_response());
+    };
+    if let Some(agent_name) = client_name(&request) {
+        household.remember_agent(&key, agent_name);
+    }
+    Ok(match answer(&household, &actor, request) {
+        Some(reply) => Json(reply).into_response(),
+        None => StatusCode::ACCEPTED.into_response(),
+    })
+}
+
+fn bearer_from(headers: &HeaderMap) -> Option<String> {
+    let value = headers
+        .get(axum::http::header::AUTHORIZATION)?
+        .to_str()
+        .ok()?;
+    value
+        .strip_prefix("Bearer ")
+        .map(|key| key.trim().to_string())
+}
