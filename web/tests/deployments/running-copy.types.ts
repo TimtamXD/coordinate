@@ -3,4 +3,4 @@ export interface RunningCopy {
   stop: () => void;
 }
 
-export type Deployment = "home" | "vercel";
+export type Deployment = "home" | "vercel" | "aws";

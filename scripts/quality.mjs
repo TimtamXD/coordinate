@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const MAXIMUM_LINES = 300;
-const SCANNED_FOLDERS = ["web/src", "web/tests", "server/src", "server/tests", "scripts"];
+const SCANNED_FOLDERS = ["web/src", "web/tests", "server/src", "server/tests", "aws", "scripts"];
 const SCANNED_EXTENSIONS = new Set([".ts", ".tsx", ".rs", ".mjs", ".css"]);
 const ALLOWED_COMMENT = /(why:|eslint-disable|@ts-expect-error|Arrange|Act|Assert)/;
 const COMMENT = /^\s*(\/\/|\/\*)/;

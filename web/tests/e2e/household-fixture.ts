@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { freePort, temporaryFolder, waitUntilAnswering } from "../deployments/local-processes";
 import type { Deployment, RunningCopy } from "../deployments/running-copy.types";
+import { startAwsCopy } from "../deployments/aws/aws-stand-in";
 import { startVercelCopy } from "../deployments/vercel/vercel-stand-in";
 
 const serverBinary = process.env.COORDINATE_BINARY ?? path.resolve(import.meta.dirname, "../../../server/target/release/coordinate");
@@ -23,7 +24,7 @@ async function startHomeCopy(): Promise<RunningCopy> {
   };
 }
 
-const START_COPY: Record<Deployment, () => Promise<RunningCopy>> = { home: startHomeCopy, vercel: startVercelCopy };
+const START_COPY: Record<Deployment, () => Promise<RunningCopy>> = { home: startHomeCopy, vercel: startVercelCopy, aws: startAwsCopy };
 
 export const PASSWORD = "correct horse battery staple";
 

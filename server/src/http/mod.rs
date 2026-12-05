@@ -3,6 +3,7 @@ pub mod activity_routes;
 pub mod agent_routes;
 pub mod auth;
 pub mod avatar_routes;
+pub mod behind_cloudfront;
 pub mod calendar_routes;
 pub mod caller;
 pub mod chores_routes;
