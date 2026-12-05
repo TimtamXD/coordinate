@@ -1,5 +1,5 @@
 .sidebar-add { margin: 0 0 10px; justify-content: center; gap: 6px; display: inline-flex; align-items: center; }
-.tab-add { border: 0; font: 600 11px var(--sans); cursor: pointer; }
+.tab-add { border: 0; padding: 0; font: 600 11px var(--sans); cursor: pointer; }
 .quick-add-kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .quick-add-kind { min-height: 52px; border: 2px solid transparent; border-radius: 14px; font-weight: 600; color: var(--ink); }
 .quick-add-kind[aria-pressed="true"] { border-color: var(--ink); }
