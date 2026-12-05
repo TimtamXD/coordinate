@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { AccountOverview } from "../api/account.types";
 import { onProblem } from "../api/problems";
+import { JoinHousehold } from "../households/JoinHousehold";
+import { forgetInvite, pendingInvite } from "../households/invite/pendingInvite";
 import { NoLongerIn } from "../households/NoLongerIn";
 import { WhereYouLive } from "../households/WhereYouLive";
 import { chooseHousehold, chosenHouseholdId } from "../session/householdChoice";
@@ -20,6 +22,7 @@ function currentHousehold(overview: AccountOverview) {
 export function SignedInApp({ overview, onChanged, onSignOut }: SignedInAppProps) {
   const [isChoosingAnother, setIsChoosingAnother] = useState(false);
   const [lostHousehold, setLostHousehold] = useState<string | null>(null);
+  const [invitedCode, setInvitedCode] = useState(pendingInvite);
   const current = currentHousehold(overview);
   const currentId = current?.id;
   useEffect(() => {
@@ -33,6 +36,10 @@ export function SignedInApp({ overview, onChanged, onSignOut }: SignedInAppProps
   };
   if (lostHousehold) {
     return <NoLongerIn householdName={lostHousehold} onContinue={() => { setLostHousehold(null); onChanged(); }} />;
+  }
+  if (invitedCode) {
+    const declineInvite = () => { forgetInvite(); setInvitedCode(null); };
+    return <JoinHousehold invitedCode={invitedCode} onBack={declineInvite} onOpen={(householdId) => { setInvitedCode(null); open(householdId); }} />;
   }
   if (!current || isChoosingAnother) {
     return <WhereYouLive yourName={overview.name} onOpen={open} onSignOut={onSignOut} onBack={current ? () => setIsChoosingAnother(false) : undefined} />;

@@ -4,6 +4,7 @@ import { Field } from "../ui/Field";
 import { ProblemNote } from "../ui/Note";
 import { TextLink } from "../ui/TextLink";
 import { useSubmit } from "../ui/useSubmit";
+import { InvitedNote } from "../households/invite/InvitedNote";
 import { AuthLayout } from "./AuthLayout";
 import type { AuthScreen } from "./authScreens.types";
 
@@ -21,6 +22,7 @@ export function SignUpPage({ onRecoveryCode, onOpen }: SignUpPageProps) {
   });
   return (
     <AuthLayout title="Make your Coordinate account">
+      <InvitedNote />
       <form className="form" onSubmit={submit}>
         <Field label="Your name" name="name" autoComplete="name" required />
         <Field label="Email" name="email" type="email" autoComplete="email" required />

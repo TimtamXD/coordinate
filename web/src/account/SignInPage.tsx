@@ -4,6 +4,7 @@ import { Field } from "../ui/Field";
 import { ProblemNote } from "../ui/Note";
 import { TextLink } from "../ui/TextLink";
 import { useSubmit } from "../ui/useSubmit";
+import { InvitedNote } from "../households/invite/InvitedNote";
 import { AuthLayout } from "./AuthLayout";
 import type { AuthScreen } from "./authScreens.types";
 
@@ -19,6 +20,7 @@ export function SignInPage({ onSignedIn, onOpen }: SignInPageProps) {
   });
   return (
     <AuthLayout title="Welcome back">
+      <InvitedNote />
       <form className="form" onSubmit={submit}>
         <Field label="Email" name="email" type="email" autoComplete="email" required />
         <Field label="Password" name="password" type="password" autoComplete="current-password" required />

@@ -17,8 +17,8 @@ function ShareTheCode({ started, onOpen }: { started: StartedHousehold; onOpen: 
   const name = started.household.name;
   return (
     <AuthLayout title={`${name} is ready`}>
-      <p className="muted">Give this code to the people you live with. They sign up, choose Join, and type it in.</p>
-      <JoinCode code={started.join_code} />
+      <p className="muted">Invite the people you live with. The invite has a link that fills in the code for them.</p>
+      <JoinCode code={started.join_code} householdName={name} />
       <p className="muted">Works for 7 days. Make a new one any time from People & agents.</p>
       <Button isStrong onClick={() => onOpen(started.household.id)}>Go to {name}</Button>
     </AuthLayout>
