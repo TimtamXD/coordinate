@@ -65,12 +65,17 @@ async fn members_cannot_remove_anyone() {
 }
 
 #[tokio::test]
-async fn agents_cannot_remove_anyone_even_with_an_owners_key() {
+async fn a_members_agent_cannot_remove_anyone() {
     let home = TestHome::set_up().await;
-    let (sam_id, _sam_key) = home.invite_sam().await;
+    let (_, sam_key) = home.invite_sam().await;
 
     let reply = home
-        .as_alex("DELETE", &format!("/api/members/{sam_id}"), None)
+        .with_key(
+            &sam_key,
+            "DELETE",
+            &format!("/api/members/{}", home.alex_id),
+            None,
+        )
         .await;
 
     assert_eq!(reply.status, StatusCode::FORBIDDEN);

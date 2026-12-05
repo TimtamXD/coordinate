@@ -28,3 +28,27 @@ pub fn tool_text(reply: &Value) -> String {
         .unwrap_or_default()
         .to_string()
 }
+
+pub struct ToolAnswer {
+    pub is_error: bool,
+    pub text: String,
+}
+
+impl ToolAnswer {
+    pub fn json(&self) -> Value {
+        serde_json::from_str(&self.text)
+            .unwrap_or_else(|_| panic!("tool answer was not JSON: {}", self.text))
+    }
+
+    pub fn field(&self, path: &[&str]) -> String {
+        text_at(&self.json(), path)
+    }
+}
+
+pub async fn agent_uses(app: &Router, key: &str, tool: &str, arguments: Value) -> ToolAnswer {
+    let reply = send(app, "POST", "/mcp", Some(key), Some(call(tool, arguments))).await;
+    ToolAnswer {
+        is_error: reply.body["result"]["isError"] == json!(true),
+        text: tool_text(&reply.body),
+    }
+}

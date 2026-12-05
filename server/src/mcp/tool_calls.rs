@@ -4,8 +4,8 @@ use serde_json::Value;
 
 use super::arguments::{
     AddChoreArguments, AddItemsArguments, ChangeAmountArguments, ChangeChoreArguments,
-    ChoreArguments, EntryArguments, NameArguments, NoteArguments, PlaceArguments, RangeArguments,
-    UndoArguments,
+    ChoreArguments, EntryArguments, ItemArguments, NameArguments, NoteArguments, PlaceArguments,
+    RangeArguments, UndoArguments,
 };
 use crate::chores::requests::{ChoreChanges, ChoreDraft, DayRange};
 use crate::household::Household;
@@ -41,6 +41,12 @@ pub async fn call_tool(
                 .finish_chore(actor, &parse::<ChoreArguments>(arguments)?.chore_id)
                 .await?,
         ),
+        "remove_chore" => {
+            household
+                .remove_chore(actor, &parse::<ChoreArguments>(arguments)?.chore_id)
+                .await?;
+            "Removed.".to_string()
+        }
         "fair_share" => as_text(
             &household
                 .fair_share(day_range(parse::<RangeArguments>(arguments)?))
@@ -76,6 +82,12 @@ async fn call_inventory_tool(
                 .await?,
         ),
         "change_amount" => as_text(&change_amount(household, actor, parse(arguments)?).await?),
+        "remove_item" => {
+            household
+                .remove_item(actor, &parse::<ItemArguments>(arguments)?.item_id)
+                .await?;
+            "Removed.".to_string()
+        }
         "what_needs_attention" => as_text(&household.items_needing_attention().await?),
         "list_shopping" => as_text(&household.shopping_list().await?),
         "add_to_shopping_list" => as_text(
@@ -119,6 +131,7 @@ async fn call_conversation_tool(
                 .await?;
             "Posted to the dashboard inbox.".to_string()
         }
+        "list_conversation_notes" => as_text(&household.notes().await?),
         "recent_changes" => as_text(&household.activity().await?),
         "undo_change" => as_text(
             &household
@@ -194,7 +207,7 @@ fn day_range(arguments: RangeArguments) -> DayRange {
     }
 }
 
-fn parse<T: DeserializeOwned>(arguments: Value) -> HouseholdResult<T> {
+pub(super) fn parse<T: DeserializeOwned>(arguments: Value) -> HouseholdResult<T> {
     let arguments = if arguments.is_null() {
         Value::Object(Default::default())
     } else {
@@ -205,6 +218,6 @@ fn parse<T: DeserializeOwned>(arguments: Value) -> HouseholdResult<T> {
     })
 }
 
-fn as_text<T: Serialize>(value: &T) -> String {
+pub(super) fn as_text<T: Serialize>(value: &T) -> String {
     serde_json::to_string_pretty(value).unwrap_or_default()
 }

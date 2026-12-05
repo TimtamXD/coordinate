@@ -1,24 +1,24 @@
 use serde_json::{Value, json};
 
+use super::agent_context::AgentContext;
+use super::household_tool_calls::call_household_tool;
 use super::protocol::{
     INVALID_PARAMS, METHOD_NOT_FOUND, RpcRequest, SUPPORTED_PROTOCOL_VERSIONS, failure, success,
     tool_reply,
 };
 use super::tool_calls::{ToolOutcome, call_tool};
 use super::tool_catalogue::household_tools;
-use crate::household::Household;
-use crate::members::model::Actor;
 
 const SERVER_NAME: &str = "coordinate";
 const INSTRUCTIONS: &str = "Coordinate is a household's shared dashboard. Use it to plan chores between people, keep the fridge and house inventory, keep a shopping list, and post conversation notes. Every change shows in the dashboard with an undo.";
 
-pub async fn answer(household: &Household, actor: &Actor, request: RpcRequest) -> Option<Value> {
+pub async fn answer(context: &AgentContext, request: RpcRequest) -> Option<Value> {
     let id = request.id?;
     let reply = match request.method.as_str() {
         "initialize" => success(id, initialize_result(&request.params)),
         "ping" => success(id, json!({})),
         "tools/list" => success(id, json!({ "tools": household_tools() })),
-        "tools/call" => call(household, actor, id, &request.params).await,
+        "tools/call" => call(context, id, &request.params).await,
         _ => failure(id, METHOD_NOT_FOUND, "Coordinate doesn't offer that method"),
     };
     Some(reply)
@@ -50,10 +50,23 @@ fn initialize_result(params: &Value) -> Value {
     })
 }
 
-async fn call(household: &Household, actor: &Actor, id: Value, params: &Value) -> Value {
+async fn outcome(
+    context: &AgentContext,
+    tool_name: &str,
+    arguments: Value,
+) -> crate::platform::errors::HouseholdResult<ToolOutcome> {
+    match call_household_tool(context, tool_name, arguments.clone()).await? {
+        ToolOutcome::UnknownTool => {
+            call_tool(&context.household, &context.actor, tool_name, arguments).await
+        }
+        answered => Ok(answered),
+    }
+}
+
+async fn call(context: &AgentContext, id: Value, params: &Value) -> Value {
     let tool_name = params["name"].as_str().unwrap_or_default();
     let arguments = params.get("arguments").cloned().unwrap_or(Value::Null);
-    match call_tool(household, actor, tool_name, arguments).await {
+    match outcome(context, tool_name, arguments).await {
         Ok(ToolOutcome::Answer(text)) => success(id, tool_reply(text, false)),
         Ok(ToolOutcome::UnknownTool) => failure(
             id,

@@ -1,10 +1,13 @@
 use serde_json::Value;
 use tokio::io::{AsyncBufRead, AsyncBufReadExt, AsyncWrite, AsyncWriteExt};
 
+use super::agent_context::AgentContext;
 use super::protocol::{PARSE_ERROR, RpcRequest, failure, success, tool_reply};
 use super::session::{answer, client_name};
 use crate::coordinate::Coordinate;
 use crate::platform::errors::HouseholdResult;
+
+const THIS_COMPUTER: &str = "this computer";
 
 pub async fn serve_stdio(
     coordinate: &Coordinate,
@@ -25,7 +28,13 @@ pub async fn serve_stdio(
                 match coordinate.agent_access(key).await {
                     Ok(mut access) => {
                         access.actor.agent = agent_name.clone().or(access.actor.agent);
-                        answer(&access.household, &access.actor, request).await
+                        let context = AgentContext {
+                            coordinate: coordinate.clone(),
+                            household: access.household,
+                            actor: access.actor,
+                            network: THIS_COMPUTER.into(),
+                        };
+                        answer(&context, request).await
                     }
                     Err(problem) => request
                         .id

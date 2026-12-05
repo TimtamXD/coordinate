@@ -160,6 +160,17 @@ impl TestHome {
         send(&self.app, method, path, None, body).await
     }
 
+    pub async fn alex_agent_uses(&self, tool: &str, arguments: Value) -> ToolAnswer {
+        agent_uses(&self.app, &self.alex_key, tool, arguments).await
+    }
+
+    pub async fn people_in_dashboard(&self) -> Value {
+        self.alex
+            .in_household(&self.household_id, "GET", "/api/members", None)
+            .await
+            .body
+    }
+
     pub async fn sam_joins(&self) -> Person {
         let sam = Person::signs_up(&self.app, "Sam").await;
         sam.joins_with(&self.join_code).await;

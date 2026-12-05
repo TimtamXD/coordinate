@@ -1,4 +1,7 @@
+pub mod agent_context;
 pub mod arguments;
+pub mod household_catalogue;
+pub mod household_tool_calls;
 pub mod http_route;
 pub mod protocol;
 pub mod session;

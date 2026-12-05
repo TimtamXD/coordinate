@@ -7,7 +7,6 @@ use super::auth::InHousehold;
 use super::caller::Caller;
 use super::errors::{ApiError, ApiResult};
 use crate::coordinate::Coordinate;
-use crate::households::management::require_dashboard;
 use crate::households::model::{ClaimRequest, ServerStatus};
 use crate::members::access::HouseholdAccess;
 use crate::members::model::{Member, MemberProfile, NewAgentKey};
@@ -38,7 +37,6 @@ async fn me(InHousehold(HouseholdAccess { household, actor }): InHousehold) -> J
 async fn new_key(
     InHousehold(HouseholdAccess { household, actor }): InHousehold,
 ) -> ApiResult<NewAgentKey> {
-    require_dashboard(&actor)?;
     Ok(Json(household.replace_key(&actor).await?))
 }
 

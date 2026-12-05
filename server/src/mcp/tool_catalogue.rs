@@ -1,10 +1,12 @@
 use serde_json::{Value, json};
 
+use super::household_catalogue::{account_tools, people_and_household_tools};
+
 const PLACES: [&str; 4] = ["fridge", "freezer", "pantry", "house"];
 const CADENCES: [&str; 5] = ["once", "daily", "weekly", "fortnightly", "monthly"];
 const LOCAL_TIME: &str = "Local household time, like 2026-12-05T09:00:00";
 
-fn tool(name: &str, description: &str, properties: Value, required: &[&str]) -> Value {
+pub(super) fn tool(name: &str, description: &str, properties: Value, required: &[&str]) -> Value {
     json!({
         "name": name,
         "description": description,
@@ -31,6 +33,8 @@ pub fn household_tools() -> Vec<Value> {
     let mut tools = chore_tools();
     tools.extend(inventory_tools());
     tools.extend(conversation_tools());
+    tools.extend(people_and_household_tools());
+    tools.extend(account_tools());
     tools
 }
 
@@ -63,6 +67,12 @@ fn chore_tools() -> Vec<Value> {
             "Add a chore, optionally giving it to someone at a time. It appears in their calendar. If they also want it in Todoist, use your Todoist tool too.",
             chore_fields,
             &["title"],
+        ),
+        tool(
+            "remove_chore",
+            "Remove a chore, by its id from list_chores. It can be undone.",
+            json!({ "chore_id": { "type": "string" } }),
+            &["chore_id"],
         ),
         tool(
             "change_chore",
@@ -122,6 +132,12 @@ fn inventory_tools() -> Vec<Value> {
             &["name", "change"],
         ),
         tool(
+            "remove_item",
+            "Remove an item, by its id from list_inventory. It can be undone.",
+            json!({ "item_id": { "type": "string" } }),
+            &["item_id"],
+        ),
+        tool(
             "what_needs_attention",
             "Food to use soon and things running low.",
             json!({}),
@@ -150,6 +166,12 @@ fn conversation_tools() -> Vec<Value> {
             "Post a transcript (for example from a voice note) and your summary to the dashboard inbox. Post it before making the changes it describes.",
             json!({ "transcript": { "type": "string" }, "summary": { "type": "string" } }),
             &["transcript"],
+        ),
+        tool(
+            "list_conversation_notes",
+            "Transcripts and summaries in the dashboard inbox, newest first.",
+            json!({}),
+            &[],
         ),
         tool(
             "recent_changes",

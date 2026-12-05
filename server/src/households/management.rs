@@ -11,7 +11,7 @@ use crate::platform::rows::stored_time;
 const OWNERS_ONLY: &str = "Only an owner can do that";
 
 pub fn require_owner(actor: &Actor) -> HouseholdResult<()> {
-    if actor.access == Access::Dashboard && actor.member.role == Role::Owner {
+    if actor.member.role == Role::Owner {
         Ok(())
     } else {
         Err(HouseholdError::Forbidden(OWNERS_ONLY.into()))
@@ -67,7 +67,6 @@ impl Household {
     }
 
     pub async fn leave(&self, actor: &Actor) -> HouseholdResult<()> {
-        require_dashboard(actor)?;
         let name = self.name().await?;
         let connection = self.database.lock().await;
         let transaction = connection.transaction().await?;
