@@ -1,6 +1,8 @@
 pub mod account_routes;
 pub mod activity_routes;
+pub mod agent_routes;
 pub mod auth;
+pub mod avatar_routes;
 pub mod calendar_routes;
 pub mod caller;
 pub mod chores_routes;
@@ -13,6 +15,7 @@ pub mod members_routes;
 pub mod notification_routes;
 pub mod oauth_routes;
 pub mod public_address;
+pub mod reminders_on_each_visit;
 pub mod request_log;
 pub mod same_site;
 pub mod session_cookie;

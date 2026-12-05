@@ -8,8 +8,10 @@ export interface Member {
   id: string;
   name: string;
   colour: string;
+  avatar: string;
   role: Role;
 }
+
 
 export interface MemberProfile extends Member {
   calendar_path: string;

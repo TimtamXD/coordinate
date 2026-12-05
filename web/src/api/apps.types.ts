@@ -11,11 +11,3 @@ export interface AppApproval {
   state: string | null;
   household_id: string;
 }
-
-export interface ConnectedApp {
-  id: string;
-  name: string;
-  returns_to: string;
-  connected_at: string;
-  last_used_at: string | null;
-}

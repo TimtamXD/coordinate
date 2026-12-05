@@ -1,17 +1,22 @@
 use chrono::NaiveDateTime;
 use libsql::{Connection, Row, params};
 
+use super::model::Account;
 use crate::platform::errors::HouseholdResult;
 use crate::platform::rows::{fetch_optional, stored_time, time_column};
 
 pub struct SessionRow {
-    pub account_id: String,
+    pub account: Account,
     pub last_seen_at: NaiveDateTime,
 }
 
 fn session_from_row(row: &Row) -> HouseholdResult<SessionRow> {
     Ok(SessionRow {
-        account_id: row.get(0)?,
+        account: Account {
+            id: row.get(0)?,
+            email: row.get(2)?,
+            name: row.get(3)?,
+        },
         last_seen_at: time_column(row, 1)?,
     })
 }
@@ -42,7 +47,7 @@ pub async fn session_with(
 ) -> HouseholdResult<Option<SessionRow>> {
     fetch_optional(
         connection,
-        "SELECT account_id, last_seen_at FROM sessions WHERE token_hash = ?1",
+        "SELECT sessions.account_id, sessions.last_seen_at, accounts.email, accounts.name FROM sessions JOIN accounts ON accounts.id = sessions.account_id WHERE sessions.token_hash = ?1",
         params![token_hash],
         session_from_row,
     )

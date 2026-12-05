@@ -183,10 +183,14 @@ impl PingHome {
             .await
     }
 
-    pub async fn time_passes_to(&self, text: &str) {
+    pub fn clock_reaches(&self, text: &str) {
         let target = moment(text);
         let now = coordinate::platform::clock::Clock::now(&self.clock);
         self.clock.move_on(target - now);
+    }
+
+    pub async fn time_passes_to(&self, text: &str) {
+        self.clock_reaches(text);
         let reply = Visit::new(&self.home.app)
             .send("GET", "/api/reminders/send-due", None)
             .await;

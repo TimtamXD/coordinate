@@ -153,10 +153,7 @@ impl Coordinate {
         if session.last_seen_at + SESSION_SEEN_EVERY < now {
             mark_seen(&connection, &token_hash, now).await?;
         }
-        account_with_id(&connection, &session.account_id)
-            .await?
-            .map(|stored| stored.account)
-            .ok_or(HouseholdError::Unauthorised)
+        Ok(session.account)
     }
 
     pub async fn sign_out(&self, token: &str) -> HouseholdResult<()> {

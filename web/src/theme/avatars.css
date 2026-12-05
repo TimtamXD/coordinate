@@ -1,0 +1,29 @@
+.avatar-art { flex: none; display: inline-block; vertical-align: middle; overflow: visible; }
+.avatar-small { width: 20px; height: 20px; }
+.avatar-row { width: 28px; height: 28px; }
+.avatar-large { width: 56px; height: 56px; }
+.avatar-tone-sky { --avatar-fill: var(--sky); }
+.avatar-tone-salmon { --avatar-fill: var(--salmon); }
+.avatar-tone-pink { --avatar-fill: var(--pink); }
+.avatar-tone-butter { --avatar-fill: var(--butter); }
+.avatar-tone-mint { --avatar-fill: var(--mint-strong); }
+.avatar-tone-lilac { --avatar-fill: var(--lilac); }
+.avatar-tone-stone { --avatar-fill: var(--stone); }
+.avatar-body { fill: var(--avatar-fill); }
+.avatar-soft-edge { stroke: var(--avatar-fill); stroke-width: 3; stroke-linejoin: round; }
+.avatar-ink { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.avatar-ink-fill { fill: var(--ink); }
+.avatar-glow { fill: var(--page); }
+.avatar-cheek { fill: var(--page); opacity: .55; }
+.avatar-leaf { fill: var(--running); }
+.row-who { display: inline-flex; align-items: center; gap: 10px; }
+.avatar-pair { position: relative; display: inline-block; flex: none; width: 40px; height: 34px; }
+.avatar-pair-badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--page); box-shadow: 0 0 0 2px var(--page); }
+.avatar-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.avatar-choice { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 6px; min-height: var(--touch); border: 2px solid var(--line); border-radius: var(--radius-large); cursor: pointer; font: 500 15px var(--sans); text-transform: capitalize; }
+.avatar-choice:hover { background: var(--sidebar); }
+.avatar-choice:active { transform: scale(.97); }
+.avatar-choice:has(input:checked) { border-color: var(--ink); background: var(--stone); }
+.avatar-choice:has(input:checked)::after { content: "✓" / ""; position: absolute; top: 6px; right: 8px; font-weight: 700; }
+.avatar-choice:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.avatar-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }

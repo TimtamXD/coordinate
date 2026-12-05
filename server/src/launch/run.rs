@@ -89,9 +89,7 @@ fn keep_sending_due_reminders(coordinate: Coordinate) {
         let mut every_minute = tokio::time::interval(REMINDER_CHECK_INTERVAL);
         loop {
             every_minute.tick().await;
-            if let Err(problem) = coordinate.send_due_reminders().await {
-                eprintln!("Couldn't send due reminders: {problem}");
-            }
+            coordinate.send_due_reminders_or_say_why().await;
         }
     });
 }
