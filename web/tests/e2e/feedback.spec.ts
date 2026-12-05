@@ -1,10 +1,10 @@
 import type { Page } from "@playwright/test";
-import { expect, setUpHome, test } from "./household-fixture";
+import { expect, openFeedbackPage, setUpHome, test } from "./household-fixture";
 import { walkFlow } from "./flows/walkFlow";
 
 async function openFeedback(page: Page): Promise<void> {
   await setUpHome(page);
-  await page.getByRole("link", { name: "Send feedback" }).click();
+  await openFeedbackPage(page);
 }
 
 const sentList = (page: Page) => page.getByRole("region", { name: "What you’ve sent" });
@@ -14,7 +14,7 @@ test("feedback is written, saved, listed with its kind, and can be deleted", asy
 
   await walkFlow(page, "send-feedback", [
     async () => {
-      await page.getByRole("link", { name: "Send feedback" }).click();
+      await openFeedbackPage(page);
       await expect(sentList(page)).toContainText("Nothing sent yet");
       await expect(page.getByRole("radio", { name: "Idea" })).toBeChecked();
     },

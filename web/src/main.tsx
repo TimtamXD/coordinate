@@ -8,6 +8,8 @@ import "@fontsource/dm-sans/latin-600.css";
 import "@fontsource/dm-mono/latin-400.css";
 import "./theme/tokens.css";
 import "./theme/components.css";
+import "./theme/navigation.css";
+import "./theme/phone.css";
 
 rememberInviteFromAddress();
 

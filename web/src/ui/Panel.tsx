@@ -6,12 +6,13 @@ interface PanelProps {
   tone: PanelTone;
   count?: number;
   action?: ReactNode;
+  id?: string;
   children: ReactNode;
 }
 
-export function Panel({ title, tone, count, action, children }: PanelProps) {
+export function Panel({ title, tone, count, action, id, children }: PanelProps) {
   return (
-    <section aria-label={title} className={`panel panel-${tone}`}>
+    <section id={id} aria-label={title} className={`panel panel-${tone}`}>
       <div className="panel-head">
         <h2 className="panel-title">
           {title} {count !== undefined && <span className="mono muted">{count}</span>}

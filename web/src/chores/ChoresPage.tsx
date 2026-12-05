@@ -10,6 +10,8 @@ import { NewChoreForm } from "./NewChoreForm";
 import { NotPlanned } from "./NotPlanned";
 import { buildWeekGrid } from "./weekGrid";
 import { WeekTable } from "./WeekTable";
+import { ChoreDayCards } from "./ChoreDayCards";
+import { AddButton } from "../ui/AddButton";
 
 async function loadWeek(monday: string) {
   const days = weekDays(monday);
@@ -29,17 +31,18 @@ export function ChoresPage() {
   };
   return (
     <>
-      <PageHeader kicker={`Week of ${monday}`} title="Chores this week" />
+      <PageHeader kicker={`Week of ${monday}`} title="Chores" />
       <div className="toolbar">
         <Button aria-label="Previous week" onClick={() => setMonday(shiftWeek(monday, -1))}>‹</Button>
         <Button onClick={() => setMonday(mondayOf(today))}>This week</Button>
         <Button aria-label="Next week" onClick={() => setMonday(shiftWeek(monday, 1))}>›</Button>
         <span className="spacer" />
-        <Button isStrong onClick={() => setIsAdding(!isAdding)}>New chore</Button>
+        <AddButton label="New chore" onClick={() => setIsAdding(!isAdding)} />
       </div>
-      {isAdding && <NewChoreForm members={members.value ?? []} onAdded={added} />}
+      {isAdding && <NewChoreForm members={members.value ?? []} onAdded={added} onCancel={() => setIsAdding(false)} />}
       {week.value?.isEmpty && <EmptyNote>No chores yet. Add one, or ask your agent: “Split the weekly chores between us.”</EmptyNote>}
       {week.value && <WeekTable grid={week.value} today={today} />}
+      {week.value && <ChoreDayCards grid={week.value} today={today} />}
       {week.value && (
         <div className="panels">
           <NotPlanned chores={week.value.notPlanned} />

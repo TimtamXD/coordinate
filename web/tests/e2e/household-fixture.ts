@@ -94,6 +94,15 @@ export async function setUpHome(page: Page, homeName = "Our place", yourName = "
   return startHouseholdNamed(page, homeName);
 }
 
+export async function openAccountMenu(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Your account and household" }).click();
+}
+
+export async function openFeedbackPage(page: Page): Promise<void> {
+  await openAccountMenu(page);
+  await page.getByRole("link", { name: /Send feedback/ }).click();
+}
+
 export async function newAgentKey(page: Page): Promise<string> {
   const householdId = await page.evaluate(() => localStorage.getItem("coordinate.household"));
   const reply = await page.request.post("/api/members/me/key", { headers: { "x-coordinate": "1", "x-coordinate-household": householdId ?? "" } });

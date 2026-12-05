@@ -1,0 +1,31 @@
+import { expect, openAccountMenu, setUpHome, test } from "./household-fixture";
+
+test("on a computer the sidebar uses the same place names as the phone", async ({ page }) => {
+  await setUpHome(page);
+
+  const sidebar = page.getByRole("navigation", { name: "Main" });
+
+  await expect(sidebar.getByRole("link")).toHaveText(["Today", "Chores", "Fridge & house", "People & agents"]);
+  await expect(page.getByRole("navigation", { name: "Places" })).toBeHidden();
+});
+
+test("on a computer the account menu holds feedback, your account and sign out", async ({ page }) => {
+  await setUpHome(page);
+
+  await openAccountMenu(page);
+  const menu = page.getByRole("dialog", { name: "Alex" });
+
+  await expect(menu.getByRole("link", { name: /Send feedback/ })).toBeVisible();
+  await expect(menu.getByRole("link", { name: /Your account/ })).toBeVisible();
+  await expect(menu.getByRole("button", { name: "Sign out" })).toBeVisible();
+});
+
+test("Your account in the account menu opens the account section of People & agents", async ({ page }) => {
+  await setUpHome(page);
+
+  await openAccountMenu(page);
+  await page.getByRole("link", { name: /Your account/ }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "People & agents" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Your account" })).toBeInViewport();
+});

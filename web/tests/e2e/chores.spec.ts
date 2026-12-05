@@ -36,7 +36,7 @@ test("a chore planned for today shows on the week grid and the home page", async
       await expect(page.getByRole("grid", { name: "This week" })).toContainText("Vacuum the lounge");
     },
     async () => {
-      await page.getByRole("link", { name: "Home" }).click();
+      await page.getByRole("link", { name: "Today" }).click();
       await expect(page.getByRole("region", { name: "Today’s chores" })).toContainText("Vacuum the lounge");
     },
   ]);
@@ -64,7 +64,7 @@ test("ticking off a chore can be undone", async ({ page }) => {
 
   await walkFlow(page, "tick-off-and-undo", [
     async () => {
-      await page.getByRole("link", { name: "Home" }).click();
+      await page.getByRole("link", { name: "Today" }).click();
       await expect(page.getByRole("region", { name: "Today’s chores" })).toContainText("Water the plants");
     },
     async () => {

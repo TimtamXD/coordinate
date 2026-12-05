@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { household } from "../api/household";
 import type { Cadence, ChoreDraft, Member } from "../api/household.types";
 import { ApiProblem } from "../api/problems";
-import { Button } from "../ui/Button";
+import { FormActions } from "../ui/FormActions";
 import { Field } from "../ui/Field";
 import { ProblemNote } from "../ui/Note";
 
@@ -25,7 +25,7 @@ function draftFrom(form: FormData): ChoreDraft {
   };
 }
 
-export function NewChoreForm({ members, onAdded }: { members: Member[]; onAdded: () => void }) {
+export function NewChoreForm({ members, onAdded, onCancel }: { members: Member[]; onAdded: () => void; onCancel: () => void }) {
   const [problem, setProblem] = useState<string | null>(null);
   const add = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -37,14 +37,14 @@ export function NewChoreForm({ members, onAdded }: { members: Member[]; onAdded:
     }
   };
   return (
-    <form className="form" onSubmit={add} aria-label="New chore">
+    <form className="form form-sheet" onSubmit={add} aria-label="New chore">
       <Field label="Chore" name="title" placeholder="Vacuum the lounge" />
       <label className="field">Who<select className="input" name="who"><option value="">Anyone</option>{members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}</select></label>
       <Field label="When" name="when" type="datetime-local" />
       <label className="field">Repeats<select className="input" name="cadence">{CADENCES.map((cadence) => <option key={cadence.value} value={cadence.value}>{cadence.label}</option>)}</select></label>
       <Field label="Minutes" name="minutes" type="number" min={1} placeholder="30" />
-      <Button type="submit" isStrong>Add chore</Button>
       {problem && <ProblemNote>{problem}</ProblemNote>}
+      <FormActions submitLabel="Add chore" onCancel={onCancel} />
     </form>
   );
 }
