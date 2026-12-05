@@ -95,19 +95,19 @@ pub async fn inbox_seen_at(
 pub async fn mark_inbox_seen(
     connection: &Connection,
     member_id: &str,
-    now: NaiveDateTime,
-    now_utc: DateTime<Utc>,
+    seen_up_to: DateTime<Utc>,
+    pings_up_to: NaiveDateTime,
 ) -> HouseholdResult<()> {
     connection
         .execute(
-            "INSERT INTO inbox_seen (member_id, seen_at) VALUES (?1, ?2) ON CONFLICT(member_id) DO UPDATE SET seen_at = excluded.seen_at",
-            params![member_id, stored_time(now_utc.naive_utc())],
+            "INSERT INTO inbox_seen (member_id, seen_at) VALUES (?1, ?2) ON CONFLICT(member_id) DO UPDATE SET seen_at = MAX(seen_at, excluded.seen_at)",
+            params![member_id, stored_time(seen_up_to.naive_utc())],
         )
         .await?;
     connection
         .execute(
-            "UPDATE pings SET read_at = ?2 WHERE to_member_id = ?1 AND read_at IS NULL",
-            params![member_id, stored_time(now)],
+            "UPDATE pings SET read_at = sent_at WHERE to_member_id = ?1 AND read_at IS NULL AND sent_at <= ?2",
+            params![member_id, stored_time(pings_up_to)],
         )
         .await?;
     Ok(())

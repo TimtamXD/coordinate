@@ -164,3 +164,28 @@ async fn a_chore_removed_after_its_reminder_leaves_the_rest_of_the_inbox_working
 
     assert_eq!(titles(&sams_inbox(&home).await), vec!["ping: Still here"]);
 }
+
+#[tokio::test]
+async fn a_ping_that_arrives_after_you_opened_the_inbox_stays_new() {
+    let home = PingHome::set_up().await;
+    home.alex_pings_sam("First").await;
+    let shown = sams_inbox(&home).await;
+    home.clock_reaches("2026-12-05 08:05");
+    home.alex_pings_sam("Second").await;
+
+    home.as_sam(
+        "POST",
+        "/api/notifications/inbox/seen",
+        Some(json!({"up_to": shown["items"][0]["at"]})),
+    )
+    .await;
+    let pings = home.as_sam("GET", "/api/pings", None).await.body;
+
+    assert_eq!(
+        (
+            sams_inbox(&home).await["new_count"].clone(),
+            text_at(&pings["for_you"][0], &["message"])
+        ),
+        (json!(1), "Second".to_string())
+    );
+}

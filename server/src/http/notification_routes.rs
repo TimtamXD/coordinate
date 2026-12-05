@@ -1,3 +1,4 @@
+use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, Path, State};
 use axum::http::StatusCode;
 use axum::routing::{delete, get, post};
@@ -8,10 +9,12 @@ use super::errors::{ApiError, ApiResult};
 use crate::coordinate::Coordinate;
 use crate::members::access::HouseholdAccess;
 use crate::notifications::model::{
-    BannerReach, DeviceRegistration, DeviceToForget, Inbox, NotificationSettings, PingDraft,
-    PingSent, PingsView, PushKey, Reminder, ReminderDraft, SettingsChange, TestSent,
+    BannerReach, DeviceRegistration, DeviceToForget, Inbox, InboxSeen, NotificationSettings,
+    PingDraft, PingSent, PingsView, PushKey, Reminder, ReminderDraft, SettingsChange, TestSent,
 };
+use crate::platform::errors::HouseholdError;
 
+const BAD_SEEN_BODY: &str = "Send up_to as a time, or nothing.";
 const LARGEST_NOTIFICATION_REQUEST_BYTES: usize = 8 * 1024;
 
 pub fn routes() -> Router<Coordinate> {
@@ -69,8 +72,17 @@ async fn inbox(InHousehold(HouseholdAccess { household, actor }): InHousehold) -
 
 async fn mark_inbox_seen(
     InHousehold(HouseholdAccess { household, actor }): InHousehold,
+    body: Bytes,
 ) -> Result<StatusCode, ApiError> {
-    household.mark_inbox_seen(&actor).await?;
+    let seen: InboxSeen = if body.is_empty() {
+        InboxSeen::default()
+    } else {
+        match serde_json::from_slice(&body) {
+            Ok(seen) => seen,
+            Err(_) => return Err(HouseholdError::Invalid(BAD_SEEN_BODY.into()).into()),
+        }
+    };
+    household.mark_inbox_seen(&actor, seen).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 

@@ -12,7 +12,8 @@ export function useInbox() {
       .then((inbox) => {
         if (!isCurrent) return;
         setLoad({ state: "loaded", inbox });
-        if (inbox.new_count > 0) void inboxApi.markSeen().catch(() => undefined);
+        const newest = inbox.items[0];
+        if (inbox.new_count > 0 && newest) void inboxApi.markSeen(newest.at).catch(() => undefined);
       })
       .catch(() => isCurrent && setLoad({ state: "failed" }));
     return () => {

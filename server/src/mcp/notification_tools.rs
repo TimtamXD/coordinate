@@ -5,7 +5,7 @@ use super::tool_calls::{ToolOutcome, as_text, parse};
 use super::tool_catalogue::tool;
 use crate::household::Household;
 use crate::members::model::Actor;
-use crate::notifications::model::{PingDraft, ReminderDraft, SettingsChange};
+use crate::notifications::model::{InboxSeen, PingDraft, ReminderDraft, SettingsChange};
 use crate::platform::errors::HouseholdResult;
 
 #[derive(Debug, Deserialize)]
@@ -65,8 +65,8 @@ pub fn catalogue() -> Vec<Value> {
         ),
         tool(
             "mark_notifications_seen",
-            "Mark everything in the inbox of the person you act for as seen: clears their bell and their pings on Today.",
-            json!({}),
+            "Mark the inbox of the person you act for as seen, up to the newest `at` you showed them (leave it out for everything until now): clears their bell and those pings on Today.",
+            json!({ "up_to": { "type": "string", "description": "The `at` of the newest item you showed them" } }),
             &[],
         ),
         tool(
@@ -145,7 +145,9 @@ pub async fn call(
         }
         "read_notifications" => as_text(&household.inbox(actor).await?),
         "mark_notifications_seen" => {
-            household.mark_inbox_seen(actor).await?;
+            household
+                .mark_inbox_seen(actor, parse::<InboxSeen>(arguments)?)
+                .await?;
             "Marked as seen.".to_string()
         }
         "set_reminder" => as_text(&set_reminder(household, actor, parse(arguments)?).await?),

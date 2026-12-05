@@ -28,5 +28,5 @@ export const notificationsApi = {
 
 export const inboxApi = {
   load: () => request<Inbox>("GET", "/api/notifications/inbox"),
-  markSeen: () => request<void>("POST", "/api/notifications/inbox/seen"),
+  markSeen: (upTo: string) => request<void>("POST", "/api/notifications/inbox/seen", { up_to: upTo }),
 };

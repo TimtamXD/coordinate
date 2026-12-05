@@ -3,7 +3,7 @@ use chrono::{DateTime, Duration, Utc};
 use super::inbox_store::{
     chore_reminders_in_inbox, inbox_seen_at, mark_inbox_seen, pings_in_inbox, reminders_in_inbox,
 };
-use super::model::{Inbox, InboxItem};
+use super::model::{Inbox, InboxItem, InboxSeen};
 use super::rules::KEPT_FOR_DAYS;
 use crate::household::Household;
 use crate::members::model::Actor;
@@ -34,15 +34,13 @@ impl Household {
         Ok(inbox_from(items, seen_at))
     }
 
-    pub async fn mark_inbox_seen(&self, actor: &Actor) -> HouseholdResult<()> {
+    pub async fn mark_inbox_seen(&self, actor: &Actor, seen: InboxSeen) -> HouseholdResult<()> {
+        let now_utc = self.clock.now_utc();
+        let seen_up_to = seen.up_to.map_or(now_utc, |up_to| up_to.min(now_utc));
+        let utc_to_local = whole_minutes(self.clock.now() - now_utc.naive_utc());
+        let pings_up_to = seen_up_to.naive_utc() + utc_to_local;
         let connection = self.database.lock().await;
-        mark_inbox_seen(
-            &connection,
-            &actor.member.id,
-            self.clock.now(),
-            self.clock.now_utc(),
-        )
-        .await
+        mark_inbox_seen(&connection, &actor.member.id, seen_up_to, pings_up_to).await
     }
 }
 

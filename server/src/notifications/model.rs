@@ -162,3 +162,9 @@ pub struct Inbox {
     pub new_count: usize,
     pub items: Vec<InboxItem>,
 }
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct InboxSeen {
+    pub up_to: Option<DateTime<Utc>>,
+}
