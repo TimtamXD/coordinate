@@ -18,3 +18,13 @@ path = "api/coordinate.rs"
 codegen-units = 1
 lto = "fat"
 opt-level = 3
+
+[profile.function-test]
+inherits = "dev"
+debug = false
+
+[profile.function-test.package.argon2]
+opt-level = 3
+
+[profile.function-test.package.blake2]
+opt-level = 3

@@ -1,38 +1,16 @@
 import { test as base, expect, type Browser, type Page } from "@playwright/test";
 import { spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
-import net from "node:net";
-import os from "node:os";
 import path from "node:path";
+import { freePort, temporaryFolder, waitUntilAnswering } from "../deployments/local-processes";
+import type { Deployment, RunningCopy } from "../deployments/running-copy.types";
+import { startVercelCopy } from "../deployments/vercel/vercel-stand-in";
 
 const serverBinary = process.env.COORDINATE_BINARY ?? path.resolve(import.meta.dirname, "../../../server/target/release/coordinate");
 
-interface RunningHousehold {
-  address: string;
-  stop: () => void;
-}
-
-async function freePort(): Promise<number> {
-  return new Promise((resolve) => {
-    const probe = net.createServer().listen(0, "127.0.0.1", () => {
-      const { port } = probe.address() as net.AddressInfo;
-      probe.close(() => resolve(port));
-    });
-  });
-}
-
-async function waitUntilAnswering(address: string): Promise<void> {
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    const answered = await fetch(`${address}/api/status`).then((response) => response.ok).catch(() => false);
-    if (answered) return;
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
-  throw new Error(`Coordinate never answered at ${address}`);
-}
-
-async function startHousehold(): Promise<RunningHousehold> {
+async function startHomeCopy(): Promise<RunningCopy> {
   const port = await freePort();
-  const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), "coordinate-e2e-"));
+  const dataFolder = temporaryFolder("e2e");
   const server: ChildProcess = spawn(serverBinary, ["--port", String(port), "--data", dataFolder, "--no-open"], { stdio: "ignore" });
   const address = `http://localhost:${port}`;
   await waitUntilAnswering(address);
@@ -44,6 +22,8 @@ async function startHousehold(): Promise<RunningHousehold> {
     },
   };
 }
+
+const START_COPY: Record<Deployment, () => Promise<RunningCopy>> = { home: startHomeCopy, vercel: startVercelCopy };
 
 export const PASSWORD = "correct horse battery staple";
 
@@ -119,9 +99,10 @@ export async function connectAgent(page: Page, address: string, agentName: strin
   return (tool, toolArguments = {}) => mcp({ method: "tools/call", params: { name: tool, arguments: toolArguments } });
 }
 
-export const test = base.extend<{ household: RunningHousehold }>({
-  household: async ({}, use) => {
-    const household = await startHousehold();
+export const test = base.extend<{ deployment: Deployment; household: RunningCopy }>({
+  deployment: ["home", { option: true }],
+  household: async ({ deployment }, use) => {
+    const household = await START_COPY[deployment]();
     await use(household);
     household.stop();
   },

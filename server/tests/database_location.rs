@@ -83,3 +83,44 @@ fn in_the_cloud_the_turso_settings_choose_the_database() {
         })
     );
 }
+
+#[test]
+fn in_the_cloud_a_file_address_uses_that_file_so_the_cloud_copy_can_be_tried_without_turso() {
+    let location = cloud_location_from_settings(Some("file:/tmp/our-place.db".into()), None);
+
+    assert_eq!(
+        location,
+        Ok(DatabaseLocation::LocalFile(PathBuf::from(
+            "/tmp/our-place.db"
+        )))
+    );
+}
+
+#[test]
+fn at_home_a_file_address_needs_no_turso_token() {
+    let location = location_from_settings(
+        Some("file:/srv/coordinate/household.db".into()),
+        None,
+        &home_data_folder(),
+    );
+
+    assert_eq!(
+        location,
+        Ok(DatabaseLocation::LocalFile(PathBuf::from(
+            "/srv/coordinate/household.db"
+        )))
+    );
+}
+
+#[test]
+fn an_empty_file_address_is_refused_instead_of_making_a_nameless_database() {
+    let location = cloud_location_from_settings(Some("file:".into()), None);
+
+    assert_eq!(
+        location,
+        Err(
+            "TURSO_DATABASE_URL file: addresses need a path, like file:/data/household.db"
+                .to_string()
+        )
+    );
+}
