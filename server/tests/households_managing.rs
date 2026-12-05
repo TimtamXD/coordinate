@@ -231,3 +231,27 @@ async fn an_owner_can_rename_the_household() {
 
     assert_eq!(account.body["households"][0]["name"], json!("The flat"));
 }
+
+#[tokio::test]
+async fn someone_removed_is_told_plainly_so_the_dashboard_can_say_so() {
+    let home = TestHome::set_up().await;
+    let sam = home.sam_joins().await;
+    let sam_id = sam.member_id_in(&home.household_id).await;
+    home.alex
+        .in_household(
+            &home.household_id,
+            "DELETE",
+            &format!("/api/members/{sam_id}"),
+            None,
+        )
+        .await;
+
+    let reply = sam
+        .in_household(&home.household_id, "GET", "/api/chores", None)
+        .await;
+
+    assert_eq!(
+        (reply.status, reply.body["code"].clone()),
+        (StatusCode::FORBIDDEN, json!("not_in_household"))
+    );
+}

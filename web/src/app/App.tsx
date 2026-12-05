@@ -1,23 +1,31 @@
-import { useState } from "react";
-import { household } from "../api/household";
-import { useResource } from "../api/useResource";
-import { savedKey } from "../session/keyStore";
-import { SetupPage } from "../setup/SetupPage";
+import { useEffect, useState } from "react";
+import { account } from "../api/account";
+import type { AccountOverview } from "../api/account.types";
+import { onProblem } from "../api/problems";
+import { SignedOutApp } from "../account/SignedOutApp";
+import { forgetHouseholdChoice } from "../session/householdChoice";
 import { ToastProvider } from "../ui/Toast";
-import { Shell } from "./Shell";
+import { SignedInApp } from "./SignedInApp";
+
+const NOT_LOADED_YET = undefined;
 
 export function App() {
-  const [hasKey, setHasKey] = useState(savedKey() !== null);
-  const status = useResource(household.status, String(hasKey));
-  if (status.isLoading) return null;
-  const isReady = status.value?.is_set_up && hasKey;
+  const [version, setVersion] = useState(0);
+  const [overview, setOverview] = useState<AccountOverview | null | undefined>(NOT_LOADED_YET);
+  const refresh = () => setVersion((current) => current + 1);
+  useEffect(() => {
+    account.overview().then(setOverview, () => setOverview(null));
+  }, [version]);
+  useEffect(() => onProblem((problem) => problem.kind === "signed_out" && setOverview(null)), []);
+  const signOut = async () => {
+    await account.signOut().catch(() => undefined);
+    forgetHouseholdChoice();
+    refresh();
+  };
+  if (overview === NOT_LOADED_YET) return null;
   return (
     <ToastProvider>
-      {isReady ? (
-        <Shell homeName={status.value?.home_name ?? "Home"} />
-      ) : (
-        <SetupPage isHomeSetUp={status.value?.is_set_up ?? false} onReady={() => setHasKey(true)} />
-      )}
+      {overview ? <SignedInApp overview={overview} onChanged={refresh} onSignOut={signOut} /> : <SignedOutApp onSignedIn={refresh} />}
     </ToastProvider>
   );
 }

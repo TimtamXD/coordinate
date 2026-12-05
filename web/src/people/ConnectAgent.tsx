@@ -1,44 +1,48 @@
 import { useState } from "react";
 import { household } from "../api/household";
-import type { TunnelStatus } from "../api/household.types";
-import { saveKey, savedKey } from "../session/keyStore";
+import type { Hosting, TunnelStatus } from "../api/household.types";
 import { Button } from "../ui/Button";
+import { CopyButton } from "../ui/CopyButton";
 import { Panel } from "../ui/Panel";
 import { ConnectGrok } from "./ConnectGrok";
 import { claudeCodeCommand, desktopAppConfig, mcpAddress } from "./agentSetup";
 
-function NewKeyButton({ onReplaced }: { onReplaced: () => void }) {
+const KEY_PLACEHOLDER = "YOUR-KEY";
+
+function MakeKey({ hasKey, onMade }: { hasKey: boolean; onMade: (key: string) => void }) {
   const [isAsking, setIsAsking] = useState(false);
-  const replace = async () => {
-    saveKey((await household.newKey()).key);
+  const make = async () => {
+    onMade((await household.newKey()).key);
     setIsAsking(false);
-    onReplaced();
   };
-  if (!isAsking) return <Button onClick={() => setIsAsking(true)}>New key…</Button>;
+  if (!isAsking) return <Button isStrong={!hasKey} onClick={() => setIsAsking(true)}>{hasKey ? "New key…" : "Make a key…"}</Button>;
   return (
     <div className="toolbar">
-      <span>Your agents stop working until you give them the new key.</span>
-      <Button isStrong onClick={replace}>Yes, make a new key</Button>
-      <Button onClick={() => setIsAsking(false)}>Keep my key</Button>
+      <span>Any key you made before for this household stops working. The new one shows only once.</span>
+      <Button isStrong onClick={make}>Make the key</Button>
+      <Button onClick={() => setIsAsking(false)}>Cancel</Button>
     </div>
   );
 }
 
-export function ConnectAgent({ tunnel }: { tunnel: TunnelStatus }) {
-  const [key, setKey] = useState(savedKey() ?? "");
+export function ConnectAgent({ tunnel, hosting }: { tunnel: TunnelStatus; hosting: Hosting }) {
+  const [madeKey, setMadeKey] = useState<string | null>(null);
+  const key = madeKey ?? KEY_PLACEHOLDER;
   const origin = window.location.origin;
+  const grokAddress: TunnelStatus = hosting === "cloud" ? { state: "ready", address: origin } : tunnel;
   return (
     <Panel title="Connect your AI agent" tone="pink">
-      <p>Each person has their own key, so Coordinate knows who asked. Works with Claude, ChatGPT, Grok or any agent that speaks MCP. Address: <span className="mono">{mcpAddress(origin)}</span></p>
+      <p>Your key belongs to you in this household only, so an agent can only ever see this household. Works with Claude, ChatGPT, Grok, Gemini or any agent that speaks MCP. Address: <span className="mono">{mcpAddress(origin)}</span></p>
+      <div className="toolbar">
+        <MakeKey hasKey={madeKey !== null} onMade={setMadeKey} />
+        {madeKey && <CopyButton label="Copy my key" text={madeKey} />}
+      </div>
+      {madeKey && <p className="muted">This key shows only now. Paste it into your agent, then you can leave this page.</p>}
       <div className="label">Claude Code</div>
       <pre className="code">{claudeCodeCommand(origin, key)}</pre>
       <div className="label">Claude Desktop and other desktop apps</div>
       <pre className="code">{desktopAppConfig(key)}</pre>
-      <div className="toolbar">
-        <Button onClick={() => navigator.clipboard?.writeText(key)}>Copy my key</Button>
-        <NewKeyButton onReplaced={() => setKey(savedKey() ?? "")} />
-      </div>
-      <ConnectGrok tunnel={tunnel} memberKey={key} />
+      <ConnectGrok tunnel={grokAddress} memberKey={key} />
     </Panel>
   );
 }

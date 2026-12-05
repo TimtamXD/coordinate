@@ -15,9 +15,9 @@ function journeysText(): string {
 const builtFlowIds = USER_FLOWS.filter((flow) => flow.isBuilt).map((flow) => flow.id);
 
 describe("the catalogue of user flows that the design canvas and the browser tests share", () => {
-  it("lists every flow the design canvas shows, from first run to feedback", () => {
+  it("lists every flow the design canvas shows, from signing up to feedback", () => {
     expect(USER_FLOWS.map((flow) => flow.id)).toEqual(expect.arrayContaining([
-      "set-up-a-home", "plan-a-chore", "tick-off-and-undo", "add-food", "invite-someone", "connect-grok", "send-feedback", "sign-up", "join-with-a-code",
+      "sign-up", "start-a-household", "plan-a-chore", "tick-off-and-undo", "add-food", "manage-household", "connect-grok", "send-feedback", "join-with-a-code",
     ]));
   });
 
@@ -30,7 +30,7 @@ describe("the catalogue of user flows that the design canvas and the browser tes
   });
 
   it.each(builtFlowIds)("has a browser journey that walks the %s flow", (flowId) => {
-    expect(journeysText()).toContain(`walkFlow(page, "${flowId}"`);
+    expect(journeysText()).toMatch(new RegExp(`walkFlow\\(\\w+, "${flowId}"`));
   });
 });
 
@@ -42,7 +42,12 @@ function serverToolNames(): string[] {
   return toolFiles.flatMap((source) => [...source.matchAll(/tool\(\s*"([a-z_]+)"/g)].map((match) => match[1]));
 }
 
-const agentTests = fs.readFileSync(path.join(SERVER, "tests/agent_flows.rs"), "utf8");
+const SERVER_TESTS = path.join(SERVER, "tests");
+const agentTests = fs
+  .readdirSync(SERVER_TESTS)
+  .filter((file) => file.startsWith("agent_flows"))
+  .map((file) => fs.readFileSync(path.join(SERVER_TESTS, file), "utf8"))
+  .join("\n");
 const builtFlows = USER_FLOWS.filter((flow) => flow.isBuilt);
 
 describe("what an AI agent can do in each flow", () => {

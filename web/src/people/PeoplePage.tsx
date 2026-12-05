@@ -5,7 +5,8 @@ import { useResource } from "../api/useResource";
 import { PageHeader } from "../ui/PageHeader";
 import { CalendarsAndApps } from "./CalendarsAndApps";
 import { ConnectAgent } from "./ConnectAgent";
-import { PeoplePanel } from "./PeoplePanel";
+import { HouseholdPeople } from "./HouseholdPeople";
+import { YourAccount } from "./YourAccount";
 
 const TUNNEL_CHECK_MILLISECONDS = 3000;
 
@@ -22,9 +23,10 @@ export function PeoplePage() {
   return (
     <>
       <PageHeader kicker="Settings" title="People & agents" />
-      <PeoplePanel members={members.value ?? []} onInvited={members.reload} />
-      <ConnectAgent tunnel={tunnel} />
+      <HouseholdPeople people={members.value ?? []} me={me.value} onPeopleChanged={members.reload} />
+      <ConnectAgent tunnel={tunnel} hosting={status.value?.hosting ?? "home"} />
       <CalendarsAndApps me={me.value} />
+      <YourAccount />
     </>
   );
 }

@@ -22,7 +22,7 @@ pub fn status_for(problem: &HouseholdError) -> StatusCode {
         HouseholdError::NotFound(_) | HouseholdError::NoMatch(_) => StatusCode::NOT_FOUND,
         HouseholdError::Conflict(_) => StatusCode::CONFLICT,
         HouseholdError::Unauthorised | HouseholdError::NotSignedIn(_) => StatusCode::UNAUTHORIZED,
-        HouseholdError::Forbidden(_) => StatusCode::FORBIDDEN,
+        HouseholdError::Forbidden(_) | HouseholdError::NotInHousehold => StatusCode::FORBIDDEN,
         HouseholdError::TooMany(_) | HouseholdError::Paused { .. } => StatusCode::TOO_MANY_REQUESTS,
         HouseholdError::Storage(_) | HouseholdError::Data(_) | HouseholdError::Corrupt(_) => {
             StatusCode::INTERNAL_SERVER_ERROR
@@ -41,6 +41,11 @@ impl IntoResponse for ApiError {
                 status,
                 [(RETRY_AFTER, retry_after_seconds.to_string())],
                 Json(json!({ "error": message, "retry_after_seconds": retry_after_seconds })),
+            )
+                .into_response(),
+            HouseholdError::NotInHousehold => (
+                status,
+                Json(json!({ "error": HouseholdError::NotInHousehold.to_string(), "code": "not_in_household" })),
             )
                 .into_response(),
             problem if status == StatusCode::INTERNAL_SERVER_ERROR => {

@@ -21,7 +21,7 @@ impl Coordinate {
     ) -> HouseholdResult<HouseholdAccess> {
         let member = member_for_account(&*self.database.lock().await, household_id, &account.id)
             .await?
-            .ok_or_else(|| HouseholdError::Forbidden("You're not in that household".into()))?;
+            .ok_or(HouseholdError::NotInHousehold)?;
         Ok(HouseholdAccess {
             household: self.household(&member.household_id),
             actor: Actor {

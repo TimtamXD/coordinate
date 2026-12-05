@@ -96,3 +96,9 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .feedback-words { white-space: pre-wrap; overflow-wrap: anywhere; }
 .feedback-delete { align-self: flex-start; }
 :is(input, textarea, button, a):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.check { display: flex; gap: 8px; align-items: center; }
+.dialog { border-color: var(--ink); }
+.switcher { position: relative; }
+.switcher-menu { display: flex; flex-direction: column; gap: 4px; padding: 8px; }
+.choices { display: grid; gap: 12px; }
+button.sidebar-home, button.sidebar-link { background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }

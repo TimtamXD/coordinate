@@ -14,6 +14,8 @@ pub enum HouseholdError {
     Unauthorised,
     #[error("{0}")]
     NotSignedIn(String),
+    #[error("You're not in that household")]
+    NotInHousehold,
     #[error("{0}")]
     Forbidden(String),
     #[error("{0}")]
