@@ -67,7 +67,7 @@ pub async fn call(
                 .await?;
             format!("Saved. {agent} now shows as {}.", pick.avatar)
         }
-        _ => return Ok(ToolOutcome::UnknownTool),
+        _ => return super::games_tools::call(household, actor, tool_name, arguments).await,
     };
     Ok(ToolOutcome::Answer(answer))
 }
