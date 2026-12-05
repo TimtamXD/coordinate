@@ -1,3 +1,5 @@
+use std::time::Instant;
+
 use serde_json::{Value, json};
 
 use super::agent_context::AgentContext;
@@ -8,6 +10,10 @@ use super::protocol::{
 };
 use super::tool_calls::{ToolOutcome, call_tool};
 use super::tool_catalogue::household_tools;
+use crate::event_log::labels::{UNKNOWN_TOOL, WORKED, problem_label};
+use crate::event_log::model::{EventKind, NewEvent, WhoAsked};
+use crate::http::request_log::milliseconds_since;
+use crate::platform::errors::HouseholdResult;
 
 const SERVER_NAME: &str = "coordinate";
 const INSTRUCTIONS: &str = "Coordinate is a household's shared dashboard. Use it to plan chores between people, keep the fridge and house inventory, keep a shopping list, and post conversation notes. Every change shows in the dashboard with an undo.";
@@ -54,7 +60,7 @@ async fn outcome(
     context: &AgentContext,
     tool_name: &str,
     arguments: Value,
-) -> crate::platform::errors::HouseholdResult<ToolOutcome> {
+) -> HouseholdResult<ToolOutcome> {
     match call_household_tool(context, tool_name, arguments.clone()).await? {
         ToolOutcome::UnknownTool => {
             call_tool(&context.household, &context.actor, tool_name, arguments).await
@@ -63,10 +69,46 @@ async fn outcome(
     }
 }
 
+fn logged_tool_name(tool_name: &str) -> String {
+    let is_offered = household_tools()
+        .iter()
+        .any(|tool| tool["name"].as_str() == Some(tool_name));
+    if is_offered { tool_name } else { UNKNOWN_TOOL }.to_string()
+}
+
+fn outcome_label(result: &HouseholdResult<ToolOutcome>) -> &'static str {
+    match result {
+        Ok(ToolOutcome::Answer(_)) => WORKED,
+        Ok(ToolOutcome::UnknownTool) => UNKNOWN_TOOL,
+        Err(problem) => problem_label(problem),
+    }
+}
+
+async fn logged_outcome(
+    context: &AgentContext,
+    tool_name: &str,
+    arguments: Value,
+) -> HouseholdResult<ToolOutcome> {
+    let started = Instant::now();
+    let result = outcome(context, tool_name, arguments).await;
+    context
+        .coordinate
+        .log_event(NewEvent {
+            kind: EventKind::ToolCall,
+            name: logged_tool_name(tool_name),
+            outcome: outcome_label(&result),
+            status: None,
+            duration_ms: milliseconds_since(started),
+            who_asked: WhoAsked::acting_in(context.household.id(), &context.actor),
+        })
+        .await;
+    result
+}
+
 async fn call(context: &AgentContext, id: Value, params: &Value) -> Value {
     let tool_name = params["name"].as_str().unwrap_or_default();
     let arguments = params.get("arguments").cloned().unwrap_or(Value::Null);
-    match outcome(context, tool_name, arguments).await {
+    match logged_outcome(context, tool_name, arguments).await {
         Ok(ToolOutcome::Answer(text)) => success(id, tool_reply(text, false)),
         Ok(ToolOutcome::UnknownTool) => failure(
             id,

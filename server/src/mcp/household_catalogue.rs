@@ -56,6 +56,12 @@ pub fn people_and_household_tools() -> Vec<Value> {
             json!({ "confirm_name": { "type": "string", "description": "The household's exact name, as the person typed it" } }),
             &["confirm_name"],
         ),
+        tool(
+            "read_event_log",
+            "Owners only. The last 30 days of this household's event log, newest first: each request and tool call with its outcome and how long it took. It never holds what people typed.",
+            json!({}),
+            &[],
+        ),
     ]
 }
 

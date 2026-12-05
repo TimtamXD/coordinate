@@ -1,12 +1,15 @@
 #![allow(dead_code)]
 
 mod clock;
+mod event_log;
 mod legacy;
 mod mcp;
 mod people;
 mod visit;
 
 pub use clock::*;
+#[allow(unused_imports)]
+pub use event_log::*;
 #[allow(unused_imports)]
 pub use legacy::*;
 pub use mcp::*;

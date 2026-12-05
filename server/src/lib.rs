@@ -5,6 +5,7 @@ pub mod attempts;
 pub mod calendar;
 pub mod chores;
 pub mod coordinate;
+pub mod event_log;
 pub mod feedback;
 pub mod household;
 pub mod households;

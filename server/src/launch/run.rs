@@ -7,6 +7,7 @@ use super::command_line::{Command, StartOptions};
 use super::tunnel::open_tunnel;
 use crate::app::router_for;
 use crate::coordinate::Coordinate;
+use crate::event_log::output::keep_standard_output_for_mcp;
 use crate::mcp::stdio::serve_stdio;
 use crate::platform::clock::SystemClock;
 use crate::platform::database::Database;
@@ -19,6 +20,7 @@ pub async fn run(command: Command) -> Result<(), String> {
             Ok(())
         }
         Command::Mcp { key, data_folder } => {
+            keep_standard_output_for_mcp();
             let coordinate = start_coordinate(open_database(&data_folder).await?).await?;
             let input = tokio::io::BufReader::new(tokio::io::stdin());
             serve_stdio(&coordinate, &key, input, tokio::io::stdout())

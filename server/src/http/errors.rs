@@ -4,6 +4,8 @@ use axum::http::header::RETRY_AFTER;
 use axum::response::{IntoResponse, Response};
 use serde_json::json;
 
+use crate::event_log::labels::problem_label;
+use crate::event_log::model::ProblemLabel;
 use crate::platform::errors::HouseholdError;
 
 const SERVER_TROUBLE: &str = "Something went wrong on the server. Try again in a moment.";
@@ -32,8 +34,16 @@ pub fn status_for(problem: &HouseholdError) -> StatusCode {
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        let status = status_for(&self.0);
-        match self.0 {
+        let label = ProblemLabel(problem_label(&self.0));
+        let mut response = response_for(self.0);
+        response.extensions_mut().insert(label);
+        response
+    }
+}
+
+fn response_for(problem: HouseholdError) -> Response {
+    let status = status_for(&problem);
+    match problem {
             HouseholdError::Paused {
                 message,
                 retry_after_seconds,
@@ -54,7 +64,6 @@ impl IntoResponse for ApiError {
             }
             problem => (status, Json(json!({ "error": problem.to_string() }))).into_response(),
         }
-    }
 }
 
 pub type ApiResult<T> = Result<Json<T>, ApiError>;

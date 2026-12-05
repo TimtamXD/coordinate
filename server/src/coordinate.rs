@@ -36,13 +36,15 @@ impl Coordinate {
             }
             _ => ServerSecret::from_text(&stored_secret(&database).await?),
         };
-        Ok(Coordinate {
+        let coordinate = Coordinate {
             database,
             clock: Arc::new(clock),
             secret,
             passwords: PasswordGuard::default(),
             tunnel: Arc::default(),
-        })
+        };
+        coordinate.log_startup().await;
+        Ok(coordinate)
     }
 
     pub fn hosting(&self) -> Hosting {

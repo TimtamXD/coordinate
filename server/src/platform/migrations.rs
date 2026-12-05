@@ -7,6 +7,7 @@ use super::secrets::fingerprint;
 
 const SCHEMA_BEFORE_ACCOUNTS: &str = include_str!("schema.sql");
 const ACCOUNTS_SCHEMA: &str = include_str!("schema_accounts.sql");
+const EVENT_LOG_SCHEMA: &str = include_str!("schema_event_log.sql");
 const VERSION_WITH_ACCOUNTS: i64 = 2;
 const DATA_TABLES: [&str; 5] = ["chores", "items", "shopping", "notes", "activity"];
 
@@ -50,6 +51,12 @@ async fn schema_version(connection: &Connection) -> HouseholdResult<i64> {
 }
 
 pub async fn bring_up_to_date(connection: &Connection, now: &str) -> HouseholdResult<()> {
+    bring_accounts_up_to_date(connection, now).await?;
+    connection.execute_batch(EVENT_LOG_SCHEMA).await?;
+    Ok(())
+}
+
+async fn bring_accounts_up_to_date(connection: &Connection, now: &str) -> HouseholdResult<()> {
     connection
         .execute_batch("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)")
         .await?;

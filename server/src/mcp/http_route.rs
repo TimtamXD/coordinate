@@ -2,13 +2,14 @@ use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
-use axum::{Json, Router};
+use axum::{Extension, Json, Router};
 use serde_json::Value;
 
 use super::agent_context::AgentContext;
 use super::protocol::{PARSE_ERROR, RpcRequest, failure};
 use super::session::{answer, client_name};
 use crate::coordinate::Coordinate;
+use crate::event_log::model::{RequestAttribution, WhoAsked};
 use crate::http::caller::Caller;
 use crate::http::errors::ApiError;
 use crate::platform::errors::HouseholdError;
@@ -22,29 +23,35 @@ pub fn routes() -> Router<Coordinate> {
 async fn handle_with_header_key(
     State(coordinate): State<Coordinate>,
     caller: Caller,
+    attribution: Option<Extension<RequestAttribution>>,
     headers: HeaderMap,
     body: String,
 ) -> Result<Response, ApiError> {
     let key = bearer_from(&headers).ok_or(HouseholdError::Unauthorised)?;
-    respond(coordinate, caller, &key, &body).await
+    respond(coordinate, caller, attribution, &key, &body).await
 }
 
 async fn handle_with_address_key(
     State(coordinate): State<Coordinate>,
     caller: Caller,
+    attribution: Option<Extension<RequestAttribution>>,
     Path(key): Path<String>,
     body: String,
 ) -> Result<Response, ApiError> {
-    respond(coordinate, caller, &key, &body).await
+    respond(coordinate, caller, attribution, &key, &body).await
 }
 
 async fn respond(
     coordinate: Coordinate,
     caller: Caller,
+    attribution: Option<Extension<RequestAttribution>>,
     key: &str,
     body: &str,
 ) -> Result<Response, ApiError> {
     let access = coordinate.agent_access(key).await?;
+    if let Some(Extension(attribution)) = attribution {
+        attribution.record(WhoAsked::acting_in(access.household.id(), &access.actor));
+    }
     let Ok(request) = serde_json::from_str::<RpcRequest>(body) else {
         return Ok(Json(failure(
             Value::Null,
