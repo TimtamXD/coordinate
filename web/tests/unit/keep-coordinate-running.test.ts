@@ -88,7 +88,7 @@ describe("the job on GitHub that keeps your copy running", () => {
     expect(workflow()).toContain("if: github.repository != 'timmytamz/coordinate'");
   });
 
-  it("hands all the work to a script, because GitHub won't let a copy's jobs update themselves", () => {
+  it("hands all the work to a script, because GitHub stops a copy's jobs from changing themselves", () => {
     expect(workflow()).toContain("run: sh scripts/keep-coordinate-running.sh");
   });
 
