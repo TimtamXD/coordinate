@@ -16,10 +16,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Bring in the latest Coordinate
         env:
-          GIT_AUTHOR_NAME: Coordinate updates
-          GIT_AUTHOR_EMAIL: coordinate-updates@users.noreply.github.com
-          GIT_COMMITTER_NAME: Coordinate updates
-          GIT_COMMITTER_EMAIL: coordinate-updates@users.noreply.github.com
+          GIT_AUTHOR_NAME: ${{ github.repository_owner }}
+          GIT_AUTHOR_EMAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
+          GIT_COMMITTER_NAME: ${{ github.repository_owner }}
+          GIT_COMMITTER_EMAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
         run: sh scripts/get-coordinate-updates.sh
       - name: Send it to Vercel
         run: git push origin HEAD:main
