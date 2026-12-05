@@ -11,6 +11,7 @@ const EVENT_LOG_SCHEMA: &str = include_str!("schema_event_log.sql");
 const OAUTH_SCHEMA: &str = include_str!("schema_oauth.sql");
 const NOTIFICATIONS_SCHEMA: &str = include_str!("schema_notifications.sql");
 const INVITES_SCHEMA: &str = include_str!("schema_invites.sql");
+const AVATARS_SCHEMA: &str = include_str!("schema_avatars.sql");
 const AGENTS_SCHEMA: &str = include_str!("schema_agents.sql");
 const VERSION_WITH_ACCOUNTS: i64 = 2;
 const DATA_TABLES: [&str; 5] = ["chores", "items", "shopping", "notes", "activity"];
@@ -67,6 +68,7 @@ fn later_tables() -> String {
         NOTIFICATIONS_SCHEMA,
         INVITES_SCHEMA,
         AGENTS_SCHEMA,
+        AVATARS_SCHEMA,
     ]
     .join("\n")
 }

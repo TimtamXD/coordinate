@@ -11,6 +11,8 @@
   --sky: #b6d5f4;
   --mint: #e6f2e9;
   --stone: #f1efe9;
+  --lilac: #dcd3f5;
+  --mint-strong: #bfe3c9;
   --blue-panel: #f4f8ff;
   --blue-edge: #dce8fa;
   --pink-panel: #fff5f3;
@@ -34,7 +36,7 @@
 .tone-pink { background: var(--pink); }
 .tone-butter { background: var(--butter); }
 .tone-mint { background: var(--mint); }
-.tone-lilac { background: #dcd3f5; }
+.tone-lilac { background: var(--lilac); }
 .tone-stone { background: var(--stone); }
 .panel-blue { background: var(--blue-panel); border-color: var(--blue-edge); }
 .panel-pink { background: var(--pink-panel); border-color: var(--pink-edge); }

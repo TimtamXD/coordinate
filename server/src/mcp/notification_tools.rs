@@ -150,7 +150,7 @@ pub async fn call(
                 .change_notification_settings(actor, parse::<SettingsChange>(arguments)?)
                 .await?,
         ),
-        _ => return Ok(ToolOutcome::UnknownTool),
+        _ => return super::avatar_tools::call(household, actor, tool_name, arguments).await,
     };
     Ok(ToolOutcome::Answer(answer))
 }

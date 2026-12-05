@@ -12,6 +12,7 @@ pub struct Member {
     pub id: String,
     pub name: String,
     pub colour: String,
+    pub avatar: String,
     pub role: Role,
     #[serde(skip_serializing)]
     pub household_id: String,

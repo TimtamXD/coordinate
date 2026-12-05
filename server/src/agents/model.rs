@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 pub struct HouseholdAgent {
     pub name: String,
     pub given_name: String,
+    pub avatar: String,
     pub person: String,
     pub member_id: String,
     pub is_mine: bool,

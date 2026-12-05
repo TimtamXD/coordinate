@@ -1,11 +1,29 @@
 use super::model::{AgentRename, AgentSighting, HouseholdAgent, Nickname};
 use super::store::{agents_seen_in, nicknames_in, save_nickname};
+use crate::avatars::choices::agent_avatar;
+use crate::avatars::model::ChosenAgentAvatar;
+use crate::avatars::store::agent_avatars_in;
 use crate::household::Household;
 use crate::members::model::Actor;
 use crate::oauth::rules::tidy_app_name;
 use crate::platform::errors::{HouseholdError, HouseholdResult};
 
-fn shown_agent(sighting: AgentSighting, nicknames: &[Nickname], actor: &Actor) -> HouseholdAgent {
+struct AgentLooks<'looks> {
+    nicknames: &'looks [Nickname],
+    avatars: &'looks [ChosenAgentAvatar],
+}
+
+fn chosen_avatar(sighting: &AgentSighting, avatars: &[ChosenAgentAvatar]) -> Option<String> {
+    avatars
+        .iter()
+        .find(|chosen| {
+            chosen.member_id == sighting.member_id && chosen.agent_name == sighting.given_name
+        })
+        .map(|chosen| chosen.avatar.clone())
+}
+
+fn shown_agent(sighting: AgentSighting, looks: &AgentLooks, actor: &Actor) -> HouseholdAgent {
+    let nicknames = looks.nicknames;
     let name = nicknames
         .iter()
         .find(|nickname| {
@@ -16,6 +34,10 @@ fn shown_agent(sighting: AgentSighting, nicknames: &[Nickname], actor: &Actor) -
             |nickname| nickname.nickname.clone(),
         );
     HouseholdAgent {
+        avatar: agent_avatar(
+            &sighting.given_name,
+            chosen_avatar(&sighting, looks.avatars),
+        ),
         name,
         is_mine: sighting.member_id == actor.member.id,
         given_name: sighting.given_name,
@@ -30,10 +52,15 @@ impl Household {
     pub async fn agents(&self, actor: &Actor) -> HouseholdResult<Vec<HouseholdAgent>> {
         let connection = self.database.lock().await;
         let nicknames = nicknames_in(&connection, &self.id).await?;
+        let avatars = agent_avatars_in(&connection, &self.id).await?;
         let sightings = agents_seen_in(&connection, &self.id).await?;
+        let looks = AgentLooks {
+            nicknames: &nicknames,
+            avatars: &avatars,
+        };
         Ok(sightings
             .into_iter()
-            .map(|sighting| shown_agent(sighting, &nicknames, actor))
+            .map(|sighting| shown_agent(sighting, &looks, actor))
             .collect())
     }
 

@@ -1,6 +1,7 @@
 export interface HouseholdAgent {
   name: string;
   given_name: string;
+  avatar: string;
   person: string;
   member_id: string;
   is_mine: boolean;

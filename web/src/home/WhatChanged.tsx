@@ -1,6 +1,7 @@
 import { household } from "../api/household";
 import { ApiProblem } from "../api/problems";
 import type { ActivityEntry } from "../api/household.types";
+import { ActorAvatar } from "../avatars/ActorAvatar";
 import { clockTime } from "../time/formatting";
 import { Button } from "../ui/Button";
 import { EmptyNote } from "../ui/Note";
@@ -32,7 +33,7 @@ export function WhatChanged({ activity, onChange }: { activity: ActivityEntry[];
           key={entry.id}
           end={<>{clockTime(entry.happened_at)}{entry.undone_at ? " · Undone" : <Button aria-label={`Undo ${entry.summary}`} onClick={() => undo(entry)}>Undo</Button>}</>}
         >
-          {whoMadeIt(entry)}: {entry.summary}
+          <span className="row-who"><ActorAvatar actor={entry} /><span>{whoMadeIt(entry)}: {entry.summary}</span></span>
         </Row>
       ))}
     </Panel>

@@ -1,6 +1,7 @@
 import { households } from "../api/account";
 import type { Member, MemberProfile } from "../api/household.types";
 import { useHousehold } from "../app/householdContext";
+import { useAvatarBook } from "../avatars/avatarBook";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { PingSheet } from "../notifications/PingSheet";
@@ -24,6 +25,11 @@ export function HouseholdPeople({ people, me, onPeopleChanged }: HouseholdPeople
   const { current, onChanged } = useHousehold();
   const removal = useConfirm<Member>();
   const pings = usePeoplePings(me?.id);
+  const book = useAvatarBook();
+  const avatarChanged = () => {
+    onPeopleChanged();
+    book.reload();
+  };
   const isOwner = current.role === "owner";
   const remove = async (person: Member) => {
     await households.removePerson(person.id);
@@ -38,7 +44,7 @@ export function HouseholdPeople({ people, me, onPeopleChanged }: HouseholdPeople
   return (
     <Panel title={`People in ${current.name}`} tone="blue" count={people.length}>
       {people.map((person) => (
-        <PersonRow key={person.id} person={person} isMe={person.id === me?.id} canManage={isOwner} onRemove={removal.ask} onMakeOwner={makeOwner} onPing={pings.open} getsBanners={pings.getsBanners(person)} />
+        <PersonRow key={person.id} person={person} isMe={person.id === me?.id} canManage={isOwner} onRemove={removal.ask} onMakeOwner={makeOwner} onPing={pings.open} onAvatarChanged={avatarChanged} getsBanners={pings.getsBanners(person)} />
       ))}
       {people.length === 1 && <EmptyNote>Nobody else to ping yet. Invite the people you live with and you can ping each other.</EmptyNote>}
       {pings.target && <PingSheet target={pings.target} onClose={pings.close} />}
