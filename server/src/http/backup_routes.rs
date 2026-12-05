@@ -17,7 +17,6 @@ use crate::households::management::require_owner;
 use crate::members::access::HouseholdAccess;
 
 const BACKUP_TYPE: &str = "application/json";
-const BYTE_ORDER_MARK_FOR_EXCEL: &str = "\u{feff}";
 
 pub fn routes() -> Router<Coordinate> {
     Router::new()
@@ -70,7 +69,7 @@ async fn spreadsheet(
     Ok(as_attachment(
         sheet.content_type,
         sheet.file_name,
-        format!("{BYTE_ORDER_MARK_FOR_EXCEL}{}", sheet.contents),
+        sheet.contents,
     ))
 }
 

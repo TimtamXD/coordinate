@@ -17,5 +17,6 @@ export default defineConfig<{ deployment: Deployment }>({
   projects: [
     { name: "home", use: { deployment: "home" } },
     { name: "vercel", use: { deployment: "vercel" } },
+    { name: "aws", use: { deployment: "aws" } },
   ],
 });

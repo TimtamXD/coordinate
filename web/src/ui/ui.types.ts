@@ -15,3 +15,15 @@ export interface ToastControls {
 export interface ChildrenProps {
   children?: ReactNode;
 }
+
+export interface Choice {
+  value: string;
+  label: string;
+}
+
+export interface ChoiceGroupProps {
+  label: string;
+  choices: Choice[];
+  chosen: string | null;
+  onChoose: (value: string) => void;
+}

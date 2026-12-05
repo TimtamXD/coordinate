@@ -1,6 +1,7 @@
 import { useCelebrations } from "../motion/CelebrationProvider";
 import { MAIN_PLACES } from "../navigation/places";
 import { PlaceLink } from "../navigation/PlaceLink";
+import { QuickAddButton } from "../quickAdd/QuickAddButton";
 
 export function TabBar({ currentPath }: { currentPath: string }) {
   const { sounds } = useCelebrations();
@@ -14,6 +15,7 @@ export function TabBar({ currentPath }: { currentPath: string }) {
           {place.shortLabel}
         </PlaceLink>
       ))}
+      <QuickAddButton className="tab tab-add" />
     </nav>
   );
 }

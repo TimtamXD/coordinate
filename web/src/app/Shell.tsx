@@ -11,6 +11,8 @@ import { NotificationsPage } from "../notifications/NotificationsPage";
 import { PeoplePage } from "../people/PeoplePage";
 import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
 import { AvatarBookProvider } from "../avatars/AvatarBookProvider";
+import { QuickAddProvider } from "../quickAdd/QuickAddProvider";
+import { QuickAddSheetWhenOpen } from "../quickAdd/QuickAddSheetWhenOpen";
 import { AccountButton } from "./AccountButton";
 import { HouseholdContext } from "./householdContext";
 import type { ShellProps } from "./shell.types";
@@ -37,6 +39,7 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
   return (
     <HouseholdContext.Provider value={{ overview, current, onChanged, onSignOut }}>
       <AvatarBookProvider reloadWhen={place.path}>
+      <QuickAddProvider>
       <div className="shell">
         <Sidebar currentPath={place.path} footer={accountButton("account-wide", true)}>
           <HouseholdSwitcher households={overview.households} current={current} onSwitch={onSwitch} onChooseAnother={onChooseAnother} />
@@ -48,7 +51,9 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
           <CurrentPage />
         </main>
         <TabBar currentPath={place.path} />
+        <QuickAddSheetWhenOpen currentPath={place.path} />
       </div>
+      </QuickAddProvider>
       </AvatarBookProvider>
     </HouseholdContext.Provider>
   );

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { household } from "../api/household";
 import { useResource } from "../api/useResource";
+import { useHouseholdChanges } from "../quickAdd/QuickAddProvider";
 import { localToday, mondayOf, shiftWeek, weekDays } from "../time/formatting";
 import { Button } from "../ui/Button";
 import { LoadingPlaceholder } from "../ui/LoadingPlaceholder";
@@ -26,7 +27,8 @@ export function ChoresPage() {
   const today = localToday();
   const [monday, setMonday] = useState(mondayOf(today));
   const [isAdding, setIsAdding] = useState(false);
-  const week = useResource(() => loadWeek(monday), monday);
+  const changes = useHouseholdChanges();
+  const week = useResource(() => loadWeek(monday), `${monday}:${changes}`);
   const members = useResource(household.members);
   const progress = useProgress();
   const added = () => {

@@ -103,7 +103,7 @@ async fn an_owner_downloads_the_fridge_as_a_spreadsheet() {
     let first_line = reply.text.lines().next().unwrap_or_default();
     assert_eq!(
         first_line,
-        "\u{feff}Name,Place,Amount,Unit,Use by,Running low at,Added by"
+        "Name,Place,Amount,Unit,Use by,Running low at,Added by"
     );
     assert!(
         reply.text.contains("Milk,fridge,2,L,,,Alex"),

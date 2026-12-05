@@ -1,7 +1,7 @@
 use axum::http::HeaderMap;
 use axum::http::header::HOST;
 
-const FORWARDED_SCHEME: &str = "x-forwarded-proto";
+pub const FORWARDED_SCHEME: &str = "x-forwarded-proto";
 const SECURE: &str = "https";
 const PLAIN: &str = "http";
 
