@@ -23,3 +23,4 @@
 @media (min-width: 721px) {
   .only-phone { display: none !important; }
 }
+.sound-setting { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }

@@ -6,6 +6,7 @@ import { SignedOutApp } from "../account/SignedOutApp";
 import { AllowAppPage } from "../apps/AllowAppPage";
 import { appSignInRequest } from "../apps/appSignInRequest";
 import { forgetHouseholdChoice } from "../session/householdChoice";
+import { CelebrationProvider } from "../motion/CelebrationProvider";
 import { ToastProvider } from "../ui/Toast";
 import { SignedInApp } from "./SignedInApp";
 import { StartingUp } from "./StartingUp";
@@ -31,7 +32,9 @@ export function App() {
   if (overview && appSignIn && canAllow) return <AllowAppPage signIn={appSignIn} households={overview.households} />;
   return (
     <ToastProvider>
-      {overview ? <SignedInApp overview={overview} onChanged={refresh} onSignOut={signOut} /> : <SignedOutApp onSignedIn={refresh} />}
+      <CelebrationProvider>
+        {overview ? <SignedInApp overview={overview} onChanged={refresh} onSignOut={signOut} /> : <SignedOutApp onSignedIn={refresh} />}
+      </CelebrationProvider>
     </ToastProvider>
   );
 }

@@ -22,7 +22,7 @@ export function ItemsTable({ items, members, today, onChangeAmount }: ItemsTable
           {items.map((item) => (
             <tr key={item.id}>
               <td>{item.name}</td>
-              <td className="mono">{amountLabel(item)}{item.is_running_low && " · running low"}</td>
+              <td className="mono"><span key={amountLabel(item)} className="amount-jiggle">{amountLabel(item)}</span>{item.is_running_low && " · running low"}</td>
               <td><Chip text={dueLabel(item, today)} tone={freshnessTone(item)} /></td>
               <td className="muted">{nameOf(item.added_by)}</td>
               <td className="amount-buttons">

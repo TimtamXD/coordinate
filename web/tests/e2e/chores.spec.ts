@@ -1,18 +1,6 @@
-import type { Page } from "@playwright/test";
 import { expect, setUpHome, test } from "./household-fixture";
 import { walkFlow } from "./flows/walkFlow";
-
-function todayAt(time: string): string {
-  return `${new Date().toISOString().slice(0, 10)}T${time}`;
-}
-
-async function addChore(page: Page, title: string, when?: string): Promise<void> {
-  await page.getByRole("link", { name: "Chores" }).click();
-  await page.getByRole("button", { name: "New chore" }).click();
-  await page.getByLabel("Chore", { exact: true }).fill(title);
-  if (when) await page.getByLabel("When").fill(when);
-  await page.getByRole("button", { name: "Add chore" }).click();
-}
+import { addChore, todayAt } from "./chore-steps";
 
 test("a chore planned for today shows on the week grid and the home page", async ({ page }) => {
   await setUpHome(page);

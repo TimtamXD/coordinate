@@ -14,6 +14,7 @@ import "./theme/phone.css";
 import "./theme/notifications.css";
 import "./theme/loading.css";
 import "./theme/avatars.css";
+import "./theme/motion.css";
 
 rememberInviteFromAddress();
 registerServiceWorker();
