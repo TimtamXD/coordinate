@@ -22,6 +22,7 @@ pub async fn call_household_tool(
             "my_role": actor.member.role,
             "people": household.members().await?,
         })),
+        "server_region_advice" => as_text(&context.coordinate.region_advice()),
         "make_join_code" => {
             require_owner(actor)?;
             as_text(

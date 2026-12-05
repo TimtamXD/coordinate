@@ -42,7 +42,9 @@ You need a free [GitHub](https://github.com/signup) account. Everything else is 
 
 Press the button, choose **Continue with GitHub**, then press **Deploy**. Wait about 3 minutes. Vercel gives you your own web address, like `https://coordinate-home.vercel.app`. Save it as a bookmark.
 
-You don't type in any settings. Vercel makes your own private database and connects it for you.
+You don't type in any settings. Vercel makes your own private database and connects it for you. If it asks where to keep the database, pick the place closest to you.
+
+If your copy's server ends up far from its database, which makes pages slow, the Today page tells the household owner which Vercel region to switch to. It takes a minute.
 
 ### 2. Make your account and your household
 
