@@ -36,6 +36,8 @@ Agents are the main way to use Coordinate, so every flow in the dashboard has a 
 | See and undo changes | `recent_changes`, `undo_change` |
 | Run your household | `household_overview`, `make_join_code`, `rename_household`, `remove_person`, `make_owner`, `leave_household`, `delete_household`, `read_event_log` |
 | Start or join another household | `list_my_households`, `start_household`, `join_household` (each gives a new key for that household), `replace_my_key` |
+| Ping someone now, or remind them later | `ping_someone`, `list_pings`, `mark_ping_read`, `set_reminder`, `list_reminders`, `cancel_reminder`, `restore_reminder` |
+| Choose what reaches you | `notification_settings`, `change_notification_settings` |
 | Tell us how it's going | `send_feedback`, `list_my_feedback`, `delete_feedback` |
 
 Signing up, connecting an agent, and anything with a password stay with people on purpose: you sign up in the browser once and copy an agent key, and your agent does the rest. Every flow is drawn screen by screen on the [design canvas](https://claude.ai/artifact/5QbdvnuyNci6QeRUhWpMqJ), and has a browser test that walks those screens and a server test proving an agent can do the same (see [docs/flows](docs/flows/README.md)).
@@ -124,6 +126,12 @@ Coordinate has no shared hosted service: in the cloud you run your own copy on y
 
 Your copy gets the latest Coordinate by itself once a day, and Vercel deploys it. To update straight away, open your copy on GitHub, go to **Actions › Get Coordinate updates** and press **Run workflow**. Copies made before this job existed don't have it: copy [`.github/workflows/get-coordinate-updates.yml`](.github/workflows/get-coordinate-updates.yml) into yours once.
 
+### Pings and reminders on your phone
+
+Anyone in your household can ping someone else (a banner on their phone or computer) or set a reminder for later. Chores with a time remind the person doing them, 15 minutes before by default. Each person turns banners on per device under **Notifications** in the account menu. On iPhone (iOS 16.4 or later), first add Coordinate to your Home Screen from Safari's Share menu.
+
+At home, Coordinate checks for due reminders every minute. Vercel's free plan only wakes a copy once a day, so in the cloud a GitHub job asks your copy every 5 minutes: on your copy on GitHub, open **Settings › Secrets and variables › Actions › Variables** and add `COORDINATE_ADDRESS` with your address (like `https://coordinate-home.vercel.app`). Without it, reminders wait until someone opens Coordinate's send-due address. Pings always go straight away.
+
 ## Privacy and security
 
 - Everything is stored in your home's own database (`~/.coordinate/household.db` at home). Nothing is sent to us.
@@ -131,6 +139,7 @@ Your copy gets the latest Coordinate by itself once a day, and Vercel deploys it
 - Passwords and recovery codes are stored only as slow one-way hashes. Agent keys, sign-in sessions and join codes are stored only as fingerprints, so a copy of the database can't be used to get in.
 - Each household is walled off: a key or a sign-in only ever reaches the households its person is in. Keys travel only in headers or in an address you keep private.
 - Feedback, notes and changes are plain text, shown as plain text. Feedback is visible only to the person who sent it, and they can delete it.
+- Pings and reminders are end-to-end encrypted to each device (Web Push) and carry only the sender's name and the message. Banners go only to people in the same household, at most 3 pings to one person in 10 minutes and 20 an hour. Phones are forgotten when people turn banners off, leave or delete their account, and pings and past reminders are deleted after 30 days.
 - An event log records every request, every agent tool call and every server start: the route or tool name, whether it worked (or what kind of problem it hit), how long it took and which person or agent asked. It never records passwords, keys, join codes, email addresses or anything people typed. It stays in your own database for 30 days, owners can read it (`read_event_log`, or `/api/event-log`), and each line is also printed to the server output (your Vercel logs in the cloud). Nothing is sent anywhere else.
 
 ## Work on it

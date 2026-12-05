@@ -12,6 +12,7 @@ export const CheckIcon = () => <Icon><path d="M5 12l4 4 10-10" /></Icon>;
 export const LeafIcon = () => <Icon><path d="M5 19c0-9 6-14 14-14 0 8-5 14-14 14z" /><path d="M5 19l7-7" /></Icon>;
 export const BagIcon = () => <Icon><path d="M5 8h14l-1 12H6z" /><path d="M9 8a3 3 0 016 0" /></Icon>;
 export const SparkIcon = () => <Icon><path d="M12 3v6M12 15v6M3 12h6M15 12h6" /></Icon>;
+export const BellIcon = () => <Icon><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z" /><path d="M10 20a2 2 0 004 0" /></Icon>;
 export const HouseIcon = () => <Icon><path d="M3 11l9-7 9 7v9H3z" /></Icon>;
 
 export function HouseDoodle() {

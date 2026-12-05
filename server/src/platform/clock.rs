@@ -1,7 +1,11 @@
-use chrono::{Local, NaiveDateTime, Timelike};
+use chrono::{DateTime, Local, NaiveDateTime, Timelike, Utc};
 
 pub trait Clock: Send + Sync {
     fn now(&self) -> NaiveDateTime;
+
+    fn now_utc(&self) -> DateTime<Utc> {
+        self.now().and_utc()
+    }
 }
 
 pub struct SystemClock;
@@ -12,6 +16,10 @@ impl Clock for SystemClock {
             .naive_local()
             .with_nanosecond(0)
             .unwrap_or_default()
+    }
+
+    fn now_utc(&self) -> DateTime<Utc> {
+        Utc::now().with_nanosecond(0).unwrap_or_default()
     }
 }
 

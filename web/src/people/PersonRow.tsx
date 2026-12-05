@@ -9,19 +9,26 @@ interface PersonRowProps {
   canManage: boolean;
   onRemove: (person: Member) => void;
   onMakeOwner: (person: Member) => void;
+  onPing: (person: Member) => void;
+  getsBanners?: boolean;
 }
 
-export function PersonRow({ person, isMe, canManage, onRemove, onMakeOwner }: PersonRowProps) {
+export function PersonRow({ person, isMe, canManage, onRemove, onMakeOwner, onPing, getsBanners }: PersonRowProps) {
   const isManageable = canManage && !isMe && person.role !== "owner";
-  const actions = isManageable && (
+  const pingButton = isMe
+    ? <Button aria-label="Remind yourself" onClick={() => onPing(person)}>Remind me</Button>
+    : <Button aria-label={`Ping ${person.name}`} onClick={() => onPing(person)}>Ping</Button>;
+  const actions = (
     <>
-      <Button onClick={() => onMakeOwner(person)}>Make owner</Button>
-      <Button onClick={() => onRemove(person)}>Remove {person.name}…</Button>
+      {pingButton}
+      {isManageable && <Button onClick={() => onMakeOwner(person)}>Make owner</Button>}
+      {isManageable && <Button onClick={() => onRemove(person)}>Remove {person.name}…</Button>}
     </>
   );
+  const banners = getsBanners === undefined ? "" : ` · notifications ${getsBanners ? "on" : "off"}`;
   return (
     <Row end={actions}>
-      <Chip text={person.name.slice(0, 1)} tone={person.colour} /> {person.name}{isMe ? " (you)" : ""} <span className="muted">{person.role}</span>
+      <Chip text={person.name.slice(0, 1)} tone={person.colour} /> {person.name}{isMe ? " (you)" : ""} <span className="muted">{person.role}{banners}</span>
     </Row>
   );
 }

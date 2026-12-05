@@ -1,3 +1,4 @@
+import { TodayPings } from "../notifications/TodayPings";
 import { HouseDoodle } from "../ui/Icons";
 import { EmptyNote } from "../ui/Note";
 import { PageHeader } from "../ui/PageHeader";
@@ -16,6 +17,7 @@ export function HomePage() {
   return (
     <>
       <PageHeader kicker={longDate(today)} title={greeting(new Date().getHours(), names)} art={<HouseDoodle />} />
+      <TodayPings />
       {isLoading && <EmptyNote>Loading your home…</EmptyNote>}
       {loaded && (
         <>

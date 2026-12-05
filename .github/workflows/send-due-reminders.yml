@@ -1,0 +1,19 @@
+name: Send due reminders
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  send:
+    if: vars.COORDINATE_ADDRESS != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ask Coordinate to send reminders that are due
+        env:
+          COORDINATE_ADDRESS: ${{ vars.COORDINATE_ADDRESS }}
+        run: curl --fail --silent --show-error --max-time 60 "${COORDINATE_ADDRESS%/}/api/reminders/send-due"

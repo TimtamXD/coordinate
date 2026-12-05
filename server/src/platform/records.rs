@@ -123,3 +123,15 @@ pub async fn load_all<T: DeserializeOwned>(
         .map(|body| Ok(serde_json::from_str(body)?))
         .collect()
 }
+
+pub async fn load_everywhere<T: DeserializeOwned>(
+    connection: &Connection,
+    kind: RecordKind,
+) -> HouseholdResult<Vec<T>> {
+    let statement = format!("SELECT body FROM {} ORDER BY rowid", kind.table());
+    let bodies = fetch_all(connection, &statement, (), body_from_row).await?;
+    bodies
+        .iter()
+        .map(|body| Ok(serde_json::from_str(body)?))
+        .collect()
+}

@@ -57,3 +57,17 @@ pub fn optional_time_column(row: &Row, column: i32) -> HouseholdResult<Option<Na
         None => Ok(None),
     }
 }
+
+fn count_from_row(row: &Row) -> HouseholdResult<i64> {
+    Ok(row.get(0)?)
+}
+
+pub async fn count_of(
+    connection: &Connection,
+    statement: &str,
+    values: impl IntoParams,
+) -> HouseholdResult<i64> {
+    fetch_optional(connection, statement, values, count_from_row)
+        .await?
+        .ok_or_else(|| HouseholdError::Corrupt("count returned no row".into()))
+}
