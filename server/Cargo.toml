@@ -7,7 +7,7 @@ edition = "2024"
 axum = "0.8"
 chrono = { version = "0.4.45", features = ["serde"] }
 mime_guess = "2.0.5"
-rusqlite = { version = "0.43.0", features = ["bundled", "chrono"] }
+libsql = { version = "0.10.0", default-features = false, features = ["core", "remote", "tls"] }
 rust-embed = "8.14.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
@@ -19,4 +19,5 @@ uuid = { version = "1.29.3", features = ["v4"] }
 
 [dev-dependencies]
 http-body-util = "0.1.5"
+tempfile = "3.27.0"
 tower = "0.5.3"

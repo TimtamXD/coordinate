@@ -1,5 +1,3 @@
-PRAGMA foreign_keys = ON;
-PRAGMA journal_mode = WAL;
 
 CREATE TABLE IF NOT EXISTS home (
     id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -57,4 +55,9 @@ CREATE TABLE IF NOT EXISTS activity (
     before_body TEXT,
     happened_at TEXT NOT NULL,
     undone_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS agent_names (
+    key TEXT PRIMARY KEY,
+    agent TEXT NOT NULL
 );

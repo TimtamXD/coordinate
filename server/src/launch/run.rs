@@ -1,5 +1,4 @@
 use std::fs;
-use std::io::{stdin, stdout};
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::process::Command as Process;
@@ -11,8 +10,7 @@ use crate::household::Household;
 use crate::mcp::stdio::serve_stdio;
 use crate::platform::clock::SystemClock;
 use crate::platform::database::Database;
-
-const DATABASE_FILE: &str = "household.db";
+use crate::platform::location::{DatabaseLocation, location_from_environment};
 
 pub async fn run(command: Command) -> Result<(), String> {
     match command {
@@ -21,8 +19,10 @@ pub async fn run(command: Command) -> Result<(), String> {
             Ok(())
         }
         Command::Mcp { key, data_folder } => {
-            let household = Household::new(open_database(&data_folder)?, SystemClock);
-            serve_stdio(&household, &key, stdin().lock(), stdout().lock())
+            let household = Household::new(open_database(&data_folder).await?, SystemClock);
+            let input = tokio::io::BufReader::new(tokio::io::stdin());
+            serve_stdio(&household, &key, input, tokio::io::stdout())
+                .await
                 .map_err(|problem| problem.to_string())
         }
         Command::Start(options) => start(options).await,
@@ -37,7 +37,7 @@ pub fn home_folder() -> PathBuf {
 }
 
 async fn start(options: StartOptions) -> Result<(), String> {
-    let database = open_database(&options.data_folder)?;
+    let database = open_database(&options.data_folder).await?;
     let listening_on = if options.is_shared_on_network {
         [0, 0, 0, 0]
     } else {
@@ -76,10 +76,15 @@ async fn start(options: StartOptions) -> Result<(), String> {
         .map_err(|problem| problem.to_string())
 }
 
-fn open_database(data_folder: &Path) -> Result<Database, String> {
-    fs::create_dir_all(data_folder)
-        .map_err(|problem| format!("Can't create {}: {problem}", data_folder.display()))?;
-    Database::open(&data_folder.join(DATABASE_FILE)).map_err(|problem| problem.to_string())
+async fn open_database(data_folder: &Path) -> Result<Database, String> {
+    let location = location_from_environment(data_folder)?;
+    if let DatabaseLocation::LocalFile(_) = location {
+        fs::create_dir_all(data_folder)
+            .map_err(|problem| format!("Can't create {}: {problem}", data_folder.display()))?;
+    }
+    Database::open(&location)
+        .await
+        .map_err(|problem| problem.to_string())
 }
 
 fn open_in_browser(address: &str) {

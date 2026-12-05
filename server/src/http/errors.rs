@@ -21,7 +21,9 @@ pub fn status_for(problem: &HouseholdError) -> StatusCode {
         HouseholdError::Unauthorised => StatusCode::UNAUTHORIZED,
         HouseholdError::Forbidden(_) => StatusCode::FORBIDDEN,
         HouseholdError::TooMany(_) => StatusCode::TOO_MANY_REQUESTS,
-        HouseholdError::Storage(_) | HouseholdError::Data(_) => StatusCode::INTERNAL_SERVER_ERROR,
+        HouseholdError::Storage(_) | HouseholdError::Data(_) | HouseholdError::Corrupt(_) => {
+            StatusCode::INTERNAL_SERVER_ERROR
+        }
     }
 }
 

@@ -20,7 +20,7 @@ async fn activity(
     State(household): State<Household>,
     _signed_in: SignedIn,
 ) -> ApiResult<Vec<ActivityEntry>> {
-    Ok(Json(household.activity()?))
+    Ok(Json(household.activity().await?))
 }
 
 async fn undo(
@@ -28,14 +28,14 @@ async fn undo(
     _signed_in: SignedIn,
     Path(entry_id): Path<String>,
 ) -> ApiResult<ActivityEntry> {
-    Ok(Json(household.undo(&entry_id)?))
+    Ok(Json(household.undo(&entry_id).await?))
 }
 
 async fn notes(
     State(household): State<Household>,
     _signed_in: SignedIn,
 ) -> ApiResult<Vec<ConversationNote>> {
-    Ok(Json(household.notes()?))
+    Ok(Json(household.notes().await?))
 }
 
 async fn post_note(
@@ -43,6 +43,6 @@ async fn post_note(
     SignedIn(actor): SignedIn,
     Json(draft): Json<NoteDraft>,
 ) -> Result<StatusCode, ApiError> {
-    household.post_note(&actor, draft)?;
+    household.post_note(&actor, draft).await?;
     Ok(StatusCode::CREATED)
 }

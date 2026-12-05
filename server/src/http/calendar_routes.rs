@@ -22,8 +22,8 @@ async fn feed(
     let token = feed_name
         .strip_suffix(ICS_SUFFIX)
         .ok_or_else(|| HouseholdError::NotFound("That calendar".into()))?;
-    let member = household.member_for_calendar(token)?;
-    let chores = household.chores_for_member(&member.id)?;
+    let member = household.member_for_calendar(token).await?;
+    let chores = household.chores_for_member(&member.id).await?;
     let body = calendar_feed(&format!("{}'s chores", member.name), &chores);
     Ok(([(CONTENT_TYPE, "text/calendar; charset=utf-8")], body))
 }

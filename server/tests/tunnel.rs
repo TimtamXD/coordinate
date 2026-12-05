@@ -56,9 +56,9 @@ mod with_a_stand_in_for_cloudflared {
         tunnel.wait().expect("the stand-in ends");
     }
 
-    fn household() -> Household {
+    async fn household() -> Household {
         Household::new(
-            Database::in_memory().expect("database"),
+            Database::in_memory().await.expect("database"),
             FixedClock::at(chrono::Local::now().naive_local()),
         )
     }
@@ -71,9 +71,9 @@ mod with_a_stand_in_for_cloudflared {
         household.tunnel()
     }
 
-    #[test]
-    fn the_tunnel_is_ready_with_its_address_once_cloudflared_prints_it() {
-        let home = household();
+    #[tokio::test]
+    async fn the_tunnel_is_ready_with_its_address_once_cloudflared_prints_it() {
+        let home = household().await;
         let program = stand_in_that_prints_its_address_then("sleep 5");
 
         let mut tunnel = open_tunnel_with(&program, &home, 7420).expect("tunnel");
@@ -87,9 +87,9 @@ mod with_a_stand_in_for_cloudflared {
         assert_eq!(status, ready);
     }
 
-    #[test]
-    fn the_tunnel_is_opening_until_cloudflared_prints_its_address() {
-        let home = household();
+    #[tokio::test]
+    async fn the_tunnel_is_opening_until_cloudflared_prints_its_address() {
+        let home = household().await;
         let program = stand_in_that_waits_before_printing();
 
         let mut tunnel = open_tunnel_with(&program, &home, 7420).expect("tunnel");
@@ -100,9 +100,9 @@ mod with_a_stand_in_for_cloudflared {
         assert_eq!(status, TunnelStatus::Opening);
     }
 
-    #[test]
-    fn the_tunnel_is_stopped_when_cloudflared_quits() {
-        let home = household();
+    #[tokio::test]
+    async fn the_tunnel_is_stopped_when_cloudflared_quits() {
+        let home = household().await;
         let program = stand_in_that_prints_its_address_then("exit 1");
 
         let mut tunnel = open_tunnel_with(&program, &home, 7420).expect("tunnel");

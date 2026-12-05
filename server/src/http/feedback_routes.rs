@@ -21,7 +21,7 @@ async fn my_feedback(
     State(household): State<Household>,
     SignedIn(actor): SignedIn,
 ) -> ApiResult<Vec<SentFeedback>> {
-    Ok(Json(household.my_feedback(&actor)?))
+    Ok(Json(household.my_feedback(&actor).await?))
 }
 
 async fn send_feedback(
@@ -29,7 +29,7 @@ async fn send_feedback(
     SignedIn(actor): SignedIn,
     Json(draft): Json<FeedbackDraft>,
 ) -> Result<StatusCode, ApiError> {
-    household.send_feedback(&actor, draft)?;
+    household.send_feedback(&actor, draft).await?;
     Ok(StatusCode::CREATED)
 }
 
@@ -38,6 +38,6 @@ async fn delete_feedback(
     SignedIn(actor): SignedIn,
     Path(feedback_id): Path<String>,
 ) -> Result<StatusCode, ApiError> {
-    household.delete_my_feedback(&actor, &feedback_id)?;
+    household.delete_my_feedback(&actor, &feedback_id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
