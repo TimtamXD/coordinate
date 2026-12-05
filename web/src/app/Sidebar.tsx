@@ -1,5 +1,5 @@
 import type { Member } from "../api/household.types";
-import { MAIN_PLACES } from "../navigation/places";
+import { FEEDBACK_PLACE, MAIN_PLACES } from "../navigation/places";
 import { PlaceLink } from "../navigation/PlaceLink";
 import { Chip } from "../ui/Chip";
 import { HouseIcon } from "../ui/Icons";
@@ -28,6 +28,9 @@ export function Sidebar({ homeName, currentPath, members }: SidebarProps) {
           <Chip text={member.name.slice(0, 1)} tone={member.colour} /> {member.name}
         </div>
       ))}
+      <PlaceLink path={FEEDBACK_PLACE.path} isCurrent={FEEDBACK_PLACE.path === currentPath} className="sidebar-link sidebar-feedback">
+        {FEEDBACK_PLACE.label}
+      </PlaceLink>
       <div className="sidebar-running">
         <span className="dot" />
         Running on this computer
