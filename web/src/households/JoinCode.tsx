@@ -1,11 +1,25 @@
+import { Button } from "../ui/Button";
 import { CopyButton } from "../ui/CopyButton";
+import { inviteMessage } from "./invite/inviteMessage";
 import { spacedJoinCode } from "./joinCodeText";
 
-export function JoinCode({ code }: { code: string }) {
+interface JoinCodeProps {
+  code: string;
+  householdName: string;
+}
+
+export function JoinCode({ code, householdName }: JoinCodeProps) {
+  const message = inviteMessage({ householdName, joinCode: code, origin: window.location.origin });
+  const canShare = typeof navigator.share === "function";
+  const share = () => navigator.share({ text: message }).catch(() => undefined);
   return (
-    <div className="toolbar">
+    <>
       <span className="code mono" aria-label="Join code">{spacedJoinCode(code)}</span>
-      <CopyButton label="Copy code" text={code} />
-    </div>
+      <div className="toolbar">
+        {canShare && <Button isStrong onClick={share}>Share invite</Button>}
+        <CopyButton label="Copy invite" text={message} />
+        <CopyButton label="Copy code" text={code} />
+      </div>
+    </>
   );
 }

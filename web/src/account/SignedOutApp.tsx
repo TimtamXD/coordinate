@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { pendingInvite } from "../households/invite/pendingInvite";
 import type { AuthScreen } from "./authScreens.types";
 import { RecoveryCodePage } from "./RecoveryCodePage";
 import { ResetPasswordPage } from "./ResetPasswordPage";
@@ -11,7 +12,7 @@ interface ShownCode {
 }
 
 export function SignedOutApp({ onSignedIn }: { onSignedIn: () => void }) {
-  const [screen, setScreen] = useState<AuthScreen>("sign-in");
+  const [screen, setScreen] = useState<AuthScreen>(() => (pendingInvite() ? "sign-up" : "sign-in"));
   const [shownCode, setShownCode] = useState<ShownCode | null>(null);
   if (shownCode) return <RecoveryCodePage {...shownCode} onSaved={onSignedIn} />;
   switch (screen) {

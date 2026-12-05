@@ -4,13 +4,16 @@ import type { JoinedHousehold } from "../api/account.types";
 import { AuthLayout } from "../account/AuthLayout";
 import { Button } from "../ui/Button";
 import { Field } from "../ui/Field";
-import { ProblemNote } from "../ui/Note";
+import { ProblemNote, StatusNote } from "../ui/Note";
 import { useSubmit } from "../ui/useSubmit";
 import { ClaimSomeoneFromBefore } from "./ClaimSomeoneFromBefore";
+import { forgetInvite } from "./invite/pendingInvite";
+import { spacedJoinCode } from "./joinCodeText";
 
 interface JoinHouseholdProps {
   onBack: () => void;
   onOpen: (householdId: string) => void;
+  invitedCode?: string | null;
 }
 
 function Joined({ joined, onOpen }: { joined: JoinedHousehold; onOpen: (householdId: string) => void }) {
@@ -24,14 +27,18 @@ function Joined({ joined, onOpen }: { joined: JoinedHousehold; onOpen: (househol
   );
 }
 
-export function JoinHousehold({ onBack, onOpen }: JoinHouseholdProps) {
+export function JoinHousehold({ onBack, onOpen, invitedCode }: JoinHouseholdProps) {
   const [joined, setJoined] = useState<JoinedHousehold | null>(null);
-  const { submit, problem, isBusy } = useSubmit(async (form) => setJoined(await households.join(String(form.get("code")))));
+  const { submit, problem, isBusy } = useSubmit(async (form) => {
+    setJoined(await households.join(String(form.get("code"))));
+    forgetInvite();
+  });
   if (joined) return <Joined joined={joined} onOpen={onOpen} />;
   return (
     <AuthLayout title="Join a household">
+      {invitedCode && <StatusNote>From your invite</StatusNote>}
       <form className="form" onSubmit={submit}>
-        <Field label="8-digit code" name="code" inputMode="numeric" autoComplete="off" required />
+        <Field label="8-digit code" name="code" inputMode="numeric" autoComplete="off" required defaultValue={invitedCode ? spacedJoinCode(invitedCode) : undefined} />
         <p className="muted">Spaces don't matter.</p>
         <Button type="submit" isStrong disabled={isBusy}>Join</Button>
         <Button onClick={onBack}>Back</Button>

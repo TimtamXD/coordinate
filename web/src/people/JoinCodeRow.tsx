@@ -17,7 +17,7 @@ export function JoinCodeRow({ householdName }: { householdName: string }) {
       <Row end={<Button onClick={() => setIsAsking(true)}>New code…</Button>}>
         Join code: shown once when made, works for 7 days.
       </Row>
-      {freshCode && <JoinCode code={freshCode} />}
+      {freshCode && <JoinCode code={freshCode} householdName={householdName} />}
       {isAsking && (
         <Dialog title="Make a new join code?">
           <p>The old code stops working straight away. People already in {householdName} stay in.</p>
