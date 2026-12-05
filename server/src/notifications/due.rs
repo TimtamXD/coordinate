@@ -22,6 +22,12 @@ const LAST_CHECK_SETTING: &str = "reminders_checked_at";
 const NEVER: &str = "0";
 
 impl Coordinate {
+    pub async fn send_due_reminders_or_say_why(&self) {
+        if let Err(problem) = self.send_due_reminders().await {
+            eprintln!("Couldn't send due reminders: {problem}");
+        }
+    }
+
     pub async fn send_due_reminders(&self) -> HouseholdResult<()> {
         let now = self.clock.now_utc();
         if !self.claim_this_check(now).await? {
