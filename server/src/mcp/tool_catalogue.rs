@@ -4,7 +4,7 @@ const PLACES: [&str; 4] = ["fridge", "freezer", "pantry", "house"];
 const CADENCES: [&str; 5] = ["once", "daily", "weekly", "fortnightly", "monthly"];
 const LOCAL_TIME: &str = "Local household time, like 2026-12-05T09:00:00";
 
-fn tool(name: &str, description: &str, properties: Value, required: &[&str]) -> Value {
+pub(super) fn tool(name: &str, description: &str, properties: Value, required: &[&str]) -> Value {
     json!({
         "name": name,
         "description": description,
@@ -31,6 +31,7 @@ pub fn household_tools() -> Vec<Value> {
     let mut tools = chore_tools();
     tools.extend(inventory_tools());
     tools.extend(conversation_tools());
+    tools.extend(super::people_and_feedback_tools::catalogue());
     tools
 }
 
@@ -73,6 +74,12 @@ fn chore_tools() -> Vec<Value> {
         tool(
             "tick_off_chore",
             "Mark a chore done. Repeating chores move to their next time.",
+            json!({ "chore_id": { "type": "string" } }),
+            &["chore_id"],
+        ),
+        tool(
+            "remove_chore",
+            "Delete a chore that is no longer needed. It can be undone with undo_change.",
             json!({ "chore_id": { "type": "string" } }),
             &["chore_id"],
         ),
@@ -120,6 +127,12 @@ fn inventory_tools() -> Vec<Value> {
             "Use up or top up an item by name, like change -3 for three eggs used.",
             json!({ "name": { "type": "string" }, "change": { "type": "number" } }),
             &["name", "change"],
+        ),
+        tool(
+            "remove_item",
+            "Remove an item by name, for example when it was thrown out. It can be undone with undo_change.",
+            json!({ "name": { "type": "string" } }),
+            &["name"],
         ),
         tool(
             "what_needs_attention",
