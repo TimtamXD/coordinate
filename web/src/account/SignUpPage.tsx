@@ -15,6 +15,7 @@ import { AuthLayout } from "./AuthLayout";
 import type { AuthScreen } from "./authScreens.types";
 
 const SHORTEST_PASSWORD = 12;
+const TERMS_ADDRESS = "https://github.com/timmytamz/coordinate/blob/main/TERMS.md";
 
 interface SignUpPageProps {
   onRecoveryCode: (recoveryCode: string) => void;
@@ -59,6 +60,9 @@ export function SignUpPage({ onRecoveryCode, onOpen }: SignUpPageProps) {
         <Button type="submit" isStrong disabled={isBusy}>{createLabel(invite, householdName)}</Button>
         {problem && <ProblemNote>{problem}</ProblemNote>}
       </form>
+      <p className="muted">
+        Free for you and your household. Not for resale or paid services. See the <a href={TERMS_ADDRESS} target="_blank" rel="noreferrer">terms</a>.
+      </p>
       <p className="muted">
         Already have an account? <TextLink onOpen={() => onOpen("sign-in")}>Sign in</TextLink>
       </p>
