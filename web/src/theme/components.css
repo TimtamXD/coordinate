@@ -9,7 +9,8 @@ a { color: var(--ink); }
 .sidebar-home { display: flex; align-items: center; gap: 8px; padding: 4px 10px 14px; font-weight: 600; }
 .sidebar-link { padding: 8px 10px; border-radius: var(--radius-small); text-decoration: none; }
 .sidebar-link[aria-current="page"] { background: var(--sidebar-active); font-weight: 600; }
-.sidebar-running { margin-top: auto; display: flex; gap: 8px; align-items: center; padding: 10px; font-size: 13px; color: var(--muted); }
+.sidebar-feedback { margin-top: auto; min-height: var(--touch); box-sizing: border-box; display: flex; align-items: center; }
+.sidebar-running { display: flex; gap: 8px; align-items: center; padding: 10px; font-size: 13px; color: var(--muted); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--running); }
 .page { flex: 999 1 560px; min-width: 0; padding: 36px 40px 64px; display: flex; flex-direction: column; gap: 20px; max-width: 1080px; }
 @media (max-width: 720px) { .sidebar { max-width: none; } .page { padding: 24px 16px 48px; } }
@@ -80,3 +81,17 @@ a { color: var(--ink); }
 a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .subsection { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+.feedback-form { gap: 12px; }
+.kind-choices { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.field-legend { padding: 0 0 6px; font-weight: 600; }
+.kind-choice { min-height: var(--touch); display: flex; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--page); cursor: pointer; }
+.kind-choice:has(input:checked) { border-color: var(--ink); }
+.field-strong { font-weight: 600; color: var(--ink); }
+.textarea { padding: 10px 12px; font-weight: 400; resize: vertical; }
+.textarea[aria-invalid="true"] { border-color: var(--problem); }
+.feedback-count { align-self: flex-end; }
+.feedback-status { margin: 0; min-height: 1.5em; color: var(--muted); }
+.feedback-words { white-space: pre-wrap; overflow-wrap: anywhere; }
+.feedback-delete { align-self: flex-start; }
+:is(input, textarea, button, a):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

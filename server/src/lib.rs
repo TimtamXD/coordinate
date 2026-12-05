@@ -2,6 +2,7 @@ pub mod activity;
 pub mod app;
 pub mod calendar;
 pub mod chores;
+pub mod feedback;
 pub mod household;
 pub mod http;
 pub mod inventory;

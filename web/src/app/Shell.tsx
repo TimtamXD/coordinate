@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { household } from "../api/household";
 import { useResource } from "../api/useResource";
 import { ChoresPage } from "../chores/ChoresPage";
+import { FeedbackPage } from "../feedback/FeedbackPage";
 import { FridgePage } from "../fridge/FridgePage";
 import { HomePage } from "../home/HomePage";
 import { placeForPath } from "../navigation/places";
@@ -15,6 +16,7 @@ const PAGES: Record<string, () => ReactElement> = {
   "/chores": ChoresPage,
   "/fridge": FridgePage,
   "/people": PeoplePage,
+  "/feedback": FeedbackPage,
 };
 
 export function Shell({ homeName }: { homeName: string }) {

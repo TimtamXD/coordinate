@@ -39,6 +39,14 @@ CREATE TABLE IF NOT EXISTS notes (
     posted_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS feedback (
+    id TEXT PRIMARY KEY,
+    member_id TEXT NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('idea', 'broken', 'praise')),
+    message TEXT NOT NULL CHECK (length(message) BETWEEN 1 AND 2000),
+    sent_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS activity (
     id TEXT PRIMARY KEY,
     member_id TEXT NOT NULL REFERENCES members(id),
