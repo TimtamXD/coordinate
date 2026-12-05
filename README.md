@@ -1,3 +1,5 @@
+<img src="web/public/logo.svg" alt="Coordinate logo" width="96" />
+
 # Coordinate
 
 **Two lives, one plan. Just tell your AI.**
