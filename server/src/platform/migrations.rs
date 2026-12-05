@@ -11,6 +11,7 @@ const EVENT_LOG_SCHEMA: &str = include_str!("schema_event_log.sql");
 const OAUTH_SCHEMA: &str = include_str!("schema_oauth.sql");
 const NOTIFICATIONS_SCHEMA: &str = include_str!("schema_notifications.sql");
 const INVITES_SCHEMA: &str = include_str!("schema_invites.sql");
+const AGENTS_SCHEMA: &str = include_str!("schema_agents.sql");
 const VERSION_WITH_ACCOUNTS: i64 = 2;
 const DATA_TABLES: [&str; 5] = ["chores", "items", "shopping", "notes", "activity"];
 
@@ -55,11 +56,19 @@ async fn schema_version(connection: &Connection) -> HouseholdResult<i64> {
 
 pub async fn bring_up_to_date(connection: &Connection, now: &str) -> HouseholdResult<()> {
     bring_accounts_up_to_date(connection, now).await?;
-    connection.execute_batch(EVENT_LOG_SCHEMA).await?;
-    connection.execute_batch(OAUTH_SCHEMA).await?;
-    connection.execute_batch(NOTIFICATIONS_SCHEMA).await?;
-    connection.execute_batch(INVITES_SCHEMA).await?;
+    connection.execute_batch(&later_tables()).await?;
     Ok(())
+}
+
+fn later_tables() -> String {
+    [
+        EVENT_LOG_SCHEMA,
+        OAUTH_SCHEMA,
+        NOTIFICATIONS_SCHEMA,
+        INVITES_SCHEMA,
+        AGENTS_SCHEMA,
+    ]
+    .join("\n")
 }
 
 async fn bring_accounts_up_to_date(connection: &Connection, now: &str) -> HouseholdResult<()> {

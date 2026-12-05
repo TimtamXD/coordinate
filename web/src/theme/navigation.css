@@ -1,4 +1,4 @@
-.sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; align-self: flex-start; }
+.sidebar { position: sticky; top: 0; z-index: 5; height: 100vh; overflow-y: auto; align-self: flex-start; }
 .sidebar-link { display: flex; align-items: center; gap: 10px; }
 .sidebar-foot { margin-top: auto; position: relative; }
 .account-button { display: flex; align-items: center; gap: 10px; min-height: var(--touch); padding: 0 10px; border: 0; border-radius: var(--radius-small); background: none; font: 600 14px var(--sans); color: var(--ink); cursor: pointer; }
@@ -7,7 +7,7 @@
 .avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; flex: none; }
 .round-button { width: var(--touch); padding: 0; border-radius: 50%; display: inline-grid; place-items: center; }
 
-.sheet { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 20; background: var(--page); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(29, 29, 29, .10); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 240px; }
+.sheet { position: fixed; left: 12px; bottom: 72px; width: 280px; max-height: calc(100vh - 96px); overflow-y: auto; box-sizing: border-box; z-index: 20; background: var(--page); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(29, 29, 29, .10); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .sheet-backdrop { position: fixed; inset: 0; z-index: 19; border: 0; background: transparent; cursor: default; }
 .sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .sheet-title { margin: 0; font: 400 26px/1.1 var(--serif); }

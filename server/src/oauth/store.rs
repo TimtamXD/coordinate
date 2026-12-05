@@ -1,16 +1,18 @@
 use chrono::NaiveDateTime;
 use libsql::{Connection, Row, params};
 
+use super::known_apps::app_name;
 use super::model::{SignInCode, StoredApp};
 use crate::platform::errors::HouseholdResult;
 use crate::platform::rows::{fetch_optional, stored_time, time_column};
 
 fn app_from_row(row: &Row) -> HouseholdResult<StoredApp> {
     let addresses: String = row.get(2)?;
+    let return_addresses: Vec<String> = serde_json::from_str(&addresses)?;
     Ok(StoredApp {
         id: row.get(0)?,
-        name: row.get(1)?,
-        return_addresses: serde_json::from_str(&addresses)?,
+        name: app_name(row.get(1)?, &return_addresses),
+        return_addresses,
     })
 }
 

@@ -3,6 +3,7 @@ import { household } from "../api/household";
 import type { TunnelStatus } from "../api/household.types";
 import { useResource } from "../api/useResource";
 import { PageHeader } from "../ui/PageHeader";
+import { AgentsPanel } from "./AgentsPanel";
 import { CalendarsAndApps } from "./CalendarsAndApps";
 import { ConnectAgent } from "./ConnectAgent";
 import { HouseholdPeople } from "./HouseholdPeople";
@@ -26,6 +27,7 @@ export function PeoplePage() {
     <>
       <PageHeader kicker="Settings" title="People & agents" />
       <HouseholdPeople people={members.value ?? []} me={me.value} onPeopleChanged={members.reload} />
+      <AgentsPanel />
       <ConnectAgent tunnel={tunnel} hosting={status.value?.hosting ?? "home"} />
       <CalendarsAndApps me={me.value} />
       <YourAccount />
