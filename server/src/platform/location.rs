@@ -30,6 +30,25 @@ pub fn location_from_environment(data_folder: &Path) -> Result<DatabaseLocation,
     )
 }
 
+const CLOUD_NEEDS_TURSO: &str = "Set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN to your Turso database. See the README's cloud section.";
+
+pub fn cloud_location_from_settings(
+    turso_address: Option<String>,
+    turso_token: Option<String>,
+) -> Result<DatabaseLocation, String> {
+    match (filled(turso_address), filled(turso_token)) {
+        (Some(address), Some(token)) => Ok(DatabaseLocation::Turso { address, token }),
+        _ => Err(CLOUD_NEEDS_TURSO.to_string()),
+    }
+}
+
+pub fn cloud_location_from_environment() -> Result<DatabaseLocation, String> {
+    cloud_location_from_settings(
+        std::env::var("TURSO_DATABASE_URL").ok(),
+        std::env::var("TURSO_AUTH_TOKEN").ok(),
+    )
+}
+
 fn filled(setting: Option<String>) -> Option<String> {
     setting
         .map(|text| text.trim().to_string())

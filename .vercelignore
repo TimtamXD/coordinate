@@ -1,0 +1,4 @@
+target/**
+server/target/**
+web/node_modules/**
+.check/**

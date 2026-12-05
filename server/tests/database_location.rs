@@ -1,6 +1,8 @@
 use std::path::PathBuf;
 
-use coordinate::platform::location::{DatabaseLocation, location_from_settings};
+use coordinate::platform::location::{
+    DatabaseLocation, cloud_location_from_settings, location_from_settings,
+};
 
 fn home_data_folder() -> PathBuf {
     PathBuf::from("/home/alex/.coordinate")
@@ -54,4 +56,30 @@ fn blank_cloud_settings_count_as_not_set() {
     let location = location_from_settings(Some("  ".into()), Some("".into()), &home_data_folder());
 
     assert!(matches!(location, Ok(DatabaseLocation::LocalFile(_))));
+}
+
+#[test]
+fn in_the_cloud_a_missing_turso_database_is_a_clear_error_not_a_throwaway_file() {
+    let location = cloud_location_from_settings(None, None);
+
+    assert_eq!(
+        location,
+        Err("Set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN to your Turso database. See the README's cloud section.".to_string())
+    );
+}
+
+#[test]
+fn in_the_cloud_the_turso_settings_choose_the_database() {
+    let location = cloud_location_from_settings(
+        Some("libsql://our-place.turso.io".into()),
+        Some("secret-token".into()),
+    );
+
+    assert_eq!(
+        location,
+        Ok(DatabaseLocation::Turso {
+            address: "libsql://our-place.turso.io".into(),
+            token: "secret-token".into()
+        })
+    );
 }
