@@ -12,7 +12,7 @@ impl Household {
         Ok(HomeStatus {
             is_set_up: home_name.is_some(),
             home_name,
-            public_address: self.public_address(),
+            tunnel: self.tunnel(),
         })
     }
 

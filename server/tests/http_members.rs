@@ -143,27 +143,55 @@ async fn agent_sign_in_discovery_paths_are_not_found_rather_than_the_dashboard()
 }
 
 #[tokio::test]
-async fn the_status_has_no_public_address_until_a_tunnel_is_running() {
+async fn the_status_says_there_is_no_tunnel_when_coordinate_starts_without_one() {
     let home = TestHome::set_up().await;
 
     let reply = home.anonymous("GET", "/api/status", None).await;
 
-    assert_eq!(reply.body["public_address"], json!(null));
+    assert_eq!(reply.body["tunnel"], json!({"state": "off"}));
+}
+
+fn household_for_tunnel_tests() -> coordinate::household::Household {
+    coordinate::household::Household::new(
+        coordinate::platform::database::Database::in_memory().expect("database"),
+        coordinate::platform::clock::FixedClock::at(support::moment(support::SATURDAY_MORNING)),
+    )
+}
+
+fn tunnel_in_status(household: &coordinate::household::Household) -> serde_json::Value {
+    serde_json::to_value(household.home_status().expect("status")).expect("json")["tunnel"].clone()
+}
+
+#[test]
+fn the_status_says_the_tunnel_is_opening_until_its_address_is_known() {
+    let household = household_for_tunnel_tests();
+
+    household.tunnel_opening();
+
+    assert_eq!(tunnel_in_status(&household), json!({"state": "opening"}));
 }
 
 #[test]
 fn the_status_shows_the_tunnel_address_once_it_is_known() {
-    let household = coordinate::household::Household::new(
-        coordinate::platform::database::Database::in_memory().expect("database"),
-        coordinate::platform::clock::FixedClock::at(support::moment(support::SATURDAY_MORNING)),
-    );
+    let household = household_for_tunnel_tests();
+    household.tunnel_opening();
 
     household.set_public_address("https://quiet-river-1234.trycloudflare.com".into());
 
     assert_eq!(
-        household.home_status().expect("status").public_address,
-        Some("https://quiet-river-1234.trycloudflare.com".into())
+        tunnel_in_status(&household),
+        json!({"state": "ready", "address": "https://quiet-river-1234.trycloudflare.com"})
     );
+}
+
+#[test]
+fn the_status_says_the_tunnel_stopped_and_forgets_its_address_when_cloudflared_quits() {
+    let household = household_for_tunnel_tests();
+    household.set_public_address("https://quiet-river-1234.trycloudflare.com".into());
+
+    household.tunnel_stopped();
+
+    assert_eq!(tunnel_in_status(&household), json!({"state": "stopped"}));
 }
 
 #[tokio::test]

@@ -29,7 +29,19 @@ pub struct Invitation {
 pub struct HomeStatus {
     pub is_set_up: bool,
     pub home_name: Option<String>,
-    pub public_address: Option<String>,
+    pub tunnel: TunnelStatus,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[serde(tag = "state", rename_all = "lowercase")]
+pub enum TunnelStatus {
+    #[default]
+    Off,
+    Opening,
+    Ready {
+        address: String,
+    },
+    Stopped,
 }
 
 #[derive(Debug, Clone, Deserialize)]

@@ -11,3 +11,11 @@ export function ProblemNote({ children }: ChildrenProps) {
     </div>
   );
 }
+
+export function StatusNote({ children }: ChildrenProps) {
+  return (
+    <div role="status" className="note">
+      {children}
+    </div>
+  );
+}

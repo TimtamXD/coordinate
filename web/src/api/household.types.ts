@@ -20,8 +20,14 @@ export interface Invitation {
 export interface HomeStatus {
   is_set_up: boolean;
   home_name: string | null;
-  public_address: string | null;
+  tunnel: TunnelStatus;
 }
+
+export type TunnelStatus =
+  | { state: "off" }
+  | { state: "opening" }
+  | { state: "ready"; address: string }
+  | { state: "stopped" };
 
 export interface Chore {
   id: string;

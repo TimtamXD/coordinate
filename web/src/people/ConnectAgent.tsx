@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { household } from "../api/household";
+import type { TunnelStatus } from "../api/household.types";
 import { saveKey, savedKey } from "../session/keyStore";
 import { Button } from "../ui/Button";
 import { Panel } from "../ui/Panel";
+import { ConnectGrok } from "./ConnectGrok";
 import { claudeCodeCommand, desktopAppConfig, mcpAddress } from "./agentSetup";
 
 function NewKeyButton({ onReplaced }: { onReplaced: () => void }) {
@@ -22,7 +24,7 @@ function NewKeyButton({ onReplaced }: { onReplaced: () => void }) {
   );
 }
 
-export function ConnectAgent() {
+export function ConnectAgent({ tunnel }: { tunnel: TunnelStatus }) {
   const [key, setKey] = useState(savedKey() ?? "");
   const origin = window.location.origin;
   return (
@@ -36,6 +38,7 @@ export function ConnectAgent() {
         <Button onClick={() => navigator.clipboard?.writeText(key)}>Copy my key</Button>
         <NewKeyButton onReplaced={() => setKey(savedKey() ?? "")} />
       </div>
+      <ConnectGrok tunnel={tunnel} memberKey={key} />
     </Panel>
   );
 }

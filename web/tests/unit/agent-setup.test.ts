@@ -1,4 +1,4 @@
-import { addressOnlyConnector, claudeCodeCommand, desktopAppConfig, mcpAddress } from "../../src/people/agentSetup";
+import { addressOnlyConnector, hiddenConnector, claudeCodeCommand, desktopAppConfig, mcpAddress } from "../../src/people/agentSetup";
 
 describe("connecting an AI agent", () => {
   it("points agents at the mcp address on this computer", () => {
@@ -21,5 +21,11 @@ describe("connecting an AI agent", () => {
 describe("connecting Grok, which only takes a public web address", () => {
   it("puts the person's key in the address so Grok needs nothing else", () => {
     expect(addressOnlyConnector("https://quiet-river-1234.trycloudflare.com", "secret-key")).toBe("https://quiet-river-1234.trycloudflare.com/mcp/secret-key");
+  });
+});
+
+describe("hiding the Grok address until the person asks to see it", () => {
+  it("keeps only the last four letters of the key and hides the tunnel's name", () => {
+    expect(hiddenConnector("https://quiet-river-1234.trycloudflare.com", "abcdefgh3f9a")).toBe("https://••••.trycloudflare.com/mcp/••••3f9a");
   });
 });

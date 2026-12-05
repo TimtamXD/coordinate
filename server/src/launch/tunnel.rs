@@ -1,3 +1,4 @@
+use std::ffi::OsStr;
 use std::io::{BufRead, BufReader};
 use std::process::{Child, Command, Stdio};
 use std::thread;
@@ -14,13 +15,22 @@ pub fn tunnel_address_in(line: &str) -> Option<String> {
 }
 
 pub fn open_tunnel(household: &Household, port: u16) -> Result<Child, String> {
-    let mut tunnel = Command::new(TUNNEL_PROGRAM)
+    open_tunnel_with(TUNNEL_PROGRAM, household, port)
+}
+
+pub fn open_tunnel_with(
+    program: impl AsRef<OsStr>,
+    household: &Household,
+    port: u16,
+) -> Result<Child, String> {
+    let mut tunnel = Command::new(program)
         .args(["tunnel", "--no-autoupdate", "--url", &format!("http://localhost:{port}")])
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|_| "--tunnel needs cloudflared. Install it (Windows: winget install --id Cloudflare.cloudflared, Mac: brew install cloudflared) and try again.".to_string())?;
     let output = tunnel.stderr.take().ok_or("cloudflared gave no output")?;
+    household.tunnel_opening();
     let household = household.clone();
     thread::spawn(move || {
         for line in BufReader::new(output).lines().map_while(Result::ok) {
@@ -30,6 +40,7 @@ pub fn open_tunnel(household: &Household, port: u16) -> Result<Child, String> {
                 household.set_public_address(address);
             }
         }
+        household.tunnel_stopped();
     });
     Ok(tunnel)
 }

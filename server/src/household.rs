@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
+use crate::members::model::TunnelStatus;
 use crate::platform::clock::Clock;
 use crate::platform::database::Database;
 
@@ -9,7 +10,7 @@ pub struct Household {
     pub database: Database,
     pub clock: Arc<dyn Clock>,
     agent_names: Arc<Mutex<HashMap<String, String>>>,
-    public_address: Arc<Mutex<Option<String>>>,
+    tunnel: Arc<Mutex<TunnelStatus>>,
 }
 
 impl Household {
@@ -18,7 +19,7 @@ impl Household {
             database,
             clock: Arc::new(clock),
             agent_names: Arc::default(),
-            public_address: Arc::default(),
+            tunnel: Arc::default(),
         }
     }
 
@@ -37,17 +38,29 @@ impl Household {
             .cloned()
     }
 
-    pub fn set_public_address(&self, address: String) {
-        *self
-            .public_address
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(address);
+    pub fn tunnel_opening(&self) {
+        self.set_tunnel(TunnelStatus::Opening);
     }
 
-    pub fn public_address(&self) -> Option<String> {
-        self.public_address
+    pub fn set_public_address(&self, address: String) {
+        self.set_tunnel(TunnelStatus::Ready { address });
+    }
+
+    pub fn tunnel_stopped(&self) {
+        self.set_tunnel(TunnelStatus::Stopped);
+    }
+
+    pub fn tunnel(&self) -> TunnelStatus {
+        self.tunnel
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
             .clone()
+    }
+
+    fn set_tunnel(&self, status: TunnelStatus) {
+        *self
+            .tunnel
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner()) = status;
     }
 }
