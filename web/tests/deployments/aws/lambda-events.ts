@@ -19,7 +19,7 @@ function cookiesFrom(headers: VisitToHandOver["headers"]): string[] | undefined 
 
 export function asFunctionUrlEvent(visit: VisitToHandOver, requestId: string): FunctionUrlEvent {
   const address = new URL(visit.url, `https://${FUNCTION_ADDRESS}`);
-  const headers = { ...singleValuedHeaders(visit.headers), host: FUNCTION_ADDRESS, "x-forwarded-proto": "https" };
+  const headers: Record<string, string> = { ...singleValuedHeaders(visit.headers), host: FUNCTION_ADDRESS, "x-forwarded-proto": "https" };
   const now = new Date();
   return {
     version: "2.0",
