@@ -17,7 +17,7 @@ export function Tile({ tone, icon, label, count, detail }: TileProps) {
         {icon}
         <span>{label}</span>
       </div>
-      <div className="tile-number">{count}</div>
+      <div className="tile-number"><span key={count} className="rolling-number">{count}</span></div>
       <div className="tile-sub">{detail}</div>
     </div>
   );

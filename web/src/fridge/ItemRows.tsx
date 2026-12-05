@@ -6,11 +6,11 @@ import type { ItemRowsProps } from "./itemRows.types";
 
 function ItemRow({ item, addedBy, today, onChangeAmount }: { item: ItemView; addedBy: string; today: string; onChangeAmount: ItemRowsProps["onChangeAmount"] }) {
   return (
-    <li className="item-row">
+    <li className="item-row" data-used-up={item.quantity <= 0 ? "" : undefined}>
       <div className="item-row-text">
         <strong>{item.name}</strong>
         <span className="muted">
-          {amountLabel(item)}{item.is_running_low && " · running low"} · <Chip text={dueLabel(item, today)} tone={freshnessTone(item)} /> · {addedBy}
+          <span key={amountLabel(item)} className="amount-jiggle">{amountLabel(item)}</span>{item.is_running_low && " · running low"} · <Chip text={dueLabel(item, today)} tone={freshnessTone(item)} /> · {addedBy}
         </span>
       </div>
       <div className="amount-pair">
