@@ -62,6 +62,6 @@ test("on a phone, changes show who made them and the avatar picker fits", async 
 
   await expect(page.getByRole("region", { name: "What changed" }).locator("[data-avatar='agent']")).toBeVisible();
   await openPeopleAndAgents(page);
-  await page.getByRole("button", { name: "Change your avatar" }).click();
-  await expect(page.getByRole("dialog", { name: "Pick your avatar" }).getByRole("button", { name: "Save" })).toBeInViewport();
+  await pickAvatar(page, "Change your avatar", "Pick your avatar", "Cloudy");
+  await expect(page.getByRole("img", { name: "Alex's avatar, cloudy" })).toBeVisible();
 });

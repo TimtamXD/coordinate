@@ -29,8 +29,9 @@ pub async fn agents_in_household(
     household_id: &str,
 ) -> HouseholdResult<Vec<StoredAgent>> {
     let statement = format!(
-        "SELECT known.agent, (SELECT avatar FROM agent_avatars WHERE household_id = ?1 AND agent_name = known.agent)
-         FROM ({AGENTS_IN_HOUSEHOLD}) AS known ORDER BY known.agent COLLATE NOCASE"
+        "WITH known AS (SELECT MIN(agent) AS agent FROM ({AGENTS_IN_HOUSEHOLD}) GROUP BY lower(agent))
+         SELECT known.agent, (SELECT avatar FROM agent_avatars WHERE household_id = ?1 AND agent_name = known.agent COLLATE NOCASE)
+         FROM known ORDER BY lower(known.agent)"
     );
     fetch_all(
         connection,

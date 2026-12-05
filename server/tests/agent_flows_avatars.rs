@@ -7,68 +7,6 @@ use support::*;
 const PERSON_AVATARS: [&str; 6] = ["sunny", "blossom", "starry", "cloudy", "pebble", "peachy"];
 const AGENT_AVATARS: [&str; 6] = ["beep", "visor", "bolt", "orbit", "sprout", "pixel"];
 
-struct AvatarHome {
-    home: TestHome,
-}
-
-impl AvatarHome {
-    async fn set_up() -> AvatarHome {
-        AvatarHome {
-            home: TestHome::set_up().await,
-        }
-    }
-
-    async fn with_grok_connected() -> AvatarHome {
-        let avatars = AvatarHome::set_up().await;
-        avatars
-            .home
-            .as_alex(
-                "POST",
-                "/mcp",
-                Some(rpc("initialize", json!({"clientInfo": {"name": "Grok"}}))),
-            )
-            .await;
-        avatars
-    }
-
-    async fn alex_sees(&self, path: &str) -> Value {
-        self.alex_sends("GET", path, None).await.body
-    }
-
-    async fn alex_sends(&self, method: &str, path: &str, body: Option<Value>) -> Reply {
-        self.home
-            .alex
-            .in_household(&self.home.household_id, method, path, body)
-            .await
-    }
-
-    async fn alexs_avatar(&self) -> Value {
-        self.alex_sees("/api/members").await[0]["avatar"].clone()
-    }
-
-    async fn agents(&self) -> Value {
-        self.alex_sees("/api/agents").await
-    }
-
-    async fn alex_picks(&self, avatar: &str) -> Reply {
-        self.alex_sends(
-            "PUT",
-            "/api/members/me/avatar",
-            Some(json!({"avatar": avatar})),
-        )
-        .await
-    }
-
-    async fn alex_gives_agent(&self, agent: &str, avatar: &str) -> Reply {
-        self.alex_sends(
-            "PUT",
-            &format!("/api/agents/{agent}/avatar"),
-            Some(json!({"avatar": avatar})),
-        )
-        .await
-    }
-}
-
 fn is_one_of(choices: &[&str], avatar: &Value) -> bool {
     choices.iter().any(|choice| avatar == &json!(choice))
 }
@@ -293,4 +231,26 @@ async fn people_listed_to_agents_show_their_avatar() {
     let people = avatars.home.alex_agent_uses("list_people", json!({})).await;
 
     assert_eq!(people.json()[0]["avatar"], json!("pebble"));
+}
+
+#[tokio::test]
+async fn an_agent_whose_name_is_written_two_ways_is_listed_once_and_keeps_its_avatar() {
+    let avatars = AvatarHome::with_grok_connected().await;
+    let (_, sams_key) = avatars.home.invite_sam().await;
+    avatars
+        .home
+        .with_key(
+            &sams_key,
+            "POST",
+            "/mcp",
+            Some(rpc("initialize", json!({"clientInfo": {"name": "grok"}}))),
+        )
+        .await;
+
+    avatars.alex_gives_agent("grok", "orbit").await;
+
+    assert_eq!(
+        avatars.agents().await,
+        json!([{"name": "Grok", "avatar": "orbit"}])
+    );
 }
