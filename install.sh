@@ -2,7 +2,7 @@
 # why: one command install, from a prebuilt release when there is one, otherwise from source
 set -eu
 
-REPOSITORY="TimtamXD/coordinate"
+REPOSITORY="timmytamz/coordinate"
 INSTALL_FOLDER="${COORDINATE_INSTALL_FOLDER:-$HOME/.local/bin}"
 SOURCE_FOLDER="${COORDINATE_SOURCE_FOLDER:-$HOME/.coordinate/source}"
 
