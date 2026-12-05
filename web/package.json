@@ -11,7 +11,9 @@
     "test": "vitest run --reporter=dot",
     "e2e": "playwright test --reporter=dot --trace off",
     "duplication": "jscpd src ../server/src --config .jscpd.json --silent",
-    "check": "../scripts/check.sh"
+    "check": "../scripts/check.sh",
+    "flows:capture": "CAPTURE_FLOWS=../.check/flows/screens playwright test --reporter=dot --trace off",
+    "flows:catalogue": "node --experimental-strip-types --no-warnings -e \"import('./tests/e2e/flows/catalogue.ts').then((catalogue) => process.stdout.write(JSON.stringify(catalogue.USER_FLOWS)))\" > ../.check/flows/catalogue.json"
   },
   "dependencies": {
     "@fontsource/dm-mono": "^5.3.0",
