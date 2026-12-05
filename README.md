@@ -34,10 +34,11 @@ Agents are the main way to use Coordinate, so every flow in the dashboard has a 
 | Run the shopping list | `add_to_shopping_list`, `list_shopping`, `mark_bought` |
 | Remember what you talked about | `post_conversation_note`, `read_inbox` |
 | See and undo changes | `recent_changes`, `undo_change` |
-| Bring someone in | `invite_person`, `list_people`, `who_am_i` |
+| Run your household | `household_overview`, `make_join_code`, `rename_household`, `remove_person`, `make_owner`, `leave_household`, `delete_household` |
+| Start or join another household | `list_my_households`, `start_household`, `join_household` (each gives a new key for that household), `replace_my_key` |
 | Tell us how it's going | `send_feedback`, `list_my_feedback`, `delete_feedback` |
 
-Setting up the home, connecting an agent, and anything with a password stay with people on purpose. Every flow is drawn screen by screen on the [design canvas](https://claude.ai/artifact/5QbdvnuyNci6QeRUhWpMqJ), and has a browser test that walks those screens and a server test proving an agent can do the same (see [docs/flows](docs/flows/README.md)).
+Signing up, connecting an agent, and anything with a password stay with people on purpose: you sign up in the browser once and copy an agent key, and your agent does the rest. Every flow is drawn screen by screen on the [design canvas](https://claude.ai/artifact/5QbdvnuyNci6QeRUhWpMqJ), and has a browser test that walks those screens and a server test proving an agent can do the same (see [docs/flows](docs/flows/README.md)).
 
 ## Run it at home or in the cloud
 
