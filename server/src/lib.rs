@@ -15,5 +15,6 @@ pub mod launch;
 pub mod mcp;
 pub mod members;
 pub mod notes;
+pub mod oauth;
 pub mod platform;
 pub mod shopping;

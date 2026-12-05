@@ -28,3 +28,18 @@ describe("the one-tap Deploy with Vercel button", () => {
     expect(deployLink().searchParams.get("repository-name")).toBe("coordinate-home");
   });
 });
+
+describe("the cloud copy's addresses", () => {
+  const vercel = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../../../vercel.json"), "utf8"));
+  const serverAddresses = vercel.rewrites
+    .filter((rewrite: { destination: string }) => rewrite.destination === "/api/coordinate")
+    .map((rewrite: { source: string }) => rewrite.source);
+
+  it.each(["/.well-known/:path*", "/oauth/register", "/oauth/token"])("sends %s to the server, so AI apps can sign in", (address) => {
+    expect(serverAddresses).toContain(address);
+  });
+
+  it("leaves the Allow page to the dashboard", () => {
+    expect(serverAddresses).not.toContain("/oauth/authorize");
+  });
+});

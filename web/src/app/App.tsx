@@ -3,6 +3,8 @@ import { account } from "../api/account";
 import type { AccountOverview } from "../api/account.types";
 import { onProblem } from "../api/problems";
 import { SignedOutApp } from "../account/SignedOutApp";
+import { AllowAppPage } from "../apps/AllowAppPage";
+import { appSignInRequest } from "../apps/appSignInRequest";
 import { forgetHouseholdChoice } from "../session/householdChoice";
 import { ToastProvider } from "../ui/Toast";
 import { SignedInApp } from "./SignedInApp";
@@ -23,6 +25,8 @@ export function App() {
     refresh();
   };
   if (overview === NOT_LOADED_YET) return null;
+  const appSignIn = appSignInRequest();
+  if (overview && appSignIn && overview.households.length > 0) return <AllowAppPage signIn={appSignIn} households={overview.households} />;
   return (
     <ToastProvider>
       {overview ? <SignedInApp overview={overview} onChanged={refresh} onSignOut={signOut} /> : <SignedOutApp onSignedIn={refresh} />}

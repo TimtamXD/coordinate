@@ -179,6 +179,7 @@ impl Coordinate {
         let password_hash = self.passwords.scramble(new_password).await?;
         let connection = self.database.lock().await;
         replace_password(&connection, &account.id, &password_hash).await?;
+        self.disconnect_apps_of_account(&connection, account).await?;
         end_other_sessions(&connection, &account.id, &fingerprint(this_session)).await
     }
 
