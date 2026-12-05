@@ -12,6 +12,8 @@ pub enum HouseholdError {
     Unauthorised,
     #[error("{0}")]
     Forbidden(String),
+    #[error("{0}")]
+    TooMany(String),
     #[error("storage problem: {0}")]
     Storage(#[from] rusqlite::Error),
     #[error("data problem: {0}")]
