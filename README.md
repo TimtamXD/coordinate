@@ -10,6 +10,24 @@ Coordinate is a shared home base for couples and housemates: chores, the fridge,
 
 ![Today: chores, food to use soon, the shopping list and notes from your AI](docs/screenshots/home.png)
 
+## Your AI runs the house. Coordinate keeps everyone on the same page.
+
+Coordinate speaks MCP, the open standard AI apps use to plug into other tools. So any AI you connect can do everything you can do on the page: plan chores, update the fridge, run the shopping list, ping someone, set reminders and undo mistakes. And because your AI can connect to other apps too, Coordinate becomes the hub they all work around.
+
+- **Any AI, together.** Claude, ChatGPT, Grok and Gemini can all join the same household. You might use Claude while your partner uses Grok. Both update the same page, and you can see which AI did what.
+- **Snap the fridge, done.** Send your AI a photo of the fridge and it adds everything it sees, with use-by dates. Coordinate tells it what's running low or about to go off.
+- **From "we're low" to "it's ordered".** Coordinate keeps the stock and the shopping list. If your AI can also shop for you, through a supermarket connector or its own browser, it can notice you're out of milk, put an order in for click and collect, and tick it off the list when it's bought.
+- **Talk, don't type.** Say it out loud with a voice app like Wispr Flow or your AI's voice mode: "Sam does the bins on Thursdays and I'll do the bathroom." Your AI turns the chat into chores, notes and reminders.
+- **Works with the apps you already use.** Connect your AI to Todoist or your calendar as well, and one request can put the chore in Coordinate, a task in your Todoist and a slot in your calendar.
+- **A nudge at the right time.** Coordinate sends reminders before chores, and your AI can ping anyone at home when something is urgent.
+- **Nothing is final.** Every change, by a person or an AI, shows who made it and can be undone in one tap.
+
+> "Check the fridge, plan dinners for the week, order what we're missing for pickup tomorrow, and give Sam the washing up on the nights I cook."
+>
+> With Coordinate and a shopping connector, that's one message to your AI.
+
+Coordinate itself never buys anything or reads your other apps. Ordering, Todoist and calendars happen through your AI and the other connectors you choose to give it.
+
 ## Get started in 3 steps
 
 You need a free [GitHub](https://github.com/signup) account. Everything else is made for you. It takes about 5 minutes and costs nothing.
