@@ -1,4 +1,4 @@
-use axum::extract::State;
+use axum::extract::{Path, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
@@ -12,17 +12,31 @@ use crate::http::errors::ApiError;
 use crate::platform::errors::HouseholdError;
 
 pub fn routes() -> Router<Household> {
-    Router::new().route("/mcp", post(handle))
+    Router::new()
+        .route("/mcp", post(handle_with_header_key))
+        .route("/mcp/{key}", post(handle_with_address_key))
 }
 
-async fn handle(
+async fn handle_with_header_key(
     State(household): State<Household>,
     headers: HeaderMap,
     body: String,
 ) -> Result<Response, ApiError> {
     let key = bearer_from(&headers).ok_or(HouseholdError::Unauthorised)?;
-    let actor = household.actor_for_key(&key, household.agent_for_key(&key))?;
-    let Ok(request) = serde_json::from_str::<RpcRequest>(&body) else {
+    respond(&household, &key, &body)
+}
+
+async fn handle_with_address_key(
+    State(household): State<Household>,
+    Path(key): Path<String>,
+    body: String,
+) -> Result<Response, ApiError> {
+    respond(&household, &key, &body)
+}
+
+fn respond(household: &Household, key: &str, body: &str) -> Result<Response, ApiError> {
+    let actor = household.actor_for_key(key, household.agent_for_key(key))?;
+    let Ok(request) = serde_json::from_str::<RpcRequest>(body) else {
         return Ok(Json(failure(
             Value::Null,
             PARSE_ERROR,
@@ -31,9 +45,9 @@ async fn handle(
         .into_response());
     };
     if let Some(agent_name) = client_name(&request) {
-        household.remember_agent(&key, agent_name);
+        household.remember_agent(key, agent_name);
     }
-    Ok(match answer(&household, &actor, request) {
+    Ok(match answer(household, &actor, request) {
         Some(reply) => Json(reply).into_response(),
         None => StatusCode::ACCEPTED.into_response(),
     })

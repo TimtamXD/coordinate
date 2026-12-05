@@ -51,7 +51,16 @@ Claude Desktop and other desktop apps (runs Coordinate over standard input, no s
 { "mcpServers": { "coordinate": { "command": "coordinate", "args": ["mcp", "--key", "<your key>"] } } }
 ```
 
-The agent gets tools to list, add, move and tick off chores, see each person's fair share, manage the fridge, freezer, pantry and house, keep the shopping list, post conversation notes, and undo changes. To add something to your personal Todoist as well, connect your agent to the Todoist MCP too and ask it to do both.
+Grok (and other agents that live on the web) need a public address:
+
+1. Install the free `cloudflared` tool (Windows: `winget install --id Cloudflare.cloudflared`, Mac: `brew install cloudflared`).
+2. Start Coordinate with `coordinate --tunnel`.
+3. On **People & agents**, copy your Grok address (it has your key in it), then in Grok go to [grok.com/connectors](https://grok.com/connectors), choose **New Connector**, then **Custom**, and paste it.
+4. Send Grok a photo of your fridge: "Add what you can see to my fridge in Coordinate, with the best-before dates."
+
+The address changes each time Coordinate restarts, so add it to Grok again after a restart. Treat it like a password.
+
+The agent gets tools to list, add, move and tick off chores, see each person's fair share, manage the fridge, freezer, pantry and house (including adding a whole photo's worth of items in one go), keep the shopping list, post conversation notes, and undo changes. To add something to your personal Todoist as well, connect your agent to the Todoist MCP too and ask it to do both.
 
 ## Work on it
 

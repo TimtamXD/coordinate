@@ -9,7 +9,10 @@ use crate::platform::clock::Clock;
 use crate::platform::database::Database;
 
 pub fn build_app(database: Database, clock: impl Clock + 'static) -> Router {
-    let household = Household::new(database, clock);
+    router_for(Household::new(database, clock))
+}
+
+pub fn router_for(household: Household) -> Router {
     Router::new()
         .merge(members_routes::routes())
         .merge(chores_routes::routes())

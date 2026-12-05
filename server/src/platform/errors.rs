@@ -10,6 +10,8 @@ pub enum HouseholdError {
     Conflict(String),
     #[error("you need a valid key")]
     Unauthorised,
+    #[error("{0}")]
+    Forbidden(String),
     #[error("storage problem: {0}")]
     Storage(#[from] rusqlite::Error),
     #[error("data problem: {0}")]

@@ -77,3 +77,4 @@ a { color: var(--ink); }
 .share-meter::-webkit-meter-bar { background: var(--page); border: 1px solid var(--line); border-radius: 6px; }
 .share-meter::-webkit-meter-optimum-value { background: var(--sky); border-radius: 6px; }
 .contents { display: contents; }
+a.button { display: inline-flex; align-items: center; text-decoration: none; }

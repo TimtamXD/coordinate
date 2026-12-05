@@ -3,6 +3,7 @@ use serde::Deserialize;
 
 use crate::chores::model::Cadence;
 use crate::inventory::model::Place;
+use crate::inventory::requests::ItemDraft;
 
 #[derive(Debug, Deserialize)]
 pub struct AddChoreArguments {
@@ -65,4 +66,9 @@ pub struct NoteArguments {
 #[derive(Debug, Deserialize)]
 pub struct UndoArguments {
     pub change_id: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct AddItemsArguments {
+    pub items: Vec<ItemDraft>,
 }

@@ -43,3 +43,10 @@ test("when Coordinate stops, the page says so instead of failing quietly", async
 
   await expect(page.getByRole("alert")).toContainText("Coordinate has stopped");
 });
+
+test("without a tunnel, the Grok panel explains the one command that gives Grok an address", async ({ page }) => {
+  await setUpHome(page);
+  await page.getByRole("link", { name: "People & agents" }).click();
+
+  await expect(page.getByRole("region", { name: "Connect Grok" })).toContainText("coordinate --tunnel");
+});

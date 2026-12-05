@@ -7,6 +7,7 @@ use super::model::Place;
 pub struct ItemDraft {
     pub name: String,
     pub place: Place,
+    #[serde(default = "one")]
     pub quantity: f64,
     #[serde(default)]
     pub unit: String,
@@ -22,4 +23,8 @@ pub struct AmountChange {
 #[derive(Debug, Clone, Copy, Default, Deserialize)]
 pub struct PlaceFilter {
     pub place: Option<Place>,
+}
+
+fn one() -> f64 {
+    1.0
 }

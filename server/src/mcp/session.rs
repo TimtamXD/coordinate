@@ -1,7 +1,8 @@
 use serde_json::{Value, json};
 
 use super::protocol::{
-    INVALID_PARAMS, METHOD_NOT_FOUND, PROTOCOL_VERSION, RpcRequest, failure, success, tool_reply,
+    INVALID_PARAMS, METHOD_NOT_FOUND, RpcRequest, SUPPORTED_PROTOCOL_VERSIONS, failure, success,
+    tool_reply,
 };
 use super::tool_calls::{ToolOutcome, call_tool};
 use super::tool_catalogue::household_tools;
@@ -14,7 +15,7 @@ const INSTRUCTIONS: &str = "Coordinate is a household's shared dashboard. Use it
 pub fn answer(household: &Household, actor: &Actor, request: RpcRequest) -> Option<Value> {
     let id = request.id?;
     let reply = match request.method.as_str() {
-        "initialize" => success(id, initialize_result()),
+        "initialize" => success(id, initialize_result(&request.params)),
         "ping" => success(id, json!({})),
         "tools/list" => success(id, json!({ "tools": household_tools() })),
         "tools/call" => call(household, actor, id, &request.params),
@@ -32,9 +33,17 @@ pub fn client_name(request: &RpcRequest) -> Option<String> {
         .map(str::to_string)
 }
 
-fn initialize_result() -> Value {
+fn agreed_protocol_version(params: &Value) -> &'static str {
+    let asked_for = params["protocolVersion"].as_str().unwrap_or_default();
+    SUPPORTED_PROTOCOL_VERSIONS
+        .into_iter()
+        .find(|version| *version == asked_for)
+        .unwrap_or(SUPPORTED_PROTOCOL_VERSIONS[0])
+}
+
+fn initialize_result(params: &Value) -> Value {
     json!({
-        "protocolVersion": PROTOCOL_VERSION,
+        "protocolVersion": agreed_protocol_version(params),
         "capabilities": { "tools": {} },
         "serverInfo": { "name": SERVER_NAME, "version": env!("CARGO_PKG_VERSION") },
         "instructions": INSTRUCTIONS
