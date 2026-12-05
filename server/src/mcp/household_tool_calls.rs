@@ -1,11 +1,8 @@
 use serde_json::{Value, json};
 
 use super::agent_context::AgentContext;
-use super::arguments::{
-    DeleteHouseholdArguments, FeedbackArguments, JoinArguments, NameArguments, PersonArguments,
-};
+use super::arguments::{DeleteHouseholdArguments, JoinArguments, NameArguments, PersonArguments};
 use super::tool_calls::{ToolOutcome, as_text, parse};
-use crate::feedback::model::FeedbackDraft;
 use crate::households::management::require_owner;
 use crate::platform::errors::HouseholdResult;
 
@@ -98,34 +95,7 @@ async fn call_account_tool(
                 .await?;
             as_text(&json!({ "household": joined.household, "agent_key": agent_key }))
         }
-        _ => return call_personal_tool(context, tool_name, arguments).await,
-    };
-    Ok(ToolOutcome::Answer(answer))
-}
-
-async fn call_personal_tool(
-    context: &AgentContext,
-    tool_name: &str,
-    arguments: Value,
-) -> HouseholdResult<ToolOutcome> {
-    let household = &context.household;
-    let actor = &context.actor;
-    let answer = match tool_name {
-        "replace_my_key" => as_text(&household.replace_key(actor).await?),
-        "send_feedback" => {
-            household
-                .send_feedback(actor, parse::<FeedbackDraft>(arguments)?)
-                .await?;
-            "Thanks, sent to the people who run Coordinate.".to_string()
-        }
-        "list_my_feedback" => as_text(&household.my_feedback(actor).await?),
-        "delete_my_feedback" => {
-            let feedback: FeedbackArguments = parse(arguments)?;
-            household
-                .delete_my_feedback(actor, &feedback.feedback_id)
-                .await?;
-            "Deleted.".to_string()
-        }
+        "replace_my_key" => as_text(&context.household.replace_key(&context.actor).await?),
         _ => return Ok(ToolOutcome::UnknownTool),
     };
     Ok(ToolOutcome::Answer(answer))

@@ -4,8 +4,8 @@ use serde_json::Value;
 
 use super::arguments::{
     AddChoreArguments, AddItemsArguments, ChangeAmountArguments, ChangeChoreArguments,
-    ChoreArguments, EntryArguments, ItemArguments, NameArguments, NoteArguments, PlaceArguments,
-    RangeArguments, UndoArguments,
+    ChoreArguments, EntryArguments, NameArguments, NoteArguments, PlaceArguments, RangeArguments,
+    UndoArguments,
 };
 use crate::chores::requests::{ChoreChanges, ChoreDraft, DayRange};
 use crate::household::Household;
@@ -45,7 +45,7 @@ pub async fn call_tool(
             household
                 .remove_chore(actor, &parse::<ChoreArguments>(arguments)?.chore_id)
                 .await?;
-            "Removed.".to_string()
+            "Removed. Use undo_change to bring it back.".to_string()
         }
         "fair_share" => as_text(
             &household
@@ -83,10 +83,11 @@ async fn call_inventory_tool(
         ),
         "change_amount" => as_text(&change_amount(household, actor, parse(arguments)?).await?),
         "remove_item" => {
-            household
-                .remove_item(actor, &parse::<ItemArguments>(arguments)?.item_id)
+            let item = household
+                .item_named(&parse::<NameArguments>(arguments)?.name)
                 .await?;
-            "Removed.".to_string()
+            household.remove_item(actor, &item.id).await?;
+            format!("Removed {}. Use undo_change to bring it back.", item.name)
         }
         "what_needs_attention" => as_text(&household.items_needing_attention().await?),
         "list_shopping" => as_text(&household.shopping_list().await?),
@@ -131,14 +132,16 @@ async fn call_conversation_tool(
                 .await?;
             "Posted to the dashboard inbox.".to_string()
         }
-        "list_conversation_notes" => as_text(&household.notes().await?),
         "recent_changes" => as_text(&household.activity().await?),
         "undo_change" => as_text(
             &household
                 .undo(&parse::<UndoArguments>(arguments)?.change_id)
                 .await?,
         ),
-        _ => return Ok(ToolOutcome::UnknownTool),
+        _ => {
+            return super::people_and_feedback_tools::call(household, actor, tool_name, arguments)
+                .await;
+        }
     };
     Ok(ToolOutcome::Answer(answer))
 }

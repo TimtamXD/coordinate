@@ -87,13 +87,3 @@ pub struct DeleteHouseholdArguments {
 pub struct JoinArguments {
     pub code: String,
 }
-
-#[derive(Debug, Deserialize)]
-pub struct FeedbackArguments {
-    pub feedback_id: String,
-}
-
-#[derive(Debug, Deserialize)]
-pub struct ItemArguments {
-    pub item_id: String,
-}

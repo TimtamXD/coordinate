@@ -21,10 +21,10 @@ async fn an_agent_can_remove_a_chore() {
 #[tokio::test]
 async fn an_agent_can_remove_an_item_from_the_fridge() {
     let home = TestHome::set_up().await;
-    let item = home.alex_agent_uses("add_item", milk()).await;
+    home.alex_agent_uses("add_item", milk()).await;
 
     let answer = home
-        .alex_agent_uses("remove_item", json!({"item_id": item.field(&["id"])}))
+        .alex_agent_uses("remove_item", json!({"name": "Milk"}))
         .await;
     let fridge = home
         .alex_agent_uses("list_inventory", json!({"place": "fridge"}))
@@ -42,9 +42,7 @@ async fn an_agent_can_read_the_conversation_notes_in_the_inbox() {
     )
     .await;
 
-    let answer = home
-        .alex_agent_uses("list_conversation_notes", json!({}))
-        .await;
+    let answer = home.alex_agent_uses("read_inbox", json!({})).await;
 
     assert_eq!(answer.json()[0]["summary"], json!("Buy eggs"));
 }
@@ -61,7 +59,7 @@ async fn an_agent_can_send_feedback_see_it_and_delete_it() {
     let listed = home.alex_agent_uses("list_my_feedback", json!({})).await;
     let feedback_id = text_at(&listed.json()[0], &["id"]);
 
-    home.alex_agent_uses("delete_my_feedback", json!({"feedback_id": feedback_id}))
+    home.alex_agent_uses("delete_feedback", json!({"feedback_id": feedback_id}))
         .await;
     let afterwards = home.alex_agent_uses("list_my_feedback", json!({})).await;
 

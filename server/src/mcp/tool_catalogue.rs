@@ -1,7 +1,5 @@
 use serde_json::{Value, json};
 
-use super::household_catalogue::{account_tools, people_and_household_tools};
-
 const PLACES: [&str; 4] = ["fridge", "freezer", "pantry", "house"];
 const CADENCES: [&str; 5] = ["once", "daily", "weekly", "fortnightly", "monthly"];
 const LOCAL_TIME: &str = "Local household time, like 2026-12-05T09:00:00";
@@ -33,8 +31,9 @@ pub fn household_tools() -> Vec<Value> {
     let mut tools = chore_tools();
     tools.extend(inventory_tools());
     tools.extend(conversation_tools());
-    tools.extend(people_and_household_tools());
-    tools.extend(account_tools());
+    tools.extend(super::people_and_feedback_tools::catalogue());
+    tools.extend(super::household_catalogue::people_and_household_tools());
+    tools.extend(super::household_catalogue::account_tools());
     tools
 }
 
@@ -69,12 +68,6 @@ fn chore_tools() -> Vec<Value> {
             &["title"],
         ),
         tool(
-            "remove_chore",
-            "Remove a chore, by its id from list_chores. It can be undone.",
-            json!({ "chore_id": { "type": "string" } }),
-            &["chore_id"],
-        ),
-        tool(
             "change_chore",
             "Move, rename or hand over a chore.",
             change_fields,
@@ -83,6 +76,12 @@ fn chore_tools() -> Vec<Value> {
         tool(
             "tick_off_chore",
             "Mark a chore done. Repeating chores move to their next time.",
+            json!({ "chore_id": { "type": "string" } }),
+            &["chore_id"],
+        ),
+        tool(
+            "remove_chore",
+            "Delete a chore that is no longer needed. It can be undone with undo_change.",
             json!({ "chore_id": { "type": "string" } }),
             &["chore_id"],
         ),
@@ -133,9 +132,9 @@ fn inventory_tools() -> Vec<Value> {
         ),
         tool(
             "remove_item",
-            "Remove an item, by its id from list_inventory. It can be undone.",
-            json!({ "item_id": { "type": "string" } }),
-            &["item_id"],
+            "Remove an item by name, for example when it was thrown out. It can be undone with undo_change.",
+            json!({ "name": { "type": "string" } }),
+            &["name"],
         ),
         tool(
             "what_needs_attention",
@@ -166,12 +165,6 @@ fn conversation_tools() -> Vec<Value> {
             "Post a transcript (for example from a voice note) and your summary to the dashboard inbox. Post it before making the changes it describes.",
             json!({ "transcript": { "type": "string" }, "summary": { "type": "string" } }),
             &["transcript"],
-        ),
-        tool(
-            "list_conversation_notes",
-            "Transcripts and summaries in the dashboard inbox, newest first.",
-            json!({}),
-            &[],
         ),
         tool(
             "recent_changes",

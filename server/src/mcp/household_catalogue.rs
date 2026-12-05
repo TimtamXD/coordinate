@@ -85,23 +85,5 @@ pub fn account_tools() -> Vec<Value> {
             json!({}),
             &[],
         ),
-        tool(
-            "send_feedback",
-            "Send an idea, a problem or praise to the people who run Coordinate.",
-            json!({ "kind": { "type": "string", "enum": ["idea", "broken", "praise"] }, "message": { "type": "string" } }),
-            &["kind", "message"],
-        ),
-        tool(
-            "list_my_feedback",
-            "Feedback this person has sent.",
-            json!({}),
-            &[],
-        ),
-        tool(
-            "delete_my_feedback",
-            "Delete one piece of this person's feedback.",
-            json!({ "feedback_id": { "type": "string" } }),
-            &["feedback_id"],
-        ),
     ]
 }
