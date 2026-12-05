@@ -58,6 +58,18 @@ pub fn catalogue() -> Vec<Value> {
             &["ping_id"],
         ),
         tool(
+            "read_notifications",
+            "Everything that reached the person you act for in the last 30 days, newest first: pings, reminders that went off, and chore reminders. is_new marks what arrived since they last opened their inbox. Reading doesn't clear their bell; use mark_notifications_seen when they've seen it.",
+            json!({}),
+            &[],
+        ),
+        tool(
+            "mark_notifications_seen",
+            "Mark everything in the inbox of the person you act for as seen: clears their bell and their pings on Today.",
+            json!({}),
+            &[],
+        ),
+        tool(
             "set_reminder",
             "Remind someone in this home (or the person you act for, if you leave out person) at a time. `at` is the local time of the person you act for, like 2026-12-05T18:00, or a full time with an offset. Use it for calendar events too: remind before the event starts.",
             json!({ "person": { "type": "string" }, "message": message_field(), "at": { "type": "string" } }),
@@ -130,6 +142,11 @@ pub async fn call(
                 .mark_ping_read(actor, &parse::<PingIdArguments>(arguments)?.ping_id)
                 .await?;
             "Marked as got.".to_string()
+        }
+        "read_notifications" => as_text(&household.inbox(actor).await?),
+        "mark_notifications_seen" => {
+            household.mark_inbox_seen(actor).await?;
+            "Marked as seen.".to_string()
         }
         "set_reminder" => as_text(&set_reminder(household, actor, parse(arguments)?).await?),
         "list_reminders" => as_text(&household.upcoming_reminders(actor).await?),

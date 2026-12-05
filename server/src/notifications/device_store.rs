@@ -124,6 +124,7 @@ pub async fn forget_household_notifications(
     for statement in [
         "DELETE FROM push_devices WHERE member_id IN (SELECT id FROM members WHERE household_id = ?1)",
         "DELETE FROM notification_settings WHERE member_id IN (SELECT id FROM members WHERE household_id = ?1)",
+        "DELETE FROM inbox_seen WHERE member_id IN (SELECT id FROM members WHERE household_id = ?1)",
         "DELETE FROM pings WHERE household_id = ?1",
         "DELETE FROM reminders WHERE household_id = ?1",
     ] {

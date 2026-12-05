@@ -5,6 +5,8 @@ import { FridgePage } from "../fridge/FridgePage";
 import { HomePage } from "../home/HomePage";
 import { placeForPath } from "../navigation/places";
 import { useCurrentPath } from "../navigation/useCurrentPath";
+import { InboxBell } from "../notifications/InboxBell";
+import { InboxPage } from "../notifications/InboxPage";
 import { NotificationsPage } from "../notifications/NotificationsPage";
 import { PeoplePage } from "../people/PeoplePage";
 import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
@@ -23,6 +25,7 @@ const PAGES: Record<string, () => ReactElement> = {
   "/people": PeoplePage,
   "/feedback": FeedbackPage,
   "/notifications": NotificationsPage,
+  "/inbox": InboxPage,
 };
 
 export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged, onSignOut }: ShellProps) {
@@ -39,6 +42,7 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
           <HouseholdSwitcher households={overview.households} current={current} onSwitch={onSwitch} onChooseAnother={onChooseAnother} />
         </Sidebar>
         <main className="page">
+          <InboxBell currentPath={place.path} />
           {accountButton("account-phone only-phone", false)}
           <ProblemBanner />
           <CurrentPage />

@@ -19,7 +19,7 @@ export function instantFromLocalTime(value: string): string {
   return new Date(value).toISOString();
 }
 
-function localMoment(date: Date): string {
+export function localMoment(date: Date): string {
   const offsetMilliseconds = date.getTimezoneOffset() * 60_000;
   return new Date(date.getTime() - offsetMilliseconds).toISOString();
 }

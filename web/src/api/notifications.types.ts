@@ -55,3 +55,21 @@ export interface DeviceSubscription {
   keys: { p256dh: string; auth: string };
   time_zone: string;
 }
+
+export type InboxKind = "ping" | "reminder" | "chore";
+
+export interface InboxItem {
+  kind: InboxKind;
+  id: string;
+  title: string;
+  from_member_id: string | null;
+  from_name: string | null;
+  starts_at: string | null;
+  at: string;
+  is_new: boolean;
+}
+
+export interface Inbox {
+  new_count: number;
+  items: InboxItem[];
+}

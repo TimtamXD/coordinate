@@ -136,3 +136,29 @@ pub struct BannerReach {
     pub member_id: String,
     pub gets_banners: bool,
 }
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum InboxKind {
+    Ping,
+    Reminder,
+    Chore,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct InboxItem {
+    pub kind: InboxKind,
+    pub id: String,
+    pub title: String,
+    pub from_member_id: Option<String>,
+    pub from_name: Option<String>,
+    pub starts_at: Option<NaiveDateTime>,
+    pub at: DateTime<Utc>,
+    pub is_new: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Inbox {
+    pub new_count: usize,
+    pub items: Vec<InboxItem>,
+}
