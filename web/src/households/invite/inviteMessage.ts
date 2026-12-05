@@ -1,5 +1,5 @@
 import { spacedJoinCode } from "../joinCodeText";
-import type { InviteDetails } from "./inviteMessage.types";
+import type { InviteDetails, LinkInviteDetails } from "./inviteMessage.types";
 
 const THIS_COMPUTER_ONLY = ["localhost", "127.0.0.1", "[::1]"];
 
@@ -29,5 +29,16 @@ export function inviteMessage(invite: InviteDetails): string {
     stepsToJoin(invite),
     `Code, if you need it: ${spacedCode} (works for 7 days)`,
     agentLine(invite.origin, spacedCode),
+  ].join("\n\n");
+}
+
+export function invitePageLink(origin: string, token: string): string {
+  return `${origin}/i/${token}`;
+}
+
+export function linkInviteMessage({ householdName, token, origin }: LinkInviteDetails): string {
+  return [
+    `Join ${householdName} on Coordinate, where we share chores, the fridge and the shopping list. Tap to join: ${invitePageLink(origin, token)}`,
+    "Use Claude, Grok or ChatGPT? Add the same link to it.",
   ].join("\n\n");
 }

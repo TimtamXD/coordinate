@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { account } from "../api/account";
 import { InvitedNote } from "../households/invite/InvitedNote";
+import type { InvitePreview } from "../api/account.types";
+import { BrokenInvite } from "../households/invite/BrokenInvite";
 import { pendingInvite } from "../households/invite/pendingInvite";
+import { useInvitePreview } from "../households/invite/useInvitePreview";
 import { joinFromInvite, startHouseholdNamed } from "../onboarding/welcome";
 import { Button } from "../ui/Button";
 import { Field } from "../ui/Field";
@@ -28,17 +31,24 @@ async function settleIn(invite: string | null, householdName: string): Promise<v
   else if (householdName.trim()) await startHouseholdNamed(householdName.trim());
 }
 
+function pageTitle(invite: string | null, preview: InvitePreview | null): string {
+  if (preview) return `Join ${preview.household_name}`;
+  return invite ? "Join your household" : "Set up Coordinate";
+}
+
 export function SignUpPage({ onRecoveryCode, onOpen }: SignUpPageProps) {
-  const invite = pendingInvite();
+  const [invite, setInvite] = useState(pendingInvite);
+  const { preview, isBroken } = useInvitePreview(invite);
   const [householdName, setHouseholdName] = useState("");
   const { submit, problem, isBusy } = useSubmit(async (form) => {
     const made = await account.signUp(String(form.get("name")), String(form.get("email")), String(form.get("password")));
     await settleIn(invite, householdName);
     onRecoveryCode(made.recovery_code);
   });
+  if (isBroken) return <BrokenInvite onSignIn={() => onOpen("sign-in")} onSignUp={() => setInvite(null)} />;
   return (
-    <AuthLayout title={invite ? "Join your household" : "Set up Coordinate"}>
-      <InvitedNote />
+    <AuthLayout title={pageTitle(invite, preview)}>
+      <InvitedNote preview={preview} />
       <form className="form" onSubmit={submit}>
         <Field label="Your name" name="name" autoComplete="name" required />
         <Field label="Email" name="email" type="email" autoComplete="email" required />

@@ -1,3 +1,4 @@
+import { inviteTokenInResource } from "../households/invite/pendingInvite";
 import type { AppSignInRequest } from "./appSignInRequest.types";
 
 const ALLOW_PAGE = "/oauth/authorize";
@@ -11,6 +12,7 @@ export function appSignInRequest(): AppSignInRequest | null {
     challenge: query.get("code_challenge") ?? "",
     challengeMethod: query.get("code_challenge_method") ?? "",
     state: query.get("state"),
+    inviteToken: inviteTokenInResource(query.get("resource")),
   };
 }
 

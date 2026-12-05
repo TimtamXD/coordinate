@@ -26,7 +26,8 @@ export function App() {
   };
   if (overview === NOT_LOADED_YET) return null;
   const appSignIn = appSignInRequest();
-  if (overview && appSignIn && overview.households.length > 0) return <AllowAppPage signIn={appSignIn} households={overview.households} />;
+  const canAllow = overview && (overview.households.length > 0 || appSignIn?.inviteToken);
+  if (overview && appSignIn && canAllow) return <AllowAppPage signIn={appSignIn} households={overview.households} />;
   return (
     <ToastProvider>
       {overview ? <SignedInApp overview={overview} onChanged={refresh} onSignOut={signOut} /> : <SignedOutApp onSignedIn={refresh} />}

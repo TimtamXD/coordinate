@@ -1,7 +1,7 @@
 mod support;
 
 use serde_json::{Value, json};
-use support::{Person, TestHome, ToolAnswer, agent_uses};
+use support::{Person, TestHome, ToolAnswer, agent_uses, text_at};
 
 async fn agent(home: &TestHome, tool: &str, arguments: Value) -> ToolAnswer {
     home.alex_agent_uses(tool, arguments).await
@@ -82,4 +82,40 @@ async fn an_agent_can_leave_a_household() {
         (left.is_error, people["people"].as_array().map(Vec::len)),
         (false, Some(1))
     );
+}
+
+#[tokio::test]
+async fn an_agent_can_invite_and_join_with_a_link() {
+    let home = TestHome::set_up().await;
+    let sam = Person::signs_up(&home.app, "Sam").await;
+    let sams_place = sam.starts_household("Sam's flat").await;
+    let sams_agent = sam.new_agent_key(&sams_place.id).await;
+
+    let invite = agent(&home, "invite_link", json!({})).await.json();
+    let link = format!(
+        "https://coordinate.example{}",
+        text_at(&invite, &["link_path"])
+    );
+    let joined = agent_uses(
+        &home.app,
+        &sams_agent,
+        "join_household",
+        json!({"code": link}),
+    )
+    .await;
+    let people = agent(&home, "household_overview", json!({})).await.json();
+
+    assert!(!joined.is_error, "{}", joined.text);
+    assert_eq!(people["people"][1]["name"], json!("Sam"));
+}
+
+#[tokio::test]
+async fn an_agent_can_stop_an_invite_link() {
+    let home = TestHome::set_up().await;
+    let first = agent(&home, "invite_link", json!({})).await.json();
+
+    agent(&home, "stop_invite_link", json!({})).await;
+    let next = agent(&home, "invite_link", json!({})).await.json();
+
+    assert_ne!(first["token"], next["token"]);
 }

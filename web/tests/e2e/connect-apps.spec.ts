@@ -1,35 +1,7 @@
 import { emailFor, expect, PASSWORD, setUpHome, test } from "./household-fixture";
 import { walkFlow } from "./flows/walkFlow";
 import type { Page } from "@playwright/test";
-
-const GROK_RETURN = "https://grok.com/oauth/callback";
-const CHALLENGE = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
-const VERIFIER = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
-
-async function grokRegisters(page: Page, returnAddress = GROK_RETURN): Promise<string> {
-  const reply = await page.request.post("/oauth/register", { data: { client_name: "Grok", redirect_uris: [returnAddress] } });
-  return (await reply.json()).client_id;
-}
-
-function signInLink(clientId: string, returnAddress = GROK_RETURN): string {
-  const query = new URLSearchParams({ response_type: "code", client_id: clientId, redirect_uri: returnAddress, code_challenge: CHALLENGE, code_challenge_method: "S256", state: "grok-1" });
-  return `/oauth/authorize?${query}`;
-}
-
-async function catchReturnToGrok(page: Page): Promise<() => URL> {
-  let returned = "";
-  await page.route("https://grok.com/**", async (route) => {
-    returned = route.request().url();
-    await route.fulfill({ body: "Back in Grok" });
-  });
-  return () => new URL(returned);
-}
-
-async function grokFinishesSignIn(page: Page, clientId: string, returnedTo: () => URL): Promise<string> {
-  const code = returnedTo().searchParams.get("code") ?? "";
-  const tokens = await page.request.post("/oauth/token", { form: { grant_type: "authorization_code", code, code_verifier: VERIFIER, client_id: clientId, redirect_uri: GROK_RETURN } });
-  return (await tokens.json()).access_token;
-}
+import { catchReturnToGrok, grokFinishesSignIn, grokRegisters, signInLink } from "./ai-app-fixture";
 
 function connectPanel(page: Page) {
   return page.getByRole("region", { name: "Connect your AI agent" });

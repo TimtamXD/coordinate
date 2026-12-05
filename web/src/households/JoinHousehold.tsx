@@ -7,13 +7,15 @@ import { Field } from "../ui/Field";
 import { ProblemNote, StatusNote } from "../ui/Note";
 import { useSubmit } from "../ui/useSubmit";
 import { ClaimSomeoneFromBefore } from "./ClaimSomeoneFromBefore";
-import { forgetInvite } from "./invite/pendingInvite";
+import { JoinFromLink } from "./invite/JoinFromLink";
+import { forgetInvite, isInviteLink } from "./invite/pendingInvite";
 import { spacedJoinCode } from "./joinCodeText";
 
 interface JoinHouseholdProps {
   onBack: () => void;
   onOpen: (householdId: string) => void;
   invitedCode?: string | null;
+  yourName?: string;
 }
 
 function Joined({ joined, onOpen }: { joined: JoinedHousehold; onOpen: (householdId: string) => void }) {
@@ -27,13 +29,14 @@ function Joined({ joined, onOpen }: { joined: JoinedHousehold; onOpen: (househol
   );
 }
 
-export function JoinHousehold({ onBack, onOpen, invitedCode }: JoinHouseholdProps) {
+export function JoinHousehold({ onBack, onOpen, invitedCode, yourName = "" }: JoinHouseholdProps) {
   const [joined, setJoined] = useState<JoinedHousehold | null>(null);
   const { submit, problem, isBusy } = useSubmit(async (form) => {
     setJoined(await households.join(String(form.get("code"))));
     forgetInvite();
   });
   if (joined) return <Joined joined={joined} onOpen={onOpen} />;
+  if (isInviteLink(invitedCode ?? null)) return <JoinFromLink token={invitedCode as string} yourName={yourName} onJoined={setJoined} onNotNow={onBack} />;
   return (
     <AuthLayout title="Join a household">
       {invitedCode && <StatusNote>From your invite</StatusNote>}

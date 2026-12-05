@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 use super::auth::InHousehold;
 use super::caller::Caller;
 use super::errors::{ApiError, ApiResult};
-use super::public_address::public_origin;
+use super::public_address::{MCP_PATH, invite_path, public_origin};
 use super::session_cookie::SignedInAccount;
 use crate::coordinate::Coordinate;
 use crate::households::management::require_dashboard;
@@ -30,6 +30,10 @@ pub fn routes() -> Router<Coordinate> {
             get(protected_resource),
         )
         .route(
+            "/.well-known/oauth-protected-resource/i/{token}",
+            get(invite_resource),
+        )
+        .route(
             "/.well-known/oauth-authorization-server",
             get(authorization_server),
         )
@@ -42,9 +46,17 @@ pub fn routes() -> Router<Coordinate> {
 }
 
 async fn protected_resource(headers: HeaderMap) -> Json<Value> {
-    let origin = public_origin(&headers);
+    resource_described(&headers, MCP_PATH)
+}
+
+async fn invite_resource(headers: HeaderMap, Path(token): Path<String>) -> Json<Value> {
+    resource_described(&headers, &invite_path(&token))
+}
+
+fn resource_described(headers: &HeaderMap, resource_path: &str) -> Json<Value> {
+    let origin = public_origin(headers);
     Json(json!({
-        "resource": format!("{origin}/mcp"),
+        "resource": format!("{origin}{resource_path}"),
         "authorization_servers": [origin],
         "bearer_methods_supported": ["header"],
         "resource_name": "Coordinate",

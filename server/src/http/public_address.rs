@@ -15,9 +15,15 @@ pub fn public_origin(headers: &HeaderMap) -> String {
     format!("{scheme}://{host}")
 }
 
-pub fn mcp_resource_metadata(headers: &HeaderMap) -> String {
+pub const MCP_PATH: &str = "/mcp";
+
+pub fn invite_path(token: &str) -> String {
+    format!("/i/{token}")
+}
+
+pub fn resource_metadata_for(headers: &HeaderMap, resource_path: &str) -> String {
     format!(
-        "{}/.well-known/oauth-protected-resource/mcp",
+        "{}/.well-known/oauth-protected-resource{resource_path}",
         public_origin(headers)
     )
 }
