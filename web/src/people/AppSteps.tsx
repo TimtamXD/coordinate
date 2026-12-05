@@ -1,3 +1,4 @@
+import { isReachableByOthers } from "../households/invite/inviteMessage";
 import { CopyButton } from "../ui/CopyButton";
 import { mcpAddress } from "./agentSetup";
 
@@ -17,6 +18,7 @@ export function AppSteps({ origin }: { origin: string }) {
         <span className="code mono">{address}</span>
         <CopyButton label="Copy address" text={address} />
       </div>
+      {!isReachableByOthers(origin) && <p className="note">Coordinate only runs on this computer right now, so AI apps on the internet can't reach it. Start it with <span className="mono">coordinate --tunnel</span> to get a public address.</p>}
       <ul className="rows" aria-label="Where to paste it">
         {APP_STEPS.map(({ app, steps }) => (
           <li key={app} className="row"><span><strong>{app}</strong> <span className="muted">{steps}</span></span></li>

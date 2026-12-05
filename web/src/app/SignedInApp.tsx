@@ -4,6 +4,8 @@ import { onProblem } from "../api/problems";
 import { JoinHousehold } from "../households/JoinHousehold";
 import { forgetInvite, pendingInvite } from "../households/invite/pendingInvite";
 import { NoLongerIn } from "../households/NoLongerIn";
+import { forgetWelcome, pendingWelcome } from "../onboarding/welcome";
+import { WelcomeSteps } from "../onboarding/WelcomeSteps";
 import { WhereYouLive } from "../households/WhereYouLive";
 import { chooseHousehold, chosenHouseholdId } from "../session/householdChoice";
 import { Shell } from "./Shell";
@@ -23,6 +25,7 @@ export function SignedInApp({ overview, onChanged, onSignOut }: SignedInAppProps
   const [isChoosingAnother, setIsChoosingAnother] = useState(false);
   const [lostHousehold, setLostHousehold] = useState<string | null>(null);
   const [invitedCode, setInvitedCode] = useState(pendingInvite);
+  const [welcome, setWelcome] = useState(pendingWelcome);
   const current = currentHousehold(overview);
   const currentId = current?.id;
   useEffect(() => {
@@ -36,6 +39,10 @@ export function SignedInApp({ overview, onChanged, onSignOut }: SignedInAppProps
   };
   if (lostHousehold) {
     return <NoLongerIn householdName={lostHousehold} onContinue={() => { setLostHousehold(null); onChanged(); }} />;
+  }
+  if (welcome) {
+    const finishWelcome = () => { forgetWelcome(); setWelcome(null); open(welcome.householdId); };
+    return <WelcomeSteps welcome={welcome} onDone={finishWelcome} />;
   }
   if (invitedCode) {
     const declineInvite = () => { forgetInvite(); setInvitedCode(null); };

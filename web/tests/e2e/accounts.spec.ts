@@ -15,7 +15,7 @@ test("signing up shows the recovery code once, then asks where you live", async 
     async () => {
       await page.goto("/");
       await page.getByRole("link", { name: "Make an account" }).click();
-      await expect(page.getByRole("heading", { name: "Make your Coordinate account" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Set up Coordinate" })).toBeVisible();
       await page.getByLabel("Your name").fill("Alex");
       await page.getByLabel("Email").fill(emailFor("Alex"));
       await page.getByLabel("Password").fill(PASSWORD);

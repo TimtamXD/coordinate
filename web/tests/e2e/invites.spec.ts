@@ -52,21 +52,21 @@ test("inviting someone with a link: they sign up and the code is already filled 
       await asSomeoneNew(page);
       await page.goto(linkIn(invite));
       await expect(page.getByText(INVITED_NOTE)).toBeVisible();
-      await expect(page.getByRole("heading", { name: "Make your Coordinate account" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Join your household" })).toBeVisible();
+      await expect(page.getByLabel("Name your household")).toHaveCount(0);
     },
     async () => {
       await page.getByLabel("Your name").fill("Sam");
       await page.getByLabel("Email").fill(emailFor("Sam"));
       await page.getByLabel("Password").fill(PASSWORD);
-      await page.getByRole("button", { name: "Create account" }).click();
+      await page.getByRole("button", { name: "Create account and join" }).click();
       await page.getByLabel("I've saved it somewhere safe").check();
       await page.getByRole("button", { name: "Continue" }).click();
-      await expect(page.getByText("From your invite")).toBeVisible();
-      await expect(page.getByLabel("8-digit code")).toHaveValue(/^\d{4} \d{4}$/);
+      await expect(page.getByRole("heading", { name: "Connect your AI" })).toBeVisible();
     },
     async () => {
-      await page.getByRole("button", { name: "Join", exact: true }).click();
-      await expect(page.getByRole("heading", { name: "You're in Home" })).toBeVisible();
+      await page.getByRole("button", { name: "Skip for now" }).click();
+      await expect(page.getByRole("navigation", { name: "Main" })).toContainText("Home");
     },
   ]);
 });

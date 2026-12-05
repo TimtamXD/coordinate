@@ -38,7 +38,7 @@ export function AllowAppPage({ signIn, households }: AllowAppPageProps) {
   return (
     <AuthLayout title={`Let ${consent.name} use Coordinate?`}>
       <StatusNote>An app calling itself <strong>{consent.name}</strong> wants to use Coordinate. Allow sends you back to <strong className="returns-to">{consent.returns_to}</strong></StatusNote>
-      <p className="muted">Coordinate hasn't checked this app. Only allow it if you just added Coordinate in it yourself.</p>
+      <div className="note"><strong>Coordinate hasn't checked this app.</strong> Only allow it if you just added Coordinate in it yourself.</div>
       <HouseholdChoice households={households} chosenId={householdId} onChoose={setHouseholdId} />
       <p className="muted">It can see and change chores, the fridge, the shopping list and notes, and do anything you can do here, but never see your password or recovery code.</p>
       <div className="toolbar">
