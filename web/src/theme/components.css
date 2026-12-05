@@ -85,7 +85,8 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .feedback-form { gap: 12px; }
 .kind-choices { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .field-legend { padding: 0 0 6px; font-weight: 600; }
-.kind-choice { min-height: var(--touch); display: flex; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--page); cursor: pointer; }
+.kind-choice { min-height: var(--touch); display: flex; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.kind-choice:not(:has(input:checked)) { background: var(--page); }
 .kind-choice:has(input:checked) { border-color: var(--ink); }
 .field-strong { font-weight: 600; color: var(--ink); }
 .textarea { padding: 10px 12px; font-weight: 400; resize: vertical; }

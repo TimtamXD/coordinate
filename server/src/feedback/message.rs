@@ -1,18 +1,27 @@
+use std::ops::RangeInclusive;
+
 use crate::platform::errors::{HouseholdResult, invalid};
 
 pub const LONGEST_FEEDBACK_CHARACTERS: usize = 2000;
 
-const ZERO_WIDTH_AND_DIRECTION_MARKS: [char; 13] = [
-    '\u{200B}', '\u{200C}', '\u{200D}', '\u{200E}', '\u{200F}', '\u{202A}', '\u{202B}', '\u{202C}',
-    '\u{202D}', '\u{202E}', '\u{2066}', '\u{2067}', '\u{2068}',
+const INVISIBLE_FORMATTING_MARKS: [RangeInclusive<char>; 9] = [
+    '\u{00AD}'..='\u{00AD}',
+    '\u{061C}'..='\u{061C}',
+    '\u{180E}'..='\u{180E}',
+    '\u{200B}'..='\u{200F}',
+    '\u{202A}'..='\u{202E}',
+    '\u{2060}'..='\u{206F}',
+    '\u{FEFF}'..='\u{FEFF}',
+    '\u{FFF9}'..='\u{FFFB}',
+    '\u{E0000}'..='\u{E007F}',
 ];
-const OTHER_HIDDEN_MARKS: [char; 3] = ['\u{2069}', '\u{FEFF}', '\u{00AD}'];
 
 fn is_hidden(character: char) -> bool {
     let is_layout = character == '\n' || character == '\t';
     (character.is_control() && !is_layout)
-        || ZERO_WIDTH_AND_DIRECTION_MARKS.contains(&character)
-        || OTHER_HIDDEN_MARKS.contains(&character)
+        || INVISIBLE_FORMATTING_MARKS
+            .iter()
+            .any(|marks| marks.contains(&character))
 }
 
 pub fn cleaned_feedback(message: &str) -> HouseholdResult<String> {

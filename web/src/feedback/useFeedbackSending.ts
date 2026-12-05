@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent, type RefObject } from "react";
 import { feedbackApi } from "../api/feedback";
 import { ApiProblem } from "../api/problems";
 import type { FeedbackKind } from "./feedback.types";
@@ -11,13 +11,12 @@ function problemFor(failure: unknown): string {
   return failure instanceof ApiProblem && failure.kind === "refused" ? failure.message : NOT_SAVED_PROBLEM;
 }
 
-export function useFeedbackSending(onSent: () => void) {
+export function useFeedbackSending(onSent: () => void, messageBox: RefObject<HTMLTextAreaElement | null>) {
   const [kind, setKind] = useState<FeedbackKind>("idea");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const [isSending, setIsSending] = useState(false);
-  const messageBox = useRef<HTMLTextAreaElement>(null);
   const finish = (nextProblem: string | null) => {
     setProblem(nextProblem);
     setIsSending(false);
@@ -40,5 +39,5 @@ export function useFeedbackSending(onSent: () => void) {
       finish(problemFor(failure));
     }
   };
-  return { kind, setKind, message, setMessage, status, problem, isSending, messageBox, send };
+  return { kind, setKind, message, setMessage, status, problem, isSending, send };
 }

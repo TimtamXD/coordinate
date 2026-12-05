@@ -225,3 +225,13 @@ async fn a_very_large_request_is_turned_away_before_it_is_read() {
 
     assert_eq!(reply.status, StatusCode::PAYLOAD_TOO_LARGE);
 }
+
+#[tokio::test]
+async fn word_joiners_and_arabic_direction_marks_are_removed_too() {
+    let home = TestHome::set_up().await;
+    alex_sends(&home, "Bins\u{2060} out\u{061C} Monday\u{206A}").await;
+
+    let reply = home.as_alex("GET", "/api/feedback", None).await;
+
+    assert_eq!(reply.body[0]["message"], json!("Bins out Monday"));
+}
