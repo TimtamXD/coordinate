@@ -24,6 +24,13 @@ pub fn next_monthly(first_starts_at: NaiveDateTime, starts_at: NaiveDateTime) ->
         .unwrap_or(starts_at)
 }
 
+pub fn next_time_for(chore: &Chore, starts_at: NaiveDateTime) -> Option<NaiveDateTime> {
+    match (chore.cadence, chore.first_starts_at) {
+        (Cadence::Monthly, Some(first_starts_at)) => Some(next_monthly(first_starts_at, starts_at)),
+        _ => next_occurrence(chore.cadence, starts_at),
+    }
+}
+
 pub fn fair_share(chores: &[Chore]) -> Vec<FairShare> {
     let mut shares: BTreeMap<&str, FairShare> = BTreeMap::new();
     for chore in chores {

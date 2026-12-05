@@ -1,28 +1,10 @@
-import { useState } from "react";
-import { useCelebrations } from "../motion/CelebrationProvider";
 import { FEEDBACK_PLACE, NOTIFICATIONS_PLACE, YOUR_ACCOUNT_SECTION } from "../navigation/places";
 import { PlaceLink } from "../navigation/PlaceLink";
 import { Button } from "../ui/Button";
 import { CloseIcon } from "../ui/Icons";
-import { Switch } from "../ui/Switch";
 import { useHousehold } from "./householdContext";
+import { GamesSwitch, SoundSwitch } from "./SettingSwitches";
 import type { AccountSheetProps } from "./shell.types";
-
-function SoundSwitch() {
-  const { sounds } = useCelebrations();
-  const [isOn, setIsOn] = useState(!sounds.isMuted());
-  const change = (next: boolean) => {
-    sounds.setMuted(!next);
-    setIsOn(next);
-    if (next) sounds.play("chime");
-  };
-  return (
-    <div className="sheet-link sound-setting">
-      <span>Sounds <span className="muted">Little pops and cheers</span></span>
-      <Switch label="Sounds" isOn={isOn} onChange={change} />
-    </div>
-  );
-}
 
 export function AccountSheet({ onClose, onSwitch, onChooseAnother }: AccountSheetProps) {
   const { overview, current, onSignOut } = useHousehold();
@@ -51,6 +33,7 @@ export function AccountSheet({ onClose, onSwitch, onChooseAnother }: AccountShee
           <PlaceLink path={FEEDBACK_PLACE.path} className="sheet-link" onFollow={onClose}>Send feedback <span className="muted">Ideas, problems, praise</span></PlaceLink>
           <PlaceLink path={`/people#${YOUR_ACCOUNT_SECTION}`} className="sheet-link" onFollow={onClose}>Your account <span className="muted">Password, devices, delete</span></PlaceLink>
           <SoundSwitch />
+          <GamesSwitch />
         </div>
         <Button isPill onClick={onSignOut}>Sign out</Button>
       </section>

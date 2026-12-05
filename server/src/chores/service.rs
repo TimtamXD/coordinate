@@ -2,7 +2,7 @@ use chrono::NaiveDate;
 
 use super::model::{Cadence, Chore, FairShare};
 use super::requests::{ChoreChanges, ChoreDraft, DayRange};
-use super::schedule::{fair_share, next_monthly, next_occurrence};
+use super::schedule::{fair_share, next_time_for};
 use crate::activity::service::TrackedRecord;
 use crate::household::Household;
 use crate::members::model::Actor;
@@ -149,13 +149,6 @@ impl Household {
             chore,
         )
         .await
-    }
-}
-
-fn next_time_for(chore: &Chore, starts_at: chrono::NaiveDateTime) -> Option<chrono::NaiveDateTime> {
-    match (chore.cadence, chore.first_starts_at) {
-        (Cadence::Monthly, Some(first_starts_at)) => Some(next_monthly(first_starts_at, starts_at)),
-        _ => next_occurrence(chore.cadence, starts_at),
     }
 }
 

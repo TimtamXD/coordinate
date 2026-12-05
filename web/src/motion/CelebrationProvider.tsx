@@ -9,6 +9,7 @@ import type { CelebrationProviderProps, Celebrations } from "./celebration.types
 
 const PARTY_MILLISECONDS = 3000;
 const STICKER_MILLISECONDS = 1200;
+const NEWS_MILLISECONDS = 3500;
 const MOST_FLYING_PIECES = 24;
 const ALL_DONE = "All done today";
 
@@ -30,6 +31,7 @@ export function CelebrationProvider({ children, store = browserStore(), openAudi
   const [partyPeople, setPartyPeople] = useState<Member[] | null>(null);
   const [isStickerShown, setIsStickerShown] = useState(false);
   const [announcement, setAnnouncement] = useState("");
+  const [news, setNews] = useState<string | null>(null);
   const sounds = useMemo(() => createSoundPlayer(store, openAudio), [store, openAudio]);
 
   const showSticker = useCallback(() => {
@@ -63,13 +65,20 @@ export function CelebrationProvider({ children, store = browserStore(), openAudi
     confettiPieces("party", Math.random, { isPhone: isPhoneWidth() }).forEach((piece) => launchPiece(flying, piece, null));
   }, [sounds]);
 
-  const celebrations = useMemo(() => ({ celebrateTick, throwParty, cancelParty, sounds }), [celebrateTick, throwParty, cancelParty, sounds]);
+  const shareNews = useCallback((text: string) => {
+    setNews(text);
+    setAnnouncement(text);
+    setTimeout(() => setNews(null), NEWS_MILLISECONDS);
+  }, []);
+
+  const celebrations = useMemo(() => ({ celebrateTick, throwParty, cancelParty, shareNews, sounds }), [celebrateTick, throwParty, cancelParty, shareNews, sounds]);
   return (
     <CelebrationContext.Provider value={celebrations}>
       {children}
       <div ref={layer} className="confetti-layer" aria-hidden="true">
         {isStickerShown && <span className="nice-sticker">Nice!</span>}
         {partyPeople && <PartyBanner people={partyPeople} />}
+        {news && <span className="news-sticker">{news}</span>}
       </div>
       <div aria-live="polite" className="visually-hidden party-announcer">{announcement}</div>
     </CelebrationContext.Provider>

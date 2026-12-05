@@ -6,6 +6,8 @@ import { Button } from "../ui/Button";
 import { LoadingPlaceholder } from "../ui/LoadingPlaceholder";
 import { EmptyNote } from "../ui/Note";
 import { PageHeader } from "../ui/PageHeader";
+import { TeamGoalPanel } from "../games/TeamGoalPanel";
+import { useProgress } from "../games/useProgress";
 import { FairShare } from "./FairShare";
 import { NewChoreForm } from "./NewChoreForm";
 import { NotPlanned } from "./NotPlanned";
@@ -26,6 +28,7 @@ export function ChoresPage() {
   const [isAdding, setIsAdding] = useState(false);
   const week = useResource(() => loadWeek(monday), monday);
   const members = useResource(household.members);
+  const progress = useProgress();
   const added = () => {
     setIsAdding(false);
     week.reload();
@@ -49,6 +52,7 @@ export function ChoresPage() {
         <div className="panels">
           <NotPlanned chores={week.value.notPlanned} />
           <FairShare grid={week.value} />
+          {progress.value?.games_shown && <TeamGoalPanel goal={progress.value.team_goal} onChanged={progress.reload} />}
         </div>
       )}
     </>

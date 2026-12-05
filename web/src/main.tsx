@@ -15,6 +15,7 @@ import "./theme/notifications.css";
 import "./theme/loading.css";
 import "./theme/avatars.css";
 import "./theme/motion.css";
+import "./theme/games.css";
 
 rememberInviteFromAddress();
 registerServiceWorker();

@@ -106,4 +106,18 @@ describe("celebrations", () => {
     // Assert
     expect(document.querySelector(".confetti-layer")).toHaveAttribute("aria-hidden", "true");
   });
+
+  it("shares sticker news without covering the undo note, and reads it out", () => {
+    // Arrange
+    setReducedMotion(false);
+    const { celebrations } = renderCelebrations();
+
+    // Act
+    act(() => celebrations().shareNews("New sticker: First chore"));
+
+    // Assert
+    expect(screen.getByText("New sticker: First chore", { selector: ".news-sticker" })).toBeInTheDocument();
+    expect(document.querySelector("[aria-live=polite]")).toHaveTextContent("New sticker: First chore");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
 });

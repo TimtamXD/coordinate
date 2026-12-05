@@ -6,6 +6,7 @@ export interface Celebrations {
   celebrateTick: (from: Element | null) => void;
   throwParty: (people: Member[]) => void;
   cancelParty: () => void;
+  shareNews: (text: string) => void;
   sounds: SoundPlayer;
 }
 
