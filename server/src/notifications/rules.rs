@@ -48,7 +48,7 @@ pub fn checked_chore_minutes(minutes: u32) -> HouseholdResult<u32> {
 
 pub fn is_quiet_overnight(now: DateTime<Utc>, time_zone: Tz) -> bool {
     let hour = now.with_timezone(&time_zone).hour();
-    hour >= QUIET_FROM_HOUR || hour < QUIET_UNTIL_HOUR
+    !(QUIET_UNTIL_HOUR..QUIET_FROM_HOUR).contains(&hour)
 }
 
 pub fn moment_in_zone(local: NaiveDateTime, time_zone: Tz) -> HouseholdResult<DateTime<Utc>> {

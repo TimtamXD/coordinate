@@ -59,7 +59,7 @@ pub fn catalogue() -> Vec<Value> {
         ),
         tool(
             "set_reminder",
-            "Remind someone in this home (or the person you act for, if you leave out person) at a time. `at` is their local time like 2026-12-05T18:00, or a full time with an offset. Use it for calendar events too: remind before the event starts.",
+            "Remind someone in this home (or the person you act for, if you leave out person) at a time. `at` is the local time of the person you act for, like 2026-12-05T18:00, or a full time with an offset. Use it for calendar events too: remind before the event starts.",
             json!({ "person": { "type": "string" }, "message": message_field(), "at": { "type": "string" } }),
             &["message", "at"],
         ),
