@@ -18,7 +18,8 @@ jobs:
     outputs:
       tag: ${{ steps.release.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Get the code
+        run: git clone --quiet --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" .
       - id: release
         name: Number this release and publish it
         env:
@@ -44,7 +45,9 @@ jobs:
           - { runner: windows-latest, asset: coordinate-windows-x64.exe, binary: coordinate.exe }
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Get the code for this release
+        shell: bash
+        run: git clone --quiet --depth 1 --branch "${{ needs.number.outputs.tag }}" "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" .
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: npm ci && npm run build

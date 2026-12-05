@@ -6,7 +6,7 @@ TITLE="${2:-}"
 LABELS="${3:-}"
 [ -n "$LATEST" ] || LATEST="v0.0.0"
 
-if ! printf '%s' "$LATEST" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+if ! printf '%s' "$LATEST" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+$'; then
   echo "The latest release '$LATEST' isn't a version like v1.2.3" >&2
   exit 1
 fi
