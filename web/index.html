@@ -11,9 +11,26 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="referrer" content="no-referrer" />
     <title>Coordinate</title>
+    <style>
+      .starting-up { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-family: "DM Sans", system-ui, sans-serif; color: #1d1d1d; }
+      .starting-up-name { font: 400 44px/1 "Instrument Serif", Georgia, serif; }
+      .starting-up-dots { display: flex; gap: 6px; }
+      .starting-up-dots span { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: starting-up-breathe 1.2s ease-in-out infinite; }
+      .starting-up-dots span:nth-child(2) { animation-delay: .2s; }
+      .starting-up-dots span:nth-child(3) { animation-delay: .4s; }
+      .starting-up .muted { color: #6b6862; }
+      @keyframes starting-up-breathe { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { .starting-up-dots span { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div role="status" class="starting-up">
+        <div class="starting-up-name">Coordinate</div>
+        <div class="starting-up-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="muted">Opening your home…</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,0 +1,11 @@
+.loading { display: flex; flex-direction: column; gap: 16px; }
+.loading-line { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.loading-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); animation: breathe 1.2s ease-in-out infinite; }
+.placeholder { border-radius: 14px; background: linear-gradient(100deg, var(--stone) 30%, var(--page) 50%, var(--stone) 70%); background-size: 300% 100%; animation: shimmer 1.6s ease-in-out infinite; }
+.placeholder-tile { min-height: 112px; }
+.placeholder-panel { min-height: 220px; }
+.placeholder-row { min-height: 52px; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes breathe { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+}

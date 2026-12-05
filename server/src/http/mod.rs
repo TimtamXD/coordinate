@@ -19,4 +19,5 @@ pub mod reminders_on_each_visit;
 pub mod request_log;
 pub mod same_site;
 pub mod session_cookie;
+pub mod today_routes;
 pub mod web_assets;
