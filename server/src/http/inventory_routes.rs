@@ -1,16 +1,17 @@
-use axum::extract::{Path, Query, State};
+use axum::extract::{Path, Query};
 use axum::http::StatusCode;
 use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 
-use super::auth::SignedIn;
+use super::auth::InHousehold;
 use super::errors::{ApiError, ApiResult};
-use crate::household::Household;
+use crate::coordinate::Coordinate;
 use crate::inventory::model::ItemView;
 use crate::inventory::requests::{AmountChange, ItemDraft, PlaceFilter};
+use crate::members::access::HouseholdAccess;
 use crate::shopping::model::{ShoppingDraft, ShoppingEntry};
 
-pub fn routes() -> Router<Household> {
+pub fn routes() -> Router<Coordinate> {
     Router::new()
         .route("/api/items", get(list).post(add))
         .route("/api/items/attention", get(attention))
@@ -24,23 +25,20 @@ pub fn routes() -> Router<Household> {
 }
 
 async fn list(
-    State(household): State<Household>,
-    _signed_in: SignedIn,
+    InHousehold(HouseholdAccess { household, .. }): InHousehold,
     Query(filter): Query<PlaceFilter>,
 ) -> ApiResult<Vec<ItemView>> {
     Ok(Json(household.items(filter).await?))
 }
 
 async fn attention(
-    State(household): State<Household>,
-    _signed_in: SignedIn,
+    InHousehold(HouseholdAccess { household, .. }): InHousehold,
 ) -> ApiResult<Vec<ItemView>> {
     Ok(Json(household.items_needing_attention().await?))
 }
 
 async fn add(
-    State(household): State<Household>,
-    SignedIn(actor): SignedIn,
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
     Json(draft): Json<ItemDraft>,
 ) -> Result<(StatusCode, Json<ItemView>), ApiError> {
     Ok((
@@ -50,8 +48,7 @@ async fn add(
 }
 
 async fn adjust(
-    State(household): State<Household>,
-    SignedIn(actor): SignedIn,
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
     Path(item_id): Path<String>,
     Json(amount): Json<AmountChange>,
 ) -> ApiResult<ItemView> {
@@ -59,8 +56,7 @@ async fn adjust(
 }
 
 async fn remove(
-    State(household): State<Household>,
-    SignedIn(actor): SignedIn,
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
     Path(item_id): Path<String>,
 ) -> Result<StatusCode, ApiError> {
     household.remove_item(&actor, &item_id).await?;
@@ -68,15 +64,13 @@ async fn remove(
 }
 
 async fn shopping_list(
-    State(household): State<Household>,
-    _signed_in: SignedIn,
+    InHousehold(HouseholdAccess { household, .. }): InHousehold,
 ) -> ApiResult<Vec<ShoppingEntry>> {
     Ok(Json(household.shopping_list().await?))
 }
 
 async fn add_to_shopping_list(
-    State(household): State<Household>,
-    SignedIn(actor): SignedIn,
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
     Json(draft): Json<ShoppingDraft>,
 ) -> Result<(StatusCode, Json<ShoppingEntry>), ApiError> {
     Ok((
@@ -86,8 +80,7 @@ async fn add_to_shopping_list(
 }
 
 async fn mark_bought(
-    State(household): State<Household>,
-    SignedIn(actor): SignedIn,
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
     Path(entry_id): Path<String>,
 ) -> ApiResult<ShoppingEntry> {
     Ok(Json(household.mark_bought(&actor, &entry_id).await?))

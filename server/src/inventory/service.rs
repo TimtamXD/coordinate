@@ -11,7 +11,8 @@ use crate::platform::records::{RecordKind, load, load_all};
 
 impl Household {
     pub async fn items(&self, filter: PlaceFilter) -> HouseholdResult<Vec<ItemView>> {
-        let items: Vec<Item> = load_all(&*self.database.lock().await, RecordKind::Item).await?;
+        let items: Vec<Item> =
+            load_all(&*self.database.lock().await, &self.id, RecordKind::Item).await?;
         Ok(items
             .into_iter()
             .filter(|item| filter.place.is_none_or(|place| item.place == place))
@@ -95,7 +96,8 @@ impl Household {
 
     pub async fn item_named(&self, name: &str) -> HouseholdResult<Item> {
         let wanted = name.trim().to_lowercase();
-        let items: Vec<Item> = load_all(&*self.database.lock().await, RecordKind::Item).await?;
+        let items: Vec<Item> =
+            load_all(&*self.database.lock().await, &self.id, RecordKind::Item).await?;
         items
             .into_iter()
             .find(|item| item.name.to_lowercase() == wanted)
@@ -103,9 +105,14 @@ impl Household {
     }
 
     async fn item(&self, item_id: &str) -> HouseholdResult<Item> {
-        load(&*self.database.lock().await, RecordKind::Item, item_id)
-            .await?
-            .ok_or_else(|| HouseholdError::NotFound("That item".into()))
+        load(
+            &*self.database.lock().await,
+            &self.id,
+            RecordKind::Item,
+            item_id,
+        )
+        .await?
+        .ok_or_else(|| HouseholdError::NotFound("That item".into()))
     }
 
     async fn store_item(&self, actor: &Actor, item: &Item, summary: String) -> HouseholdResult<()> {

@@ -5,38 +5,46 @@ use axum::routing::post;
 use axum::{Json, Router};
 use serde_json::Value;
 
+use super::agent_context::AgentContext;
 use super::protocol::{PARSE_ERROR, RpcRequest, failure};
 use super::session::{answer, client_name};
-use crate::household::Household;
+use crate::coordinate::Coordinate;
+use crate::http::caller::Caller;
 use crate::http::errors::ApiError;
 use crate::platform::errors::HouseholdError;
 
-pub fn routes() -> Router<Household> {
+pub fn routes() -> Router<Coordinate> {
     Router::new()
         .route("/mcp", post(handle_with_header_key))
         .route("/mcp/{key}", post(handle_with_address_key))
 }
 
 async fn handle_with_header_key(
-    State(household): State<Household>,
+    State(coordinate): State<Coordinate>,
+    caller: Caller,
     headers: HeaderMap,
     body: String,
 ) -> Result<Response, ApiError> {
     let key = bearer_from(&headers).ok_or(HouseholdError::Unauthorised)?;
-    respond(&household, &key, &body).await
+    respond(coordinate, caller, &key, &body).await
 }
 
 async fn handle_with_address_key(
-    State(household): State<Household>,
+    State(coordinate): State<Coordinate>,
+    caller: Caller,
     Path(key): Path<String>,
     body: String,
 ) -> Result<Response, ApiError> {
-    respond(&household, &key, &body).await
+    respond(coordinate, caller, &key, &body).await
 }
 
-async fn respond(household: &Household, key: &str, body: &str) -> Result<Response, ApiError> {
-    let agent = household.agent_for_key(key).await?;
-    let actor = household.actor_for_key(key, agent).await?;
+async fn respond(
+    coordinate: Coordinate,
+    caller: Caller,
+    key: &str,
+    body: &str,
+) -> Result<Response, ApiError> {
+    let access = coordinate.agent_access(key).await?;
     let Ok(request) = serde_json::from_str::<RpcRequest>(body) else {
         return Ok(Json(failure(
             Value::Null,
@@ -46,9 +54,15 @@ async fn respond(household: &Household, key: &str, body: &str) -> Result<Respons
         .into_response());
     };
     if let Some(agent_name) = client_name(&request) {
-        household.remember_agent(key, &agent_name).await?;
+        coordinate.remember_agent(key, &agent_name).await?;
     }
-    Ok(match answer(household, &actor, request).await {
+    let context = AgentContext {
+        coordinate,
+        household: access.household,
+        actor: access.actor,
+        network: caller.network,
+    };
+    Ok(match answer(&context, request).await {
         Some(reply) => Json(reply).into_response(),
         None => StatusCode::ACCEPTED.into_response(),
     })

@@ -8,6 +8,9 @@ import { HomePage } from "../home/HomePage";
 import { placeForPath } from "../navigation/places";
 import { useCurrentPath } from "../navigation/useCurrentPath";
 import { PeoplePage } from "../people/PeoplePage";
+import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
+import { HouseholdContext } from "./householdContext";
+import type { ShellProps } from "./shell.types";
 import { ProblemBanner } from "./ProblemBanner";
 import { Sidebar } from "./Sidebar";
 
@@ -19,17 +22,21 @@ const PAGES: Record<string, () => ReactElement> = {
   "/feedback": FeedbackPage,
 };
 
-export function Shell({ homeName }: { homeName: string }) {
+export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged, onSignOut }: ShellProps) {
   const place = placeForPath(useCurrentPath());
   const members = useResource(household.members, place.path);
   const CurrentPage = PAGES[place.path];
   return (
-    <div className="shell">
-      <Sidebar homeName={homeName} currentPath={place.path} members={members.value ?? []} />
-      <main className="page">
-        <ProblemBanner />
-        <CurrentPage />
-      </main>
-    </div>
+    <HouseholdContext.Provider value={{ overview, current, onChanged, onSignOut }}>
+      <div className="shell">
+        <Sidebar currentPath={place.path} members={members.value ?? []}>
+          <HouseholdSwitcher households={overview.households} current={current} onSwitch={onSwitch} onChooseAnother={onChooseAnother} />
+        </Sidebar>
+        <main className="page">
+          <ProblemBanner />
+          <CurrentPage />
+        </main>
+      </div>
+    </HouseholdContext.Provider>
   );
 }

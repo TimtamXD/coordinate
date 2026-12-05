@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd web && npm ci",
+  "buildCommand": "cd web && npm run build",
+  "outputDirectory": "web/dist",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/mcp/:key",
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/calendar/:feed",
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

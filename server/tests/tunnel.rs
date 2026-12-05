@@ -25,7 +25,7 @@ mod with_a_stand_in_for_cloudflared {
     use std::thread::sleep;
     use std::time::{Duration, Instant};
 
-    use coordinate::household::Household;
+    use coordinate::coordinate::Coordinate;
     use coordinate::launch::tunnel::open_tunnel_with;
     use coordinate::members::model::TunnelStatus;
     use coordinate::platform::clock::FixedClock;
@@ -56,14 +56,16 @@ mod with_a_stand_in_for_cloudflared {
         tunnel.wait().expect("the stand-in ends");
     }
 
-    async fn household() -> Household {
-        Household::new(
+    async fn household() -> Coordinate {
+        Coordinate::start(
             Database::in_memory().await.expect("database"),
             FixedClock::at(chrono::Local::now().naive_local()),
         )
+        .await
+        .expect("coordinate")
     }
 
-    fn wait_until(household: &Household, expected: &TunnelStatus) -> TunnelStatus {
+    fn wait_until(household: &Coordinate, expected: &TunnelStatus) -> TunnelStatus {
         let deadline = Instant::now() + Duration::from_secs(5);
         while household.tunnel() != *expected && Instant::now() < deadline {
             sleep(Duration::from_millis(20));

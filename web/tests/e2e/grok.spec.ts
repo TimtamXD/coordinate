@@ -4,12 +4,16 @@ import { walkFlow } from "./flows/walkFlow";
 
 const TUNNEL_ADDRESS = "https://quiet-river-1234.trycloudflare.com";
 
+const shownTunnels = new WeakMap<Page, object>();
+
 async function showTunnel(page: Page, tunnel: object): Promise<void> {
-  await page.unroute("**/api/status");
-  await page.route("**/api/status", async (route) => {
-    const reply = await route.fetch();
-    await route.fulfill({ response: reply, json: { ...(await reply.json()), tunnel } });
-  });
+  if (!shownTunnels.has(page)) {
+    await page.route("**/api/status", async (route) => {
+      const reply = await route.fetch();
+      await route.fulfill({ response: reply, json: { ...(await reply.json()), tunnel: shownTunnels.get(page) } });
+    });
+  }
+  shownTunnels.set(page, tunnel);
   await page.reload();
 }
 

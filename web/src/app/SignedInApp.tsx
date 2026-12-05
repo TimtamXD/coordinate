@@ -1,0 +1,51 @@
+import { useEffect, useState } from "react";
+import type { AccountOverview } from "../api/account.types";
+import { onProblem } from "../api/problems";
+import { NoLongerIn } from "../households/NoLongerIn";
+import { WhereYouLive } from "../households/WhereYouLive";
+import { chooseHousehold, chosenHouseholdId } from "../session/householdChoice";
+import { Shell } from "./Shell";
+
+interface SignedInAppProps {
+  overview: AccountOverview;
+  onChanged: () => void;
+  onSignOut: () => void;
+}
+
+function currentHousehold(overview: AccountOverview) {
+  const chosen = overview.households.find((summary) => summary.id === chosenHouseholdId());
+  return chosen ?? overview.households[0] ?? null;
+}
+
+export function SignedInApp({ overview, onChanged, onSignOut }: SignedInAppProps) {
+  const [isChoosingAnother, setIsChoosingAnother] = useState(false);
+  const [lostHousehold, setLostHousehold] = useState<string | null>(null);
+  const current = currentHousehold(overview);
+  const currentId = current?.id;
+  useEffect(() => {
+    if (currentId && chosenHouseholdId() !== currentId) chooseHousehold(currentId);
+  }, [currentId]);
+  useEffect(() => onProblem((problem) => problem.kind === "not_in_household" && setLostHousehold(current?.name ?? "that household")), [current?.name]);
+  const open = (householdId: string) => {
+    chooseHousehold(householdId);
+    setIsChoosingAnother(false);
+    onChanged();
+  };
+  if (lostHousehold) {
+    return <NoLongerIn householdName={lostHousehold} onContinue={() => { setLostHousehold(null); onChanged(); }} />;
+  }
+  if (!current || isChoosingAnother) {
+    return <WhereYouLive yourName={overview.name} onOpen={open} onSignOut={onSignOut} onBack={current ? () => setIsChoosingAnother(false) : undefined} />;
+  }
+  return (
+    <Shell
+      key={current.id}
+      overview={overview}
+      current={current}
+      onSwitch={open}
+      onChooseAnother={() => setIsChoosingAnother(true)}
+      onChanged={onChanged}
+      onSignOut={onSignOut}
+    />
+  );
+}

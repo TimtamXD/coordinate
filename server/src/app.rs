@@ -1,20 +1,27 @@
 use axum::Router;
+use axum::middleware::from_fn;
 
-use crate::household::Household;
+use crate::coordinate::Coordinate;
+use crate::http::same_site::only_the_dashboard_changes_things;
 use crate::http::{
-    activity_routes, calendar_routes, chores_routes, feedback_routes, inventory_routes,
-    members_routes, web_assets,
+    account_routes, activity_routes, calendar_routes, chores_routes, feedback_routes,
+    household_routes, inventory_routes, members_routes, web_assets,
 };
 use crate::mcp;
 use crate::platform::clock::Clock;
 use crate::platform::database::Database;
 
-pub fn build_app(database: Database, clock: impl Clock + 'static) -> Router {
-    router_for(Household::new(database, clock))
+pub async fn build_app(database: Database, clock: impl Clock + 'static) -> Router {
+    let coordinate = Coordinate::start(database, clock)
+        .await
+        .expect("Coordinate starts");
+    router_for(coordinate)
 }
 
-pub fn router_for(household: Household) -> Router {
+pub fn router_for(coordinate: Coordinate) -> Router {
     Router::new()
+        .merge(account_routes::routes())
+        .merge(household_routes::routes())
         .merge(members_routes::routes())
         .merge(chores_routes::routes())
         .merge(inventory_routes::routes())
@@ -23,5 +30,6 @@ pub fn router_for(household: Household) -> Router {
         .merge(feedback_routes::routes())
         .merge(mcp::http_route::routes())
         .fallback(web_assets::serve_dashboard)
-        .with_state(household)
+        .layer(from_fn(only_the_dashboard_changes_things))
+        .with_state(coordinate)
 }

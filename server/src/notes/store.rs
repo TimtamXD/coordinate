@@ -9,6 +9,7 @@ use crate::platform::rows::{fetch_all, stored_time, time_column};
 const RECENT_NOTES_LIMIT: i64 = 30;
 
 pub struct StoredNote<'note> {
+    pub household_id: &'note str,
     pub member_id: &'note str,
     pub agent: &'note str,
     pub transcript: &'note str,
@@ -30,17 +31,20 @@ fn note_from_row(row: &Row) -> HouseholdResult<ConversationNote> {
 
 pub async fn insert_note(connection: &Connection, note: StoredNote<'_>) -> HouseholdResult<()> {
     connection.execute(
-        "INSERT INTO notes (id, member_id, agent, transcript, summary, posted_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-        params![new_id(), note.member_id, note.agent, note.transcript, note.summary, stored_time(note.posted_at)],
+        "INSERT INTO notes (id, household_id, member_id, agent, transcript, summary, posted_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        params![new_id(), note.household_id, note.member_id, note.agent, note.transcript, note.summary, stored_time(note.posted_at)],
     ).await?;
     Ok(())
 }
 
-pub async fn recent_notes(connection: &Connection) -> HouseholdResult<Vec<ConversationNote>> {
+pub async fn recent_notes(
+    connection: &Connection,
+    household_id: &str,
+) -> HouseholdResult<Vec<ConversationNote>> {
     fetch_all(
         connection,
-        "SELECT notes.id, notes.member_id, members.name, notes.agent, notes.transcript, notes.summary, notes.posted_at FROM notes JOIN members ON members.id = notes.member_id ORDER BY notes.rowid DESC LIMIT ?1",
-        params![RECENT_NOTES_LIMIT],
+        "SELECT notes.id, notes.member_id, members.name, notes.agent, notes.transcript, notes.summary, notes.posted_at FROM notes JOIN members ON members.id = notes.member_id WHERE notes.household_id = ?2 ORDER BY notes.rowid DESC LIMIT ?1",
+        params![RECENT_NOTES_LIMIT, household_id],
         note_from_row,
     )
     .await

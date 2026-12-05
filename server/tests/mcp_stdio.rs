@@ -1,9 +1,12 @@
-use coordinate::household::Household;
+mod support;
+
+use coordinate::app::router_for;
+use coordinate::coordinate::Coordinate;
 use coordinate::mcp::stdio::serve_stdio;
-use coordinate::members::model::HomeSetup;
 use coordinate::platform::clock::FixedClock;
 use coordinate::platform::database::Database;
 use serde_json::Value;
+use support::TestHome;
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, DuplexStream, Lines, duplex};
 
 const INITIALIZE: &str =
@@ -17,7 +20,7 @@ struct DesktopAgent {
 }
 
 impl DesktopAgent {
-    fn connect(household: &Household, key: &str) -> DesktopAgent {
+    fn connect(household: &Coordinate, key: &str) -> DesktopAgent {
         let (typing, agent_input) = duplex(PIPE_SIZE);
         let (agent_output, reading) = duplex(PIPE_SIZE);
         let household = household.clone();
@@ -46,25 +49,21 @@ impl DesktopAgent {
     }
 }
 
-async fn home_with_alex() -> (Household, String) {
-    let household = Household::new(
+async fn home_with_alex() -> (Coordinate, TestHome) {
+    let coordinate = Coordinate::start(
         Database::in_memory().await.expect("database"),
         FixedClock::at(Default::default()),
-    );
-    let invitation = household
-        .set_up_home(HomeSetup {
-            home_name: "Our place".into(),
-            your_name: "Alex".into(),
-        })
-        .await
-        .expect("setup");
-    (household, invitation.key)
+    )
+    .await
+    .expect("coordinate");
+    let home = TestHome::set_up_on(router_for(coordinate.clone())).await;
+    (coordinate, home)
 }
 
 #[tokio::test]
 async fn a_desktop_agent_can_list_the_people_in_the_home() {
-    let (household, key) = home_with_alex().await;
-    let mut agent = DesktopAgent::connect(&household, &key);
+    let (coordinate, home) = home_with_alex().await;
+    let mut agent = DesktopAgent::connect(&coordinate, &home.alex_key);
     agent.ask(INITIALIZE).await;
 
     let people = agent.ask(LIST_PEOPLE).await;
@@ -79,11 +78,10 @@ async fn a_desktop_agent_can_list_the_people_in_the_home() {
 
 #[tokio::test]
 async fn a_desktop_agent_stops_working_as_soon_as_its_key_is_replaced() {
-    let (household, key) = home_with_alex().await;
-    let mut agent = DesktopAgent::connect(&household, &key);
+    let (coordinate, home) = home_with_alex().await;
+    let mut agent = DesktopAgent::connect(&coordinate, &home.alex_key);
     agent.ask(INITIALIZE).await;
-    let alex = household.members().await.expect("members").remove(0);
-    household.replace_key(&alex).await.expect("new key");
+    home.alex.new_agent_key(&home.household_id).await;
 
     let people = agent.ask(LIST_PEOPLE).await;
 

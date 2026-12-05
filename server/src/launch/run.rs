@@ -6,7 +6,7 @@ use std::process::Command as Process;
 use super::command_line::{Command, StartOptions};
 use super::tunnel::open_tunnel;
 use crate::app::router_for;
-use crate::household::Household;
+use crate::coordinate::Coordinate;
 use crate::mcp::stdio::serve_stdio;
 use crate::platform::clock::SystemClock;
 use crate::platform::database::Database;
@@ -19,9 +19,9 @@ pub async fn run(command: Command) -> Result<(), String> {
             Ok(())
         }
         Command::Mcp { key, data_folder } => {
-            let household = Household::new(open_database(&data_folder).await?, SystemClock);
+            let coordinate = start_coordinate(open_database(&data_folder).await?).await?;
             let input = tokio::io::BufReader::new(tokio::io::stdin());
-            serve_stdio(&household, &key, input, tokio::io::stdout())
+            serve_stdio(&coordinate, &key, input, tokio::io::stdout())
                 .await
                 .map_err(|problem| problem.to_string())
         }
@@ -65,13 +65,22 @@ async fn start(options: StartOptions) -> Result<(), String> {
     if options.opens_browser {
         open_in_browser(&dashboard_address);
     }
-    let household = Household::new(database, SystemClock);
+    let coordinate = start_coordinate(database).await?;
     let _tunnel = if options.opens_tunnel {
-        Some(open_tunnel(&household, options.port)?)
+        Some(open_tunnel(&coordinate, options.port)?)
     } else {
         None
     };
-    axum::serve(listener, router_for(household))
+    axum::serve(
+        listener,
+        router_for(coordinate).into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .await
+    .map_err(|problem| problem.to_string())
+}
+
+async fn start_coordinate(database: Database) -> Result<Coordinate, String> {
+    Coordinate::start(database, SystemClock)
         .await
         .map_err(|problem| problem.to_string())
 }

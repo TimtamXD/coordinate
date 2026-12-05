@@ -34,10 +34,11 @@ Agents are the main way to use Coordinate, so every flow in the dashboard has a 
 | Run the shopping list | `add_to_shopping_list`, `list_shopping`, `mark_bought` |
 | Remember what you talked about | `post_conversation_note`, `read_inbox` |
 | See and undo changes | `recent_changes`, `undo_change` |
-| Bring someone in | `invite_person`, `list_people`, `who_am_i` |
+| Run your household | `household_overview`, `make_join_code`, `rename_household`, `remove_person`, `make_owner`, `leave_household`, `delete_household` |
+| Start or join another household | `list_my_households`, `start_household`, `join_household` (each gives a new key for that household), `replace_my_key` |
 | Tell us how it's going | `send_feedback`, `list_my_feedback`, `delete_feedback` |
 
-Setting up the home, connecting an agent, and anything with a password stay with people on purpose. Every flow is drawn screen by screen on the [design canvas](https://claude.ai/artifact/5QbdvnuyNci6QeRUhWpMqJ), and has a browser test that walks those screens and a server test proving an agent can do the same (see [docs/flows](docs/flows/README.md)).
+Signing up, connecting an agent, and anything with a password stay with people on purpose: you sign up in the browser once and copy an agent key, and your agent does the rest. Every flow is drawn screen by screen on the [design canvas](https://claude.ai/artifact/5QbdvnuyNci6QeRUhWpMqJ), and has a browser test that walks those screens and a server test proving an agent can do the same (see [docs/flows](docs/flows/README.md)).
 
 ## Run it at home or in the cloud
 
@@ -45,8 +46,8 @@ Setting up the home, connecting an agent, and anything with a password stay with
 | --- | --- | --- |
 | Where it runs | Your own computer | Your own Vercel project with a Turso database |
 | Who can reach it | You on this computer, or your home network with `--share` | Both of you, from anywhere |
-| Accounts | One key per person | Email and password, households with a join code |
-| Status | Ready now | Coming soon |
+| Accounts | Email and password, households with a join code | The same |
+| Who pays | Nobody | You, for your own Vercel and Turso (both have free tiers) |
 
 ## Run it at home
 
@@ -72,9 +73,9 @@ It downloads a ready-made build when there is one for your computer, and otherwi
 coordinate
 ```
 
-Your browser opens at <http://localhost:7420>. Name your home, add your name, and you're in. Invite the people you live with from **People & agents**: each gets a key to paste when they open Coordinate and into their AI agent.
+Your browser opens at <http://localhost:7420>. Make your account, start a household and share its 8-digit join code with the people you live with. Each of you makes an agent key in **People & agents** to paste into your AI agent.
 
-Options: `coordinate --port 8080`, `coordinate --no-open`, `coordinate --data <folder>`, and `coordinate --share` to let phones and laptops on your home network open it too (everyone still needs their own key).
+Options: `coordinate --port 8080`, `coordinate --no-open`, `coordinate --data <folder>`, and `coordinate --share` to let phones and laptops on your home network open it too (everyone still signs in).
 
 ## Connect your AI agent
 
@@ -105,13 +106,23 @@ The agent gets tools to list, add, move and tick off chores, see each person's f
 
 ## Run it in the cloud
 
-Coming soon: a one-click Deploy to Vercel, so both of you can use Coordinate away from home with your own accounts. Until then, run it at home, and use `coordinate --tunnel` for agents that live on the web, like Grok.
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ftimmytamz%2Fcoordinate&env=TURSO_DATABASE_URL,TURSO_AUTH_TOKEN,COORDINATE_SECRET&envDescription=Your%20Turso%20database%20address%20and%20token%2C%20and%20a%20long%20random%20secret&envLink=https%3A%2F%2Fgithub.com%2Ftimmytamz%2Fcoordinate%23run-it-in-the-cloud&project-name=coordinate)
+
+Coordinate has no shared hosted service. In the cloud you run your own copy, on your own Vercel and Turso accounts, and you pay for them (both have free tiers that fit a household).
+
+1. Make a free database at [turso.tech](https://turso.tech): create a database, then copy its URL (`libsql://…`) and make a token for it.
+2. Make a secret: `openssl rand -hex 32` (or any 64 random letters and numbers). Coordinate uses it to sign join codes and calendar links, so keep it private and never change it.
+3. Press **Deploy with Vercel** above and paste `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `COORDINATE_SECRET` when asked.
+4. Open your new address, make your account and start your household. Your agent's address is `https://<your-project>.vercel.app/mcp`, which also works for Grok without a tunnel.
+
+The Rust runtime on Vercel is in beta. Sign-in cookies are secure-only in the cloud, and sign-in and join codes are rate limited.
 
 ## Privacy and security
 
 - Everything is stored in your home's own database (`~/.coordinate/household.db` at home). Nothing is sent to us.
 - The dashboard loads nothing from other websites, not even fonts.
-- Every person and every agent uses their own key. Keys travel only in headers or in an address you keep private.
+- Passwords and recovery codes are stored only as slow one-way hashes. Agent keys, sign-in sessions and join codes are stored only as fingerprints, so a copy of the database can't be used to get in.
+- Each household is walled off: a key or a sign-in only ever reaches the households its person is in. Keys travel only in headers or in an address you keep private.
 - Feedback, notes and changes are plain text, shown as plain text. Feedback is visible only to the person who sent it, and they can delete it.
 
 ## Work on it

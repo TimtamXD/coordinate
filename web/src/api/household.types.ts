@@ -1,3 +1,5 @@
+import type { Role, UnclaimedPerson } from "./account.types";
+
 export type Cadence = "once" | "daily" | "weekly" | "fortnightly" | "monthly";
 export type Place = "fridge" | "freezer" | "pantry" | "house";
 export type Freshness = "expired" | "use_soon" | "fine" | "no_date";
@@ -6,21 +8,28 @@ export interface Member {
   id: string;
   name: string;
   colour: string;
+  role: Role;
 }
 
 export interface MemberProfile extends Member {
   calendar_path: string;
 }
 
-export interface Invitation {
-  member: Member;
+export interface NewAgentKey {
   key: string;
 }
 
-export interface HomeStatus {
-  is_set_up: boolean;
-  home_name: string | null;
+export type Hosting = "home" | "cloud";
+
+export interface HomeFromBeforeAccounts {
+  name: string;
+  people: UnclaimedPerson[];
+}
+
+export interface ServerStatus {
+  hosting: Hosting;
   tunnel: TunnelStatus;
+  home_from_before_accounts: HomeFromBeforeAccounts | null;
 }
 
 export type TunnelStatus =

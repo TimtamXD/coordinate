@@ -1,30 +1,10 @@
 mod support;
 
 use serde_json::{Value, json};
-use support::{TestHome, call};
+use support::{TestHome, ToolAnswer};
 
-struct AgentReply {
-    text: String,
-    is_error: bool,
-}
-
-impl AgentReply {
-    fn json(&self) -> Value {
-        serde_json::from_str(&self.text).unwrap_or(Value::Null)
-    }
-}
-
-async fn agent(home: &TestHome, tool: &str, arguments: Value) -> AgentReply {
-    let reply = home
-        .as_alex("POST", "/mcp", Some(call(tool, arguments)))
-        .await;
-    AgentReply {
-        text: reply.body["result"]["content"][0]["text"]
-            .as_str()
-            .unwrap_or_default()
-            .to_string(),
-        is_error: reply.body["result"]["isError"] == json!(true),
-    }
+async fn agent(home: &TestHome, tool: &str, arguments: Value) -> ToolAnswer {
+    home.alex_agent_uses(tool, arguments).await
 }
 
 async fn latest_change_id(home: &TestHome, summary: &str) -> String {
@@ -158,19 +138,6 @@ async fn an_agent_is_told_why_an_older_change_cannot_be_undone_yet() {
     let refusal = agent(&home, "undo_change", json!({"change_id": older_change})).await;
 
     assert!(refusal.is_error && refusal.text.contains("Undo that first"));
-}
-
-#[tokio::test]
-async fn an_agent_can_invite_someone_and_their_key_works() {
-    let home = TestHome::set_up().await;
-
-    let invitation = agent(&home, "invite_person", json!({"name": "Sam"}))
-        .await
-        .json();
-    let sam_key = invitation["key"].as_str().expect("Sam's key");
-    let sam = home.with_key(sam_key, "GET", "/api/members/me", None).await;
-
-    assert_eq!(sam.body["name"], json!("Sam"));
 }
 
 #[tokio::test]

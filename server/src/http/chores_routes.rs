@@ -1,15 +1,16 @@
-use axum::extract::{Path, Query, State};
+use axum::extract::{Path, Query};
 use axum::http::StatusCode;
 use axum::routing::{get, patch, post};
 use axum::{Json, Router};
 
-use super::auth::SignedIn;
+use super::auth::InHousehold;
 use super::errors::{ApiError, ApiResult};
 use crate::chores::model::{Chore, FairShare};
 use crate::chores::requests::{ChoreChanges, ChoreDraft, DayRange};
-use crate::household::Household;
+use crate::coordinate::Coordinate;
+use crate::members::access::HouseholdAccess;
 
-pub fn routes() -> Router<Household> {
+pub fn routes() -> Router<Coordinate> {
     Router::new()
         .route("/api/chores", get(list).post(add))
         .route("/api/chores/{chore_id}", patch(change).delete(remove))
@@ -18,16 +19,14 @@ pub fn routes() -> Router<Household> {
 }
 
 async fn list(
-    State(household): State<Household>,
-    _signed_in: SignedIn,
+    InHousehold(HouseholdAccess { household, .. }): InHousehold,
     Query(range): Query<DayRange>,
 ) -> ApiResult<Vec<Chore>> {
     Ok(Json(household.chores(range).await?))
 }
 
 async fn add(
-    State(household): State<Household>,
-    SignedIn(actor): SignedIn,
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
     Json(draft): Json<ChoreDraft>,
 ) -> Result<(StatusCode, Json<Chore>), ApiError> {
     Ok((
@@ -37,8 +36,7 @@ async fn add(
 }
 
 async fn change(
-    State(household): State<Household>,
-    SignedIn(actor): SignedIn,
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
     Path(chore_id): Path<String>,
     Json(changes): Json<ChoreChanges>,
 ) -> ApiResult<Chore> {
@@ -48,16 +46,14 @@ async fn change(
 }
 
 async fn finish(
-    State(household): State<Household>,
-    SignedIn(actor): SignedIn,
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
     Path(chore_id): Path<String>,
 ) -> ApiResult<Chore> {
     Ok(Json(household.finish_chore(&actor, &chore_id).await?))
 }
 
 async fn remove(
-    State(household): State<Household>,
-    SignedIn(actor): SignedIn,
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
     Path(chore_id): Path<String>,
 ) -> Result<StatusCode, ApiError> {
     household.remove_chore(&actor, &chore_id).await?;
@@ -65,8 +61,7 @@ async fn remove(
 }
 
 async fn fair_share(
-    State(household): State<Household>,
-    _signed_in: SignedIn,
+    InHousehold(HouseholdAccess { household, .. }): InHousehold,
     Query(range): Query<DayRange>,
 ) -> ApiResult<Vec<FairShare>> {
     Ok(Json(household.fair_share(range).await?))

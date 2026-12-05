@@ -72,3 +72,18 @@ pub struct UndoArguments {
 pub struct AddItemsArguments {
     pub items: Vec<ItemDraft>,
 }
+
+#[derive(Debug, Deserialize)]
+pub struct PersonArguments {
+    pub person_id: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct DeleteHouseholdArguments {
+    pub confirm_name: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct JoinArguments {
+    pub code: String,
+}

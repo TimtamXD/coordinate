@@ -5,7 +5,7 @@ use super::tool_calls::{ToolOutcome, as_text, parse};
 use super::tool_catalogue::tool;
 use crate::feedback::model::FeedbackDraft;
 use crate::household::Household;
-use crate::members::model::{Actor, NewMember};
+use crate::members::model::Actor;
 use crate::platform::errors::HouseholdResult;
 
 #[derive(Debug, Deserialize)]
@@ -15,12 +15,6 @@ struct FeedbackArguments {
 
 pub fn catalogue() -> Vec<Value> {
     vec![
-        tool(
-            "invite_person",
-            "Add someone to the home. Their key is in the reply, shown only this once: tell the person to hand it over privately, and never repeat it anywhere else.",
-            json!({ "name": { "type": "string" } }),
-            &["name"],
-        ),
         tool(
             "read_inbox",
             "The latest conversation notes agents posted to the dashboard inbox, newest first.",
@@ -58,7 +52,6 @@ pub async fn call(
     arguments: Value,
 ) -> HouseholdResult<ToolOutcome> {
     let answer = match tool_name {
-        "invite_person" => as_text(&household.invite(parse::<NewMember>(arguments)?).await?),
         "read_inbox" => as_text(&household.notes().await?),
         "send_feedback" => {
             household
