@@ -19,7 +19,7 @@ struct MemberBeforeAccounts {
     agent_name: Option<String>,
 }
 
-fn version_from_row(row: &Row) -> HouseholdResult<i64> {
+fn version_from_row(row: &Row) -> HouseholdResult<Option<i64>> {
     Ok(row.get(0)?)
 }
 
@@ -38,24 +38,29 @@ fn member_from_row(row: &Row) -> HouseholdResult<MemberBeforeAccounts> {
     })
 }
 
-pub async fn bring_up_to_date(connection: &Connection, now: &str) -> HouseholdResult<()> {
-    connection
-        .execute_batch("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)")
-        .await?;
+async fn schema_version(connection: &Connection) -> HouseholdResult<i64> {
     let version = fetch_optional(
         connection,
         "SELECT MAX(version) FROM schema_version",
         (),
         version_from_row,
     )
-    .await
-    .unwrap_or(None)
-    .unwrap_or(1);
-    if version < VERSION_WITH_ACCOUNTS {
-        connection.execute_batch(SCHEMA_BEFORE_ACCOUNTS).await?;
-        add_accounts(connection, now).await?;
+    .await?;
+    Ok(version.flatten().unwrap_or(1))
+}
+
+pub async fn bring_up_to_date(connection: &Connection, now: &str) -> HouseholdResult<()> {
+    connection
+        .execute_batch("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)")
+        .await?;
+    if schema_version(connection).await? >= VERSION_WITH_ACCOUNTS {
+        return Ok(());
     }
-    Ok(())
+    connection.execute_batch(SCHEMA_BEFORE_ACCOUNTS).await?;
+    match add_accounts(connection, now).await {
+        Err(_) if schema_version(connection).await? >= VERSION_WITH_ACCOUNTS => Ok(()),
+        outcome => outcome,
+    }
 }
 
 async fn add_accounts(connection: &Connection, now: &str) -> HouseholdResult<()> {

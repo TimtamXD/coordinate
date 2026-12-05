@@ -38,6 +38,18 @@ impl Coordinate {
         Ok(())
     }
 
+    pub(crate) async fn claim_attempt(
+        &self,
+        connection: &Connection,
+        subject: &Subject<'_>,
+        message: &str,
+    ) -> HouseholdResult<()> {
+        let subjects = std::slice::from_ref(subject);
+        self.ensure_not_paused(connection, subjects, message)
+            .await?;
+        self.note_attempts(connection, subjects).await
+    }
+
     pub(crate) async fn note_attempts(
         &self,
         connection: &Connection,

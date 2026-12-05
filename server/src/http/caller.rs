@@ -6,8 +6,9 @@ use axum::http::request::Parts;
 use super::errors::ApiError;
 use crate::coordinate::Coordinate;
 use crate::households::model::Hosting;
+use crate::members::model::TunnelStatus;
 
-const CLOUD_ADDRESS_HEADERS: [&str; 2] = ["x-real-ip", "x-forwarded-for"];
+const CLOUD_ADDRESS_HEADERS: [&str; 1] = ["x-real-ip"];
 const TUNNEL_ADDRESS_HEADERS: [&str; 2] = ["cf-connecting-ip", "x-forwarded-for"];
 const UNKNOWN_NETWORK: &str = "unknown";
 
@@ -42,21 +43,22 @@ impl FromRequestParts<Coordinate> for Caller {
                 is_on_this_computer: false,
             });
         }
-        if let Some(network) = first_address(parts, &TUNNEL_ADDRESS_HEADERS) {
-            return Ok(Caller {
-                network,
-                is_on_this_computer: false,
-            });
-        }
+        let forwarded_for = first_address(parts, &TUNNEL_ADDRESS_HEADERS);
         let socket = parts
             .extensions
             .get::<ConnectInfo<SocketAddr>>()
             .map(|info| info.0);
+        let socket_network = socket.map(|socket| socket.ip().to_string());
+        let network = match coordinate.tunnel() {
+            TunnelStatus::Opening | TunnelStatus::Ready { .. } => forwarded_for.clone(),
+            TunnelStatus::Off | TunnelStatus::Stopped => None,
+        }
+        .or(socket_network)
+        .unwrap_or_else(|| UNKNOWN_NETWORK.into());
         Ok(Caller {
-            network: socket
-                .map(|socket| socket.ip().to_string())
-                .unwrap_or_else(|| UNKNOWN_NETWORK.into()),
-            is_on_this_computer: socket.is_some_and(|socket| socket.ip().is_loopback()),
+            network,
+            is_on_this_computer: forwarded_for.is_none()
+                && socket.is_some_and(|socket| socket.ip().is_loopback()),
         })
     }
 }

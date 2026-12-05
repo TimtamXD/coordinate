@@ -106,7 +106,7 @@ async fn change_password(
     Json(change): Json<PasswordChange>,
 ) -> Result<StatusCode, ApiError> {
     coordinate
-        .change_password(&signed_in.account, change)
+        .change_password(&signed_in.account, &signed_in.token, change)
         .await?;
     Ok(StatusCode::NO_CONTENT)
 }

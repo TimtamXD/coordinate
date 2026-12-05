@@ -83,6 +83,20 @@ pub async fn end_every_session(connection: &Connection, account_id: &str) -> Hou
     Ok(())
 }
 
+pub async fn end_other_sessions(
+    connection: &Connection,
+    account_id: &str,
+    kept_token_hash: &str,
+) -> HouseholdResult<()> {
+    connection
+        .execute(
+            "DELETE FROM sessions WHERE account_id = ?1 AND token_hash <> ?2",
+            params![account_id, kept_token_hash],
+        )
+        .await?;
+    Ok(())
+}
+
 pub async fn session_count(connection: &Connection, account_id: &str) -> HouseholdResult<i64> {
     Ok(fetch_optional(
         connection,

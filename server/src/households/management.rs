@@ -1,6 +1,7 @@
 use super::store::{delete_household, household_with_id, rename_household};
 use crate::accounts::rules::tidy_name;
 use crate::household::Household;
+use crate::members::history_store::hand_over_history;
 use crate::members::model::{Access, Actor, Role};
 use crate::members::store::{
     change_role, claim_person, mark_left, member_in, owner_count, people_count, remove_member_row,
@@ -60,9 +61,15 @@ impl Household {
     pub async fn make_owner(&self, actor: &Actor, member_id: &str) -> HouseholdResult<()> {
         require_owner(actor)?;
         let connection = self.database.lock().await;
-        member_in(&connection, &self.id, member_id)
+        let person = member_in(&connection, &self.id, member_id)
             .await?
             .ok_or_else(|| HouseholdError::NotFound("That person".into()))?;
+        if person.account_id.is_none() {
+            return Err(HouseholdError::Conflict(format!(
+                "{} hasn't joined with an account yet, so they can't be an owner",
+                person.name
+            )));
+        }
         change_role(&connection, member_id, Role::Owner).await
     }
 
@@ -123,6 +130,7 @@ impl Household {
             .await?
             .filter(|person| person.account_id.is_none())
             .ok_or_else(|| HouseholdError::NotFound("That person".into()))?;
+        hand_over_history(&transaction, &self.id, &actor.member.id, &person.id).await?;
         remove_member_row(&transaction, &actor.member.id).await?;
         claim_person(&transaction, &person.id, &account_id, actor.member.role).await?;
         transaction.commit().await?;

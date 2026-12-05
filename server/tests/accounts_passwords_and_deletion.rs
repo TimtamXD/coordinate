@@ -88,7 +88,7 @@ async fn resetting_the_password_signs_out_every_other_device() {
 }
 
 #[tokio::test]
-async fn changing_the_password_needs_the_current_one() {
+async fn a_wrong_current_password_is_refused_without_signing_you_out() {
     let app = fresh_app().await;
     let alex = Person::signs_up(&app, "Alex").await;
 
@@ -99,8 +99,33 @@ async fn changing_the_password_needs_the_current_one() {
             Some(json!({"current_password": WRONG_PASSWORD, "new_password": NEW_PASSWORD})),
         )
         .await;
+    let still_signed_in = alex.send("GET", "/api/account", None).await;
 
-    assert_eq!(reply.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(
+        (reply.status, still_signed_in.status),
+        (StatusCode::FORBIDDEN, StatusCode::OK)
+    );
+}
+
+#[tokio::test]
+async fn changing_the_password_signs_out_every_other_device_but_this_one() {
+    let app = fresh_app().await;
+    let alex = Person::signs_up(&app, "Alex").await;
+    let alex_on_the_laptop = Person::signs_in(&app, "Alex").await;
+
+    alex.send(
+        "POST",
+        "/api/account/password",
+        Some(json!({"current_password": PASSWORD, "new_password": NEW_PASSWORD})),
+    )
+    .await;
+    let here = alex.send("GET", "/api/account", None).await;
+    let laptop = alex_on_the_laptop.send("GET", "/api/account", None).await;
+
+    assert_eq!(
+        (here.status, laptop.status),
+        (StatusCode::OK, StatusCode::UNAUTHORIZED)
+    );
 }
 
 #[tokio::test]
@@ -147,7 +172,7 @@ async fn deleting_your_account_needs_your_password_and_then_you_cannot_sign_in()
     assert_eq!(
         (refused.status, deleted.status, sign_in_after.status),
         (
-            StatusCode::UNAUTHORIZED,
+            StatusCode::FORBIDDEN,
             StatusCode::NO_CONTENT,
             StatusCode::UNAUTHORIZED
         )

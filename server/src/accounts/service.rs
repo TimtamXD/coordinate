@@ -6,7 +6,8 @@ use super::model::{
 };
 use super::rules::{checked_password, tidy_email, tidy_name, tidy_recovery_code};
 use super::sessions::{
-    end_every_session, end_session, insert_session, mark_seen, session_count, session_with,
+    end_every_session, end_other_sessions, end_session, insert_session, mark_seen, session_count,
+    session_with,
 };
 use super::store::{
     account_with_email, account_with_id, insert_account, replace_password, replace_recovery,
@@ -81,12 +82,8 @@ impl Coordinate {
             limit: SIGN_IN_BY_EMAIL_AND_NETWORK,
             who: &who,
         };
-        self.ensure_not_paused(
-            &*self.database.lock().await,
-            std::slice::from_ref(&subject),
-            TOO_MANY_TRIES,
-        )
-        .await?;
+        self.claim_attempt(&*self.database.lock().await, &subject, TOO_MANY_TRIES)
+            .await?;
         let stored = account_with_email(&*self.database.lock().await, &email).await?;
         let password_hash = stored.as_ref().map(|stored| stored.password_hash.as_str());
         let matches = self
@@ -103,11 +100,7 @@ impl Coordinate {
                     recovery_code: None,
                 })
             }
-            None => {
-                self.note_attempts(&connection, std::slice::from_ref(&subject))
-                    .await?;
-                Err(HouseholdError::NotSignedIn(WRONG_DETAILS.into()))
-            }
+            None => Err(HouseholdError::NotSignedIn(WRONG_DETAILS.into())),
         }
     }
 
@@ -123,12 +116,8 @@ impl Coordinate {
             limit: RESET_BY_EMAIL_AND_NETWORK,
             who: &who,
         };
-        self.ensure_not_paused(
-            &*self.database.lock().await,
-            std::slice::from_ref(&subject),
-            TOO_MANY_TRIES,
-        )
-        .await?;
+        self.claim_attempt(&*self.database.lock().await, &subject, TOO_MANY_TRIES)
+            .await?;
         let stored = account_with_email(&*self.database.lock().await, &email).await?;
         let recovery_hash = stored.as_ref().map(|stored| stored.recovery_hash.as_str());
         let matches = self
@@ -136,8 +125,6 @@ impl Coordinate {
             .matches(&tidy_recovery_code(&reset.recovery_code), recovery_hash)
             .await?;
         let Some(stored) = stored.filter(|_| matches) else {
-            self.note_attempts(&*self.database.lock().await, std::slice::from_ref(&subject))
-                .await?;
             return Err(HouseholdError::NotSignedIn(WRONG_RECOVERY.into()));
         };
         let recovery_code = random_recovery_code();
@@ -183,13 +170,16 @@ impl Coordinate {
     pub async fn change_password(
         &self,
         account: &Account,
+        this_session: &str,
         change: PasswordChange,
     ) -> HouseholdResult<()> {
         let new_password = checked_password(&change.new_password)?;
         self.confirm_password(account, &change.current_password)
             .await?;
         let password_hash = self.passwords.scramble(new_password).await?;
-        replace_password(&*self.database.lock().await, &account.id, &password_hash).await
+        let connection = self.database.lock().await;
+        replace_password(&connection, &account.id, &password_hash).await?;
+        end_other_sessions(&connection, &account.id, &fingerprint(this_session)).await
     }
 
     pub async fn overview(&self, account: &Account) -> HouseholdResult<AccountOverview> {
@@ -212,7 +202,7 @@ impl Coordinate {
         if self.passwords.matches(password, password_hash).await? {
             Ok(())
         } else {
-            Err(HouseholdError::NotSignedIn(
+            Err(HouseholdError::Forbidden(
                 "That password isn't right.".into(),
             ))
         }
