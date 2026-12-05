@@ -3,6 +3,7 @@ import { household } from "../api/household";
 import { useResource } from "../api/useResource";
 import { localToday, mondayOf, shiftWeek, weekDays } from "../time/formatting";
 import { Button } from "../ui/Button";
+import { LoadingPlaceholder } from "../ui/LoadingPlaceholder";
 import { EmptyNote } from "../ui/Note";
 import { PageHeader } from "../ui/PageHeader";
 import { FairShare } from "./FairShare";
@@ -40,6 +41,7 @@ export function ChoresPage() {
         <AddButton label="New chore" onClick={() => setIsAdding(!isAdding)} />
       </div>
       {isAdding && <NewChoreForm members={members.value ?? []} onAdded={added} onCancel={() => setIsAdding(false)} />}
+      {week.isLoading && <LoadingPlaceholder label="Loading chores" rows={4} />}
       {week.value?.isEmpty && <EmptyNote>No chores yet. Add one, or ask your agent: “Split the weekly chores between us.”</EmptyNote>}
       {week.value && <WeekTable grid={week.value} today={today} />}
       {week.value && <ChoreDayCards grid={week.value} today={today} />}

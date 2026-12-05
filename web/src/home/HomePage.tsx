@@ -1,6 +1,6 @@
 import { TodayPings } from "../notifications/TodayPings";
 import { HouseDoodle } from "../ui/Icons";
-import { EmptyNote } from "../ui/Note";
+import { LoadingPlaceholder } from "../ui/LoadingPlaceholder";
 import { PageHeader } from "../ui/PageHeader";
 import { longDate } from "../time/formatting";
 import { AgentInbox } from "./AgentInbox";
@@ -18,7 +18,7 @@ export function HomePage() {
     <>
       <PageHeader kicker={longDate(today)} title={greeting(new Date().getHours(), names)} art={<HouseDoodle />} />
       <TodayPings />
-      {isLoading && <EmptyNote>Loading your home…</EmptyNote>}
+      {isLoading && <LoadingPlaceholder label="Loading your home" tiles={4} panels={4} />}
       {loaded && (
         <>
           <HomeTiles home={loaded} />

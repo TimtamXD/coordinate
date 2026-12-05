@@ -59,3 +59,22 @@ async fn a_home_from_version_0_1_moved_to_the_cloud_is_upgraded_and_its_agent_ke
 
     assert_eq!(names(&items.body), vec![json!("Milk")]);
 }
+
+#[tokio::test]
+async fn a_home_from_version_0_1_upgrades_on_a_database_that_checks_links_like_turso_does() {
+    let folder = tempfile::tempdir().expect("folder");
+    let database = libsql::Builder::new_local(folder.path().join("household.db"))
+        .build()
+        .await
+        .expect("database");
+    let connection = database.connect().expect("connection");
+    connection
+        .execute_batch(&format!("PRAGMA foreign_keys = ON;{HOME_FROM_VERSION_0_1}"))
+        .await
+        .expect("old home");
+
+    let upgrade =
+        coordinate::platform::migrations::bring_up_to_date(&connection, SATURDAY_MORNING).await;
+
+    assert!(upgrade.is_ok(), "{:?}", upgrade.err());
+}

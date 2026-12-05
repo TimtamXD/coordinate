@@ -5,6 +5,7 @@ import { useResource } from "../api/useResource";
 import { localToday } from "../time/formatting";
 import { Button } from "../ui/Button";
 import { HouseDoodle } from "../ui/Icons";
+import { LoadingPlaceholder } from "../ui/LoadingPlaceholder";
 import { EmptyNote } from "../ui/Note";
 import { PageHeader } from "../ui/PageHeader";
 import { useToast } from "../ui/Toast";
@@ -37,7 +38,7 @@ export function FridgePage() {
   return (
     <>
       <PageHeader kicker="What we have" title="Fridge & house" art={<HouseDoodle />} />
-      <FridgeTiles everything={everything} toBuy={fridge.value?.shopping.length ?? 0} />
+      {fridge.value && <FridgeTiles everything={everything} toBuy={fridge.value.shopping.length} />}
       <div className="toolbar">
         <div role="tablist" aria-label="Where it lives" className="toolbar place-tabs">
           {PLACES.map((option) => (
@@ -50,6 +51,7 @@ export function FridgePage() {
         <AddButton label="Add item" onClick={() => setIsAdding(!isAdding)} />
       </div>
       {isAdding && <AddItemForm place={place} onAdded={() => { setIsAdding(false); fridge.reload(); }} onCancel={() => setIsAdding(false)} />}
+      {fridge.isLoading && <LoadingPlaceholder label="Loading the fridge" rows={5} />}
       {fridge.value && here.length === 0 && (
         <EmptyNote>Nothing in the {PLACE_NAMES[place].toLowerCase()} yet. Add items, or tell your agent: “We just bought eggs, milk and spinach.”</EmptyNote>
       )}

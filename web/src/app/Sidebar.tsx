@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { MAIN_PLACES } from "../navigation/places";
 import { PlaceLink } from "../navigation/PlaceLink";
+import { CoordinateLogo } from "../ui/CoordinateLogo";
 
 interface SidebarProps {
   currentPath: string;
@@ -11,6 +12,10 @@ interface SidebarProps {
 export function Sidebar({ currentPath, children, footer }: SidebarProps) {
   return (
     <nav aria-label="Main" className="sidebar only-wide">
+      <div className="sidebar-brand">
+        <CoordinateLogo />
+        <span aria-hidden="true">Coordinate</span>
+      </div>
       {children}
       {MAIN_PLACES.map((place) => (
         <PlaceLink key={place.path} path={place.path} isCurrent={place.path === currentPath} className="sidebar-link">
