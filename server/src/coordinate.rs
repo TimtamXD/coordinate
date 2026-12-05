@@ -7,7 +7,7 @@ use crate::households::model::Hosting;
 use crate::members::model::TunnelStatus;
 use crate::platform::clock::Clock;
 use crate::platform::database::Database;
-use crate::platform::errors::{HouseholdError, HouseholdResult};
+use crate::platform::errors::HouseholdResult;
 use crate::platform::passwords::PasswordGuard;
 use crate::platform::rows::fetch_optional;
 use crate::platform::secrets::{ServerSecret, random_token};
@@ -33,11 +33,6 @@ impl Coordinate {
         let secret = match std::env::var(SECRET_FROM_ENVIRONMENT) {
             Ok(text) if text.trim().len() >= SHORTEST_SECRET => {
                 ServerSecret::from_text(text.trim())
-            }
-            _ if database.is_in_the_cloud() => {
-                return Err(HouseholdError::Invalid(format!(
-                    "{SECRET_FROM_ENVIRONMENT} must be set to at least {SHORTEST_SECRET} random characters when Coordinate runs in the cloud"
-                )));
             }
             _ => ServerSecret::from_text(&stored_secret(&database).await?),
         };
@@ -96,6 +91,12 @@ impl Coordinate {
 
 async fn stored_secret(database: &Database) -> HouseholdResult<String> {
     let connection = database.lock().await;
+    connection
+        .execute(
+            "INSERT OR IGNORE INTO settings (name, value) VALUES (?1, ?2)",
+            params![SECRET_SETTING, random_token()],
+        )
+        .await?;
     let saved = fetch_optional(
         &connection,
         "SELECT value FROM settings WHERE name = ?1",
@@ -103,15 +104,6 @@ async fn stored_secret(database: &Database) -> HouseholdResult<String> {
         |row| Ok(row.get::<String>(0)?),
     )
     .await?;
-    if let Some(saved) = saved {
-        return Ok(saved);
-    }
-    let fresh = random_token();
-    connection
-        .execute(
-            "INSERT INTO settings (name, value) VALUES (?1, ?2)",
-            params![SECRET_SETTING, fresh.as_str()],
-        )
-        .await?;
-    Ok(fresh)
+    saved
+        .ok_or_else(|| crate::platform::errors::HouseholdError::Corrupt("the server secret".into()))
 }

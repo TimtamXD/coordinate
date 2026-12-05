@@ -106,16 +106,17 @@ The agent gets tools to list, add, move and tick off chores, see each person's f
 
 ## Run it in the cloud
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ftimmytamz%2Fcoordinate&env=TURSO_DATABASE_URL,TURSO_AUTH_TOKEN,COORDINATE_SECRET&envDescription=Your%20Turso%20database%20address%20and%20token%2C%20and%20a%20long%20random%20secret&envLink=https%3A%2F%2Fgithub.com%2Ftimmytamz%2Fcoordinate%23run-it-in-the-cloud&project-name=coordinate)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ftimmytamz%2Fcoordinate&project-name=coordinate&repository-name=coordinate&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22tursocloud%22%2C%22productSlug%22%3A%22database%22%2C%22protocol%22%3A%22storage%22%7D%5D)
 
-Coordinate has no shared hosted service. In the cloud you run your own copy, on your own Vercel and Turso accounts, and you pay for them (both have free tiers that fit a household).
+Press the button, sign in to Vercel, and press **Deploy**. Vercel copies Coordinate to your GitHub, makes a free Turso database for it and connects it. You type in no settings. When it's live, open your new address, make your account and start your household.
 
-1. Make a free database at [turso.tech](https://turso.tech): create a database, then copy its URL (`libsql://…`) and make a token for it.
-2. Make a secret: `openssl rand -hex 32` (or any 64 random letters and numbers). Coordinate uses it to sign join codes and calendar links, so keep it private and never change it.
-3. Press **Deploy with Vercel** above and paste `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `COORDINATE_SECRET` when asked.
-4. Open your new address, make your account and start your household. Your agent's address is `https://<your-project>.vercel.app/mcp`, which also works for Grok without a tunnel.
+Or, from a terminal, one command does the same:
 
-The Rust runtime on Vercel is in beta. Sign-in cookies are secure-only in the cloud, and sign-in and join codes are rate limited.
+```sh
+curl -fsSL https://raw.githubusercontent.com/timmytamz/coordinate/main/scripts/deploy-vercel.sh | sh
+```
+
+Coordinate has no shared hosted service: in the cloud you run your own copy on your own Vercel and Turso accounts, and you pay for them if you outgrow their free tiers. Your agent's address is `https://<your-project>.vercel.app/mcp`, which also works for Grok without a tunnel. The Rust runtime on Vercel is in beta.
 
 ## Privacy and security
 
