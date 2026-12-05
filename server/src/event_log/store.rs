@@ -32,7 +32,7 @@ pub async fn record_event(
     happened_at: NaiveDateTime,
 ) -> HouseholdResult<()> {
     connection.execute(
-        "INSERT INTO event_log (id, kind, name, outcome, status, duration_ms, household_id, member_id, agent, happened_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+        "INSERT INTO event_log (id, kind, name, outcome, status, duration_ms, household_id, member_id, agent, happened_at) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10 WHERE ?7 IS NULL OR EXISTS (SELECT 1 FROM households WHERE id = ?7)",
         params![
             new_id(),
             event.kind.stored_name(),

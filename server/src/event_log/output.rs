@@ -1,3 +1,4 @@
+use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 static IS_STANDARD_OUTPUT_TAKEN: AtomicBool = AtomicBool::new(false);
@@ -7,9 +8,11 @@ pub fn keep_standard_output_for_mcp() {
 }
 
 pub fn print_log_line(line: &str) {
-    if IS_STANDARD_OUTPUT_TAKEN.load(Ordering::Relaxed) {
-        eprintln!("{line}");
+    let written = if IS_STANDARD_OUTPUT_TAKEN.load(Ordering::Relaxed) {
+        writeln!(std::io::stderr(), "{line}")
     } else {
-        println!("{line}");
-    }
+        writeln!(std::io::stdout(), "{line}")
+    };
+    // why: a closed log stream must never fail the request being logged
+    drop(written);
 }

@@ -258,3 +258,15 @@ async fn each_server_start_is_logged_with_how_it_is_hosted_and_its_version() {
         "stored log: {stored}"
     );
 }
+
+#[tokio::test]
+async fn deleting_a_household_leaves_nothing_of_it_in_the_event_log() {
+    let (app, database) = app_and_database().await;
+    let home = TestHome::set_up_on(app).await;
+    home.alex_agent_uses("delete_household", json!({"confirm_name": "Our place"}))
+        .await;
+
+    let stored = everything_in_the_event_log(&database).await;
+
+    assert!(!stored.contains(&home.household_id), "stored log: {stored}");
+}
