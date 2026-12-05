@@ -1,15 +1,56 @@
 # Coordinate
 
-A household control room that runs on your own computer. Plan chores between the people you live with, keep track of what's in the fridge and the house, and let any AI agent (Claude, ChatGPT, Grok, or anything that speaks [MCP](https://modelcontextprotocol.io)) read and change it for you.
+**Two lives, one plan. Just tell your AI.**
 
-- **Chores**: who does what, when. A week grid per person, repeating chores, and a fair-share count.
-- **Calendars**: every person gets a private calendar link to subscribe to from Apple Calendar, Outlook or Thunderbird on the same network. Google Calendar fetches links from its own servers, so it can't reach a computer at home yet (see the plan).
-- **Fridge and house**: what you have, what to use soon, what's running low, and a shared shopping list.
-- **Agents**: each person connects their own agent with their own key. Voice notes (from Wispr Flow or any dictation app) land in the inbox, and every change shows up with an undo.
+Coordinate is a shared home base for couples and housemates. You don't fill in forms: you talk to the AI you already use (Claude, ChatGPT, Grok, Gemini, or anything that speaks [MCP](https://modelcontextprotocol.io)), and it plans the chores, keeps the fridge list honest and notes what you agreed. The dashboard shows what changed, who did it, and lets you undo it.
 
-Everything stays on your computer in one file (`~/.coordinate/household.db`). Nothing is sent anywhere.
+> "We agreed I do the bins this week if Sam takes the bathroom. Oh, and we're out of oat milk."
+>
+> Your agent moves the chores, adds oat milk to the shopping list, and posts the note. Both of you see it on the dashboard, and in your own calendars.
 
-## Install (one command)
+![The home page: today's chores, food to use soon, the shopping list and notes from your agents](docs/screenshots/home.png)
+
+## Why couples use it
+
+- **Say it once, it's sorted.** Talk or type to your agent after a conversation, or let a dictation app like Wispr Flow send the transcript. The agent turns it into chores, shopping and notes.
+- **Fair, and visible.** A week grid per person, repeating chores, and a fair-share count of chores and minutes, so nobody keeps score in their head.
+- **The fridge remembers.** Snap a photo and Grok adds what it sees, with use-by dates. Coordinate tells you what to use soon and what's running low.
+- **Everything has an undo.** Every change, by a person or an agent, shows who made it and can be undone.
+- **In your calendar.** Each person gets a private calendar link for Apple Calendar, Outlook or Thunderbird.
+- **Private by design.** Your data stays in your home's own database. The dashboard never contacts another website, each person has their own key, and feedback you send is visible only to you.
+
+| Chores this week | Fridge & house | Connect your agent |
+| --- | --- | --- |
+| ![Chores week grid with fair share](docs/screenshots/chores.png) | ![Fridge, freezer, pantry and house with use-by dates](docs/screenshots/fridge.png) | ![People and the agent connection panel](docs/screenshots/agents.png) |
+
+## Your agent can do everything you can
+
+Agents are the main way to use Coordinate, so every flow in the dashboard has a tool:
+
+| You want to… | Your agent uses |
+| --- | --- |
+| Plan, move, hand over or tick off chores | `add_chore`, `change_chore`, `tick_off_chore`, `remove_chore`, `list_chores`, `fair_share` |
+| Keep track of food and household things | `add_item`, `add_items` (a whole photo at once), `change_amount`, `remove_item`, `list_inventory`, `what_needs_attention` |
+| Run the shopping list | `add_to_shopping_list`, `list_shopping`, `mark_bought` |
+| Remember what you talked about | `post_conversation_note`, `read_inbox` |
+| See and undo changes | `recent_changes`, `undo_change` |
+| Bring someone in | `invite_person`, `list_people`, `who_am_i` |
+| Tell us how it's going | `send_feedback`, `list_my_feedback`, `delete_feedback` |
+
+Setting up the home, connecting an agent, and anything with a password stay with people on purpose. Every flow is drawn screen by screen on the [design canvas](https://claude.ai/artifact/5QbdvnuyNci6QeRUhWpMqJ), and has a browser test that walks those screens and a server test proving an agent can do the same (see [docs/flows](docs/flows/README.md)).
+
+## Run it at home or in the cloud
+
+| | At home | In the cloud |
+| --- | --- | --- |
+| Where it runs | Your own computer | Your own Vercel project with a Turso database |
+| Who can reach it | You on this computer, or your home network with `--share` | Both of you, from anywhere |
+| Accounts | One key per person | Email and password, households with a join code |
+| Status | Ready now | Coming soon |
+
+## Run it at home
+
+### Install (one command)
 
 macOS and Linux:
 
@@ -25,7 +66,7 @@ irm https://raw.githubusercontent.com/timmytamz/coordinate/main/install.ps1 | ie
 
 It downloads a ready-made build when there is one for your computer, and otherwise builds from source (it needs git and Node.js for that, and installs Rust if it's missing).
 
-## Run (one command)
+### Run (one command)
 
 ```sh
 coordinate
@@ -35,7 +76,7 @@ Your browser opens at <http://localhost:7420>. Name your home, add your name, an
 
 Options: `coordinate --port 8080`, `coordinate --no-open`, `coordinate --data <folder>`, and `coordinate --share` to let phones and laptops on your home network open it too (everyone still needs their own key).
 
-## Connect an AI agent
+## Connect your AI agent
 
 Open **People & agents** in the dashboard to copy these with your own key filled in.
 
@@ -62,6 +103,17 @@ The address changes each time Coordinate restarts, so add it to Grok again after
 
 The agent gets tools to list, add, move and tick off chores, see each person's fair share, manage the fridge, freezer, pantry and house (including adding a whole photo's worth of items in one go), keep the shopping list, post conversation notes, and undo changes. To add something to your personal Todoist as well, connect your agent to the Todoist MCP too and ask it to do both.
 
+## Run it in the cloud
+
+Coming soon: a one-click Deploy to Vercel, so both of you can use Coordinate away from home with your own accounts. Until then, run it at home, and use `coordinate --tunnel` for agents that live on the web, like Grok.
+
+## Privacy and security
+
+- Everything is stored in your home's own database (`~/.coordinate/household.db` at home). Nothing is sent to us.
+- The dashboard loads nothing from other websites, not even fonts.
+- Every person and every agent uses their own key. Keys travel only in headers or in an address you keep private.
+- Feedback, notes and changes are plain text, shown as plain text. Feedback is visible only to the person who sent it, and they can delete it.
+
 ## Work on it
 
 ```sh
@@ -70,7 +122,7 @@ cd server && cargo run -- --no-open     # server on :7420
 ./scripts/check.sh --e2e                # every check, side by side, with timings
 ```
 
-The server is Rust (axum, SQLite). The dashboard is React and TypeScript, built into the server binary. See [docs/plan.md](docs/plan.md) for what's next.
+The server is Rust (axum, libSQL). The dashboard is React and TypeScript, built into the server binary. See [docs/plan.md](docs/plan.md) for what's next.
 
 ## Licence
 

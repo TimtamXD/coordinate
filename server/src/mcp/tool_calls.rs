@@ -41,6 +41,12 @@ pub async fn call_tool(
                 .finish_chore(actor, &parse::<ChoreArguments>(arguments)?.chore_id)
                 .await?,
         ),
+        "remove_chore" => {
+            household
+                .remove_chore(actor, &parse::<ChoreArguments>(arguments)?.chore_id)
+                .await?;
+            "Removed. Use undo_change to bring it back.".to_string()
+        }
         "fair_share" => as_text(
             &household
                 .fair_share(day_range(parse::<RangeArguments>(arguments)?))
@@ -76,6 +82,13 @@ async fn call_inventory_tool(
                 .await?,
         ),
         "change_amount" => as_text(&change_amount(household, actor, parse(arguments)?).await?),
+        "remove_item" => {
+            let item = household
+                .item_named(&parse::<NameArguments>(arguments)?.name)
+                .await?;
+            household.remove_item(actor, &item.id).await?;
+            format!("Removed {}. Use undo_change to bring it back.", item.name)
+        }
         "what_needs_attention" => as_text(&household.items_needing_attention().await?),
         "list_shopping" => as_text(&household.shopping_list().await?),
         "add_to_shopping_list" => as_text(
@@ -125,7 +138,10 @@ async fn call_conversation_tool(
                 .undo(&parse::<UndoArguments>(arguments)?.change_id)
                 .await?,
         ),
-        _ => return Ok(ToolOutcome::UnknownTool),
+        _ => {
+            return super::people_and_feedback_tools::call(household, actor, tool_name, arguments)
+                .await;
+        }
     };
     Ok(ToolOutcome::Answer(answer))
 }
@@ -194,7 +210,7 @@ fn day_range(arguments: RangeArguments) -> DayRange {
     }
 }
 
-fn parse<T: DeserializeOwned>(arguments: Value) -> HouseholdResult<T> {
+pub(super) fn parse<T: DeserializeOwned>(arguments: Value) -> HouseholdResult<T> {
     let arguments = if arguments.is_null() {
         Value::Object(Default::default())
     } else {
@@ -205,6 +221,6 @@ fn parse<T: DeserializeOwned>(arguments: Value) -> HouseholdResult<T> {
     })
 }
 
-fn as_text<T: Serialize>(value: &T) -> String {
+pub(super) fn as_text<T: Serialize>(value: &T) -> String {
     serde_json::to_string_pretty(value).unwrap_or_default()
 }

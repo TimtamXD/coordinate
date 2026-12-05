@@ -33,3 +33,27 @@ describe("the catalogue of user flows that the design canvas and the browser tes
     expect(journeysText()).toContain(`walkFlow(page, "${flowId}"`);
   });
 });
+
+const SERVER = path.resolve(import.meta.dirname, "../../../server");
+
+function serverToolNames(): string[] {
+  const toolFiles = ["tool_catalogue.rs", "people_and_feedback_tools.rs"].map((file) => fs.readFileSync(path.join(SERVER, "src/mcp", file), "utf8"));
+  return toolFiles.flatMap((source) => [...source.matchAll(/tool\(\s*"([a-z_]+)"/g)].map((match) => match[1]));
+}
+
+const agentTests = fs.readFileSync(path.join(SERVER, "tests/agent_flows.rs"), "utf8");
+const builtFlows = USER_FLOWS.filter((flow) => flow.isBuilt);
+
+describe("what an AI agent can do in each flow", () => {
+  it.each(builtFlows.map((flow) => [flow.id, flow]))("says whether an agent can do the %s flow, or why only a person can", (_flowId, flow) => {
+    expect("tools" in flow.agent ? flow.agent.tools.length : flow.agent.humanOnly.length).toBeGreaterThan(0);
+  });
+
+  it.each(builtFlows.filter((flow) => "tools" in flow.agent).map((flow) => [flow.id, flow]))("only names tools the agent really has for %s", (_flowId, flow) => {
+    expect(serverToolNames()).toEqual(expect.arrayContaining("tools" in flow.agent ? flow.agent.tools : []));
+  });
+
+  it.each(builtFlows.filter((flow) => "tools" in flow.agent).map((flow) => [flow.id, flow]))("has a server test proving an agent can complete %s", (_flowId, flow) => {
+    expect(agentTests).toContain(`async fn ${"tools" in flow.agent ? flow.agent.test : ""}()`);
+  });
+});
