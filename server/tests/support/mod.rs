@@ -1,6 +1,7 @@
 #![allow(dead_code)]
 
 mod clock;
+mod cloud;
 mod event_log;
 mod legacy;
 mod mcp;
@@ -10,6 +11,8 @@ mod push;
 mod visit;
 
 pub use clock::*;
+#[allow(unused_imports)]
+pub use cloud::*;
 #[allow(unused_imports)]
 pub use event_log::*;
 #[allow(unused_imports)]

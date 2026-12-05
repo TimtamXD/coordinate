@@ -148,7 +148,10 @@ At home, Coordinate checks for due reminders every minute. Vercel's free plan on
 cd web && npm ci && npm run dev        # dashboard on :5173, talking to the server below
 cd server && cargo run -- --no-open     # server on :7420
 ./scripts/check.sh --e2e                # every check, side by side, with timings
+./scripts/check.sh --e2e --containers   # also run the self-hosted copy in Docker
 ```
+
+Every browser journey runs twice: against the home server, and against the real Vercel function behind a stand-in that follows `vercel.json`. Pull requests also run the cloud database tests against a real libSQL server.
 
 The server is Rust (axum, libSQL). The dashboard is React and TypeScript, built into the server binary. See [docs/plan.md](docs/plan.md) for what's next.
 
