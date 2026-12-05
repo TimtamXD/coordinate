@@ -1,4 +1,4 @@
-import type { BannerReach, DeviceSubscription, NotificationSettings, PingSent, PingsView, Reach, Reminder, ReminderDraft } from "./notifications.types";
+import type { BannerReach, DeviceSubscription, Inbox, NotificationSettings, PingSent, PingsView, Reach, Reminder, ReminderDraft } from "./notifications.types";
 import { request } from "./client";
 
 const at = (id: string) => encodeURIComponent(id);
@@ -24,4 +24,9 @@ export const notificationsApi = {
   turnOn: (device: DeviceSubscription) => request<void>("POST", "/api/notifications/devices", device),
   turnOff: (endpoint: string) => request<void>("POST", "/api/notifications/devices/forget", { endpoint }),
   test: () => request<{ reached: Reach }>("POST", "/api/notifications/devices/test"),
+};
+
+export const inboxApi = {
+  load: () => request<Inbox>("GET", "/api/notifications/inbox"),
+  markSeen: (upTo: string) => request<void>("POST", "/api/notifications/inbox/seen", { up_to: upTo }),
 };

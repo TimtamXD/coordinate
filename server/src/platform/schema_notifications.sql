@@ -49,3 +49,8 @@ CREATE TABLE IF NOT EXISTS chore_reminders_sent (
     sent_at TEXT NOT NULL,
     PRIMARY KEY (chore_id, starts_at, member_id)
 );
+
+CREATE TABLE IF NOT EXISTS inbox_seen (
+    member_id TEXT PRIMARY KEY,
+    seen_at TEXT NOT NULL
+);

@@ -2,6 +2,8 @@ pub mod delivery;
 pub mod device_store;
 pub mod devices;
 pub mod due;
+pub mod inbox;
+pub mod inbox_store;
 pub mod model;
 pub mod ping_store;
 pub mod pings;

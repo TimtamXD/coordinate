@@ -17,6 +17,7 @@ Agents are the main way to use Coordinate, so every flow in the dashboard has a 
 | Start or join another household | `list_my_households`, `start_household`, `join_household` (each gives a new key for that household), `replace_my_key` |
 | Ping someone now, or remind them later | `ping_someone`, `list_pings`, `mark_ping_read`, `set_reminder`, `list_reminders`, `cancel_reminder`, `restore_reminder` |
 | Choose what reaches you | `notification_settings`, `change_notification_settings` |
+| See everything that reached you in the last 30 days | `read_notifications`, `mark_notifications_seen` |
 | Tell us how it's going | `send_feedback`, `list_my_feedback`, `delete_feedback` |
 
 Signing up, connecting an agent, and anything with a password stay with people on purpose: you sign up in the browser once and copy an agent key, and your agent does the rest. Every flow is drawn screen by screen on the [design canvas](https://claude.ai/artifact/5QbdvnuyNci6QeRUhWpMqJ), and has a browser test that walks those screens and a server test proving an agent can do the same (see [docs/flows](flows/README.md)).

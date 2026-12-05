@@ -12,8 +12,10 @@ export const FEEDBACK_PLACE: MainPlace = { path: "/feedback", label: "Send feedb
 
 export const NOTIFICATIONS_PLACE: MainPlace = { path: "/notifications", label: "Notifications", shortLabel: "Notifications", icon: BellIcon };
 
+export const INBOX_PLACE: MainPlace = { path: "/inbox", label: "Inbox", shortLabel: "Inbox", icon: BellIcon };
+
 export const YOUR_ACCOUNT_SECTION = "your-account";
 
 export function placeForPath(path: string): MainPlace {
-  return [...MAIN_PLACES, FEEDBACK_PLACE, NOTIFICATIONS_PLACE].find((place) => place.path === path) ?? MAIN_PLACES[0];
+  return [...MAIN_PLACES, FEEDBACK_PLACE, NOTIFICATIONS_PLACE, INBOX_PLACE].find((place) => place.path === path) ?? MAIN_PLACES[0];
 }

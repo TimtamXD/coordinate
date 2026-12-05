@@ -5,7 +5,7 @@ use super::tool_calls::{ToolOutcome, as_text, parse};
 use super::tool_catalogue::tool;
 use crate::household::Household;
 use crate::members::model::Actor;
-use crate::notifications::model::{PingDraft, ReminderDraft, SettingsChange};
+use crate::notifications::model::{InboxSeen, PingDraft, ReminderDraft, SettingsChange};
 use crate::platform::errors::HouseholdResult;
 
 #[derive(Debug, Deserialize)]
@@ -56,6 +56,18 @@ pub fn catalogue() -> Vec<Value> {
             "Mark a ping to the person you act for as got, so it leaves their Today page.",
             json!({ "ping_id": { "type": "string" } }),
             &["ping_id"],
+        ),
+        tool(
+            "read_notifications",
+            "Everything that reached the person you act for in the last 30 days, newest first: pings, reminders that went off, and chore reminders. is_new marks what arrived since they last opened their inbox. Reading doesn't clear their bell; use mark_notifications_seen when they've seen it.",
+            json!({}),
+            &[],
+        ),
+        tool(
+            "mark_notifications_seen",
+            "Mark the inbox of the person you act for as seen, up to the newest `at` you showed them (leave it out for everything until now): clears their bell and those pings on Today.",
+            json!({ "up_to": { "type": "string", "description": "The `at` of the newest item you showed them" } }),
+            &[],
         ),
         tool(
             "set_reminder",
@@ -130,6 +142,13 @@ pub async fn call(
                 .mark_ping_read(actor, &parse::<PingIdArguments>(arguments)?.ping_id)
                 .await?;
             "Marked as got.".to_string()
+        }
+        "read_notifications" => as_text(&household.inbox(actor).await?),
+        "mark_notifications_seen" => {
+            household
+                .mark_inbox_seen(actor, parse::<InboxSeen>(arguments)?)
+                .await?;
+            "Marked as seen.".to_string()
         }
         "set_reminder" => as_text(&set_reminder(household, actor, parse(arguments)?).await?),
         "list_reminders" => as_text(&household.upcoming_reminders(actor).await?),
