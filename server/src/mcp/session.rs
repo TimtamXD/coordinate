@@ -3,6 +3,7 @@ use std::time::Instant;
 use serde_json::{Value, json};
 
 use super::agent_context::AgentContext;
+use super::billing_tools::{billing_tools, call_billing_tool};
 use super::household_tool_calls::call_household_tool;
 use super::protocol::{
     INVALID_PARAMS, METHOD_NOT_FOUND, RpcRequest, SUPPORTED_PROTOCOL_VERSIONS, failure, success,
@@ -10,6 +11,7 @@ use super::protocol::{
 };
 use super::tool_calls::{ToolOutcome, call_tool};
 use super::tool_catalogue::household_tools;
+use crate::billing::look_only::tool_changes_things;
 use crate::event_log::labels::{UNKNOWN_TOOL, WORKED, problem_label};
 use crate::event_log::model::{EventKind, NewEvent, WhoAsked};
 use crate::http::request_log::milliseconds_since;
@@ -23,7 +25,7 @@ pub async fn answer(context: &AgentContext, request: RpcRequest) -> Option<Value
     let reply = match request.method.as_str() {
         "initialize" => success(id, initialize_result(&request.params)),
         "ping" => success(id, json!({})),
-        "tools/list" => success(id, json!({ "tools": household_tools() })),
+        "tools/list" => success(id, json!({ "tools": offered_tools(context) })),
         "tools/call" => call(context, id, &request.params).await,
         _ => failure(id, METHOD_NOT_FOUND, "Coordinate doesn't offer that method"),
     };
@@ -61,6 +63,15 @@ async fn outcome(
     tool_name: &str,
     arguments: Value,
 ) -> HouseholdResult<ToolOutcome> {
+    if tool_changes_things(tool_name) {
+        context
+            .coordinate
+            .require_changes_allowed(context.household.id(), &context.actor)
+            .await?;
+    }
+    if let ToolOutcome::Answer(answer) = call_billing_tool(context, tool_name, &arguments).await? {
+        return Ok(ToolOutcome::Answer(answer));
+    }
     match call_household_tool(context, tool_name, arguments.clone()).await? {
         ToolOutcome::UnknownTool => {
             call_tool(&context.household, &context.actor, tool_name, arguments).await
@@ -69,9 +80,18 @@ async fn outcome(
     }
 }
 
+fn offered_tools(context: &AgentContext) -> Vec<Value> {
+    let mut tools = household_tools();
+    if context.coordinate.has_billing() {
+        tools.extend(billing_tools());
+    }
+    tools
+}
+
 fn logged_tool_name(tool_name: &str) -> String {
     let is_offered = household_tools()
-        .iter()
+        .into_iter()
+        .chain(billing_tools())
         .any(|tool| tool["name"].as_str() == Some(tool_name));
     if is_offered { tool_name } else { UNKNOWN_TOOL }.to_string()
 }

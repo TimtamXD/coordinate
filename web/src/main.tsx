@@ -16,6 +16,7 @@ import "./theme/loading.css";
 import "./theme/avatars.css";
 import "./theme/motion.css";
 import "./theme/games.css";
+import "./theme/billing.css";
 import "./theme/quickAdd.css";
 
 rememberInviteFromAddress();

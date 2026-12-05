@@ -1,7 +1,8 @@
 mod support;
 
 use axum::http::StatusCode;
-use coordinate::launch::aws::aws_app_at;
+use coordinate::billing::stripe::Billing;
+use coordinate::launch::aws::{aws_app_at, aws_app_with};
 use serde_json::json;
 use support::*;
 
@@ -121,4 +122,37 @@ async fn the_function_will_not_start_without_a_hand_off_secret() {
     let started = aws_app_at(&database.location, "").await;
 
     assert!(started.is_err());
+}
+
+#[tokio::test]
+async fn hosted_coordinate_with_stripe_settings_turns_billing_on() {
+    let database = CloudDatabase::empty().await;
+    let billing = Billing::new(
+        billing_settings(),
+        std::sync::Arc::new(FakeStripe::default()),
+    );
+    let app = aws_app_with(&database.location, CLOUDFRONT_HAND_OFF, Some(billing))
+        .await
+        .expect("the AWS function starts");
+    let through_cloudfront = || Visit::new(&app).through_cloudfront_from(SYDNEY_HOME);
+    let signed_up = through_cloudfront()
+        .send("POST", "/api/account/sign-up", sign_up_details("Alex"))
+        .await;
+    let session = signed_up.session.expect("session");
+    let household = through_cloudfront()
+        .with_session(&session)
+        .send(
+            "POST",
+            "/api/households",
+            Some(json!({"name": "Our place"})),
+        )
+        .await;
+
+    let plan = through_cloudfront()
+        .with_session(&session)
+        .in_household(&text_at(&household.body, &["household", "id"]))
+        .send("GET", "/api/billing", None)
+        .await;
+
+    assert_eq!(plan.body["billing"], json!("on"));
 }

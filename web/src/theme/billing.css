@@ -1,0 +1,12 @@
+.billing-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; border-radius: 14px; padding: 10px 12px; font-size: 14px; border: 1px solid; }
+.billing-notice-butter { background: var(--cream-panel); border-color: var(--cream-edge); }
+.billing-notice-salmon { background: var(--pink-panel); border-color: var(--pink-edge); }
+.billing-notice a { font-weight: 600; }
+.plan-options { display: flex; flex-direction: column; gap: 8px; border: 0; padding: 0; margin: 0; }
+.plan-option { display: flex; gap: 12px; align-items: center; min-height: 64px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid var(--line); cursor: pointer; }
+.plan-option:has(input:checked) { border: 2px solid var(--ink); }
+.plan-option input { width: 22px; height: 22px; accent-color: var(--ink); flex: none; }
+.plan-option-words { flex: 1; display: flex; flex-direction: column; }
+.plan-option-price { text-align: right; display: flex; flex-direction: column; }
+.plan-option-selected { font-size: 12px; font-weight: 600; }
+.billing-page { display: flex; flex-direction: column; gap: 16px; max-width: 640px; }

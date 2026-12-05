@@ -5,6 +5,7 @@ pub mod app;
 pub mod attempts;
 pub mod avatars;
 pub mod backup;
+pub mod billing;
 pub mod calendar;
 pub mod chores;
 pub mod coordinate;

@@ -6,7 +6,7 @@ use crate::notifications::device_store::forget_household_notifications;
 use crate::platform::errors::HouseholdResult;
 use crate::platform::rows::{fetch_all, fetch_optional};
 
-const HOUSEHOLD_DATA_TABLES: [&str; 11] = [
+const HOUSEHOLD_DATA_TABLES: [&str; 12] = [
     "chores",
     "items",
     "shopping",
@@ -17,6 +17,7 @@ const HOUSEHOLD_DATA_TABLES: [&str; 11] = [
     "team_goals",
     "team_goal_weeks",
     "stickers_earned",
+    "household_plans",
     "household_backups",
 ];
 

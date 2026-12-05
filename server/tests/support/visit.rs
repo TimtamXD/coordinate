@@ -81,6 +81,11 @@ impl Visit {
         .await
     }
 
+    pub async fn post_text(self, path: &str, text: &str) -> Reply {
+        self.send_text("POST", path, "application/json", text.to_string())
+            .await
+    }
+
     pub async fn send_file(self, path: &str, text: String) -> Reply {
         self.send_text("POST", path, "application/json", text).await
     }

@@ -1,4 +1,5 @@
-import { FEEDBACK_PLACE, NOTIFICATIONS_PLACE, YOUR_ACCOUNT_SECTION } from "../navigation/places";
+import { billingIsOn, useBilling } from "../billing/useBilling";
+import { BILLING_PLACE, FEEDBACK_PLACE, NOTIFICATIONS_PLACE, YOUR_ACCOUNT_SECTION } from "../navigation/places";
 import { PlaceLink } from "../navigation/PlaceLink";
 import { Button } from "../ui/Button";
 import { CloseIcon } from "../ui/Icons";
@@ -8,6 +9,7 @@ import type { AccountSheetProps } from "./shell.types";
 
 export function AccountSheet({ onClose, onSwitch, onChooseAnother }: AccountSheetProps) {
   const { overview, current, onSignOut } = useHousehold();
+  const billing = useBilling();
   return (
     <>
       <button type="button" className="sheet-backdrop" aria-hidden="true" tabIndex={-1} onClick={onClose} />
@@ -30,6 +32,7 @@ export function AccountSheet({ onClose, onSwitch, onChooseAnother }: AccountShee
         </div>
         <div className="sheet-list">
           <PlaceLink path={NOTIFICATIONS_PLACE.path} className="sheet-link" onFollow={onClose}>Notifications <span className="muted">Pings, reminders, quiet overnight</span></PlaceLink>
+          {billingIsOn(billing.value) && <PlaceLink path={BILLING_PLACE.path} className="sheet-link" onFollow={onClose}>Plan & billing <span className="muted">Your plan, paying, receipts</span></PlaceLink>}
           <PlaceLink path={FEEDBACK_PLACE.path} className="sheet-link" onFollow={onClose}>Send feedback <span className="muted">Ideas, problems, praise</span></PlaceLink>
           <PlaceLink path={`/people#${YOUR_ACCOUNT_SECTION}`} className="sheet-link" onFollow={onClose}>Your account <span className="muted">Password, devices, delete</span></PlaceLink>
           <SoundSwitch />

@@ -5,6 +5,7 @@ pub mod auth;
 pub mod avatar_routes;
 pub mod backup_routes;
 pub mod behind_cloudfront;
+pub mod billing_routes;
 pub mod calendar_routes;
 pub mod caller;
 pub mod chores_routes;

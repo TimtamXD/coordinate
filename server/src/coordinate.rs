@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex};
 use chrono::NaiveDateTime;
 use libsql::params;
 
+use crate::billing::stripe::Billing;
 use crate::household::Household;
 use crate::households::model::Hosting;
 use crate::members::model::TunnelStatus;
@@ -26,6 +27,7 @@ pub struct Coordinate {
     pub(crate) secret: ServerSecret,
     pub(crate) passwords: PasswordGuard,
     pub(crate) push: Push,
+    pub(crate) billing: Option<Billing>,
     tunnel: Arc<Mutex<TunnelStatus>>,
     pub(crate) event_log_tidied: Arc<Mutex<Option<NaiveDateTime>>>,
 }
@@ -50,12 +52,22 @@ impl Coordinate {
             clock: Arc::new(clock),
             secret,
             push,
+            billing: None,
             passwords: PasswordGuard::default(),
             tunnel: Arc::default(),
             event_log_tidied: Arc::default(),
         };
         coordinate.log_startup().await;
         Ok(coordinate)
+    }
+
+    pub fn has_billing(&self) -> bool {
+        self.billing.is_some()
+    }
+
+    pub fn with_billing(mut self, billing: Billing) -> Coordinate {
+        self.billing = Some(billing);
+        self
     }
 
     pub fn with_push_transport(mut self, transport: Arc<dyn PushTransport>) -> Coordinate {
