@@ -2,18 +2,43 @@ name: Release
 
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  number:
+    if: github.repository == 'timmytamz/coordinate'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: release
+        name: Number this release and publish it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2>/dev/null || true)
+          title=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].title // empty' 2>/dev/null || true)
+          labels=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '[.[0].labels[]?.name] | join(",")' 2>/dev/null || true)
+          [ -n "$title" ] || title=$(git log -1 --format=%s)
+          tag=$(sh scripts/next-version.sh "$latest" "$title" "$labels")
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: number
     strategy:
       matrix:
         include:
-          - { runner: ubuntu-latest, asset: coordinate-linux-x64, binary: coordinate }
-          - { runner: ubuntu-24.04-arm, asset: coordinate-linux-arm64, binary: coordinate }
+          - { runner: ubuntu-22.04, asset: coordinate-linux-x64, binary: coordinate }
+          - { runner: ubuntu-22.04-arm, asset: coordinate-linux-arm64, binary: coordinate }
           - { runner: macos-latest, asset: coordinate-macos-arm64, binary: coordinate }
           - { runner: macos-15-intel, asset: coordinate-macos-x64, binary: coordinate }
           - { runner: windows-latest, asset: coordinate-windows-x64.exe, binary: coordinate.exe }
@@ -29,4 +54,6 @@ jobs:
       - run: mv server/target/release/${{ matrix.binary }} ${{ matrix.asset }}
         shell: bash
       - uses: softprops/action-gh-release@v2
-        with: { files: "${{ matrix.asset }}" }
+        with:
+          tag_name: ${{ needs.number.outputs.tag }}
+          files: ${{ matrix.asset }}

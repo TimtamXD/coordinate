@@ -1,7 +1,7 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use super::tool_calls::{ToolOutcome, as_text, parse};
+use super::tool_calls::{ToolOutcome, parse};
 use super::tool_catalogue::tool;
 use crate::avatars::choices::{agent_choices, person_choices};
 use crate::household::Household;
@@ -16,17 +16,11 @@ struct PersonAvatarArguments {
 #[derive(Debug, Deserialize)]
 struct AgentAvatarArguments {
     avatar: String,
-    agent_name: Option<String>,
+    agent: Option<String>,
 }
 
 pub fn catalogue() -> Vec<Value> {
     vec![
-        tool(
-            "list_agents",
-            "Every AI agent seen in this home, with its avatar.",
-            json!({}),
-            &[],
-        ),
         tool(
             "set_person_avatar",
             "Pick the avatar the person you act for shows with, everywhere in Coordinate.",
@@ -35,10 +29,10 @@ pub fn catalogue() -> Vec<Value> {
         ),
         tool(
             "set_agent_avatar",
-            "Pick an agent's robot avatar. Leave out agent_name to pick your own.",
+            "Pick the robot avatar of one of the person's own agents. Leave out agent to pick your own.",
             json!({
                 "avatar": { "type": "string", "enum": agent_choices() },
-                "agent_name": { "type": "string", "description": "An agent's name, as listed by list_agents. Defaults to you." }
+                "agent": { "type": "string", "description": "One of the person's agents, as named by list_agents. Defaults to you." }
             }),
             &["avatar"],
         ),
@@ -48,7 +42,7 @@ pub fn catalogue() -> Vec<Value> {
 fn agent_to_change(actor: &Actor, named: Option<String>) -> HouseholdResult<String> {
     named.or_else(|| actor.agent.clone()).ok_or_else(|| {
         HouseholdError::Invalid(
-            "Coordinate doesn't know your name yet, so give agent_name (see list_agents).".into(),
+            "Coordinate doesn't know your name yet, so give agent (see list_agents).".into(),
         )
     })
 }
@@ -60,7 +54,6 @@ pub async fn call(
     arguments: Value,
 ) -> HouseholdResult<ToolOutcome> {
     let answer = match tool_name {
-        "list_agents" => as_text(&household.agents().await?),
         "set_person_avatar" => {
             let pick: PersonAvatarArguments = parse(arguments)?;
             household.set_person_avatar(actor, &pick.avatar).await?;
@@ -68,11 +61,11 @@ pub async fn call(
         }
         "set_agent_avatar" => {
             let pick: AgentAvatarArguments = parse(arguments)?;
-            let agent_name = agent_to_change(actor, pick.agent_name)?;
+            let agent = agent_to_change(actor, pick.agent)?;
             household
-                .set_agent_avatar(&agent_name, &pick.avatar)
+                .set_agent_avatar(actor, &agent, &pick.avatar)
                 .await?;
-            format!("Saved. {agent_name} now shows as {}.", pick.avatar)
+            format!("Saved. {agent} now shows as {}.", pick.avatar)
         }
         _ => return Ok(ToolOutcome::UnknownTool),
     };

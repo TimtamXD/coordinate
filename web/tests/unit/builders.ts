@@ -1,7 +1,12 @@
+import type { HouseholdAgent } from "../../src/api/agents.types";
 import type { Chore, ItemView, Member } from "../../src/api/household.types";
 
 export function member(name: string, overrides: Partial<Member> = {}): Member {
   return { id: name.toLowerCase(), name, colour: "#3d74b8", avatar: "sunny", role: "member", ...overrides };
+}
+
+export function agent(name: string, overrides: Partial<HouseholdAgent> = {}): HouseholdAgent {
+  return { name, given_name: name, avatar: "beep", person: "Alex", member_id: "alex", is_mine: true, connection_id: null, last_used_at: null, ...overrides };
 }
 
 export function chore(title: string, overrides: Partial<Chore> = {}): Chore {

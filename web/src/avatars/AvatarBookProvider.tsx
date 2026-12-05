@@ -1,12 +1,12 @@
 import { useCallback, type ReactNode } from "react";
-import { avatarsApi } from "../api/avatars";
+import { agents as agentsApi } from "../api/agents";
 import { household } from "../api/household";
 import { useResource } from "../api/useResource";
 import { AvatarBookContext } from "./avatarBook";
 
 export function AvatarBookProvider({ children, reloadWhen }: { children: ReactNode; reloadWhen: string }) {
   const people = useResource(household.members, reloadWhen);
-  const agents = useResource(avatarsApi.agents, reloadWhen);
+  const agents = useResource(agentsApi.list, reloadWhen);
   const { reload: reloadPeople } = people;
   const { reload: reloadAgents } = agents;
   const reload = useCallback(() => {

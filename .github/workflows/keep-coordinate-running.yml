@@ -1,25 +1,27 @@
-name: Get Coordinate updates
+name: Keep Coordinate running
 
 on:
   schedule:
-    - cron: "23 17 * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  update:
+  keep-running:
     if: github.repository != 'timmytamz/coordinate'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Bring in the latest Coordinate
+      - name: Send due reminders and get the latest Coordinate
         env:
+          GH_TOKEN: ${{ github.token }}
+          COORDINATE_ADDRESS: ${{ vars.COORDINATE_ADDRESS }}
+          COORDINATE_AUTOMATIC_UPDATES: ${{ vars.COORDINATE_AUTOMATIC_UPDATES }}
           GIT_AUTHOR_NAME: ${{ github.repository_owner }}
           GIT_AUTHOR_EMAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
           GIT_COMMITTER_NAME: ${{ github.repository_owner }}
           GIT_COMMITTER_EMAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
-        run: sh scripts/get-coordinate-updates.sh
-      - name: Send it to Vercel
-        run: git push origin HEAD:main
+        run: sh scripts/keep-coordinate-running.sh

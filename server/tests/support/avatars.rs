@@ -55,8 +55,8 @@ impl AvatarHome {
     pub async fn alex_gives_agent(&self, agent: &str, avatar: &str) -> Reply {
         self.alex_sends(
             "PUT",
-            &format!("/api/agents/{agent}/avatar"),
-            Some(json!({"avatar": avatar})),
+            "/api/agents/avatar",
+            Some(json!({"agent": agent, "avatar": avatar})),
         )
         .await
     }

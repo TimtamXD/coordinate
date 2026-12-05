@@ -1,4 +1,5 @@
-import type { AgentLook, Member } from "../api/household.types";
+import type { HouseholdAgent } from "../api/agents.types";
+import type { Member } from "../api/household.types";
 import { AGENT_AVATARS, PERSON_AVATARS } from "./avatarChoices";
 import type { Actor, ActorLooks, AvatarBook, AvatarLook } from "./avatar.types";
 
@@ -19,13 +20,18 @@ export function personLookWithId(people: Member[], memberId: string): AvatarLook
   return person ? personLook(person) : { kind: "person", avatar: PERSON_AVATARS[0], tone: FORMER_MEMBER_TONE };
 }
 
-export function agentLookNamed(agents: AgentLook[], agentName: string): AvatarLook {
-  const agent = agents.find((candidate) => candidate.name.toLowerCase() === agentName.toLowerCase());
+function isActorsAgent(candidate: HouseholdAgent, actor: Actor): boolean {
+  return candidate.member_id === actor.member_id && (candidate.name === actor.agent || candidate.given_name === actor.agent);
+}
+
+export function agentLookNamed(agents: HouseholdAgent[], actor: Actor): AvatarLook {
+  const agentName = actor.agent ?? "";
+  const agent = agents.find((candidate) => isActorsAgent(candidate, actor));
   const startingRobot = AGENT_AVATARS[stableNumber(agentName.toLowerCase()) % AGENT_AVATARS.length];
   return { kind: "agent", avatar: agent?.avatar ?? startingRobot };
 }
 
 export function actorLooks(book: AvatarBook, actor: Actor): ActorLooks {
   const person = personLookWithId(book.people, actor.member_id);
-  return actor.agent ? { main: agentLookNamed(book.agents, actor.agent), badge: person } : { main: person };
+  return actor.agent ? { main: agentLookNamed(book.agents, actor), badge: person } : { main: person };
 }

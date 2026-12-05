@@ -15,13 +15,13 @@ async function pickAvatar(page: Page, openButton: string, dialogTitle: string, a
 
 test("people and agents each get a fun avatar they can change", async ({ page, household }) => {
   await setUpHome(page);
-  const agents = page.getByRole("region", { name: "Agents" });
+  const agents = page.getByRole("region", { name: "AI agents" });
   const people = page.getByRole("region", { name: "People in Our place" });
 
   await walkFlow(page, "choose-an-avatar", [
     async () => {
       await openPeopleAndAgents(page);
-      await expect(agents).toContainText("Agents show here");
+      await expect(agents).toContainText("No AI agents yet");
     },
     async () => {
       const useTool = await connectAgent(page, household.address, "Grok");

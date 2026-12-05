@@ -4,8 +4,8 @@ CREATE TABLE IF NOT EXISTS member_avatars (
 );
 
 CREATE TABLE IF NOT EXISTS agent_avatars (
-    household_id TEXT NOT NULL,
+    member_id TEXT NOT NULL,
     agent_name TEXT NOT NULL,
     avatar TEXT NOT NULL,
-    PRIMARY KEY (household_id, agent_name)
+    PRIMARY KEY (member_id, agent_name)
 );

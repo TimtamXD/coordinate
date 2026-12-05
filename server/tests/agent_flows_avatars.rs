@@ -87,11 +87,8 @@ async fn a_person_can_give_an_agent_a_new_avatar() {
     let reply = avatars.alex_gives_agent("Grok", "sprout").await;
 
     assert_eq!(
-        (reply.status, avatars.agents().await),
-        (
-            StatusCode::NO_CONTENT,
-            json!([{"name": "Grok", "avatar": "sprout"}])
-        )
+        (reply.status, avatars.agents().await[0]["avatar"].clone()),
+        (StatusCode::NO_CONTENT, json!("sprout"))
     );
 }
 
@@ -106,42 +103,6 @@ async fn an_agent_cannot_get_a_person_avatar_or_a_made_up_name() {
         (person_look.status, unknown_agent.status),
         (StatusCode::UNPROCESSABLE_ENTITY, StatusCode::NOT_FOUND)
     );
-}
-
-#[tokio::test]
-async fn an_agents_avatar_in_one_household_does_not_change_it_in_another() {
-    let avatars = AvatarHome::with_grok_connected().await;
-    let mums_house = avatars.home.alex.starts_household("Mum's house").await;
-    let mums_key = avatars.home.alex.new_agent_key(&mums_house.id).await;
-    avatars
-        .home
-        .with_key(
-            &mums_key,
-            "POST",
-            "/mcp",
-            Some(rpc("initialize", json!({"clientInfo": {"name": "Grok"}}))),
-        )
-        .await;
-    avatars
-        .home
-        .alex
-        .in_household(
-            &mums_house.id,
-            "PUT",
-            "/api/agents/Grok/avatar",
-            Some(json!({"avatar": "pixel"})),
-        )
-        .await;
-    avatars.alex_gives_agent("Grok", "orbit").await;
-
-    let at_mums = avatars
-        .home
-        .alex
-        .in_household(&mums_house.id, "GET", "/api/agents", None)
-        .await
-        .body;
-
-    assert_eq!(at_mums[0]["avatar"], json!("pixel"));
 }
 
 #[tokio::test]
@@ -162,48 +123,10 @@ async fn an_agent_can_pick_its_own_avatar_and_its_persons() {
         (
             own.is_error,
             persons.is_error,
-            listed.json(),
+            listed.json()[0]["avatar"].clone(),
             avatars.alexs_avatar().await
         ),
-        (
-            false,
-            false,
-            json!([{"name": "Grok", "avatar": "visor"}]),
-            json!("starry")
-        )
-    );
-}
-
-#[tokio::test]
-async fn an_agent_can_give_another_agent_in_the_home_a_new_avatar() {
-    let avatars = AvatarHome::with_grok_connected().await;
-    let (_, sams_key) = avatars.home.invite_sam().await;
-    avatars
-        .home
-        .with_key(
-            &sams_key,
-            "POST",
-            "/mcp",
-            Some(rpc("initialize", json!({"clientInfo": {"name": "Claude"}}))),
-        )
-        .await;
-
-    let answer = avatars
-        .home
-        .alex_agent_uses(
-            "set_agent_avatar",
-            json!({"avatar": "bolt", "agent_name": "Claude"}),
-        )
-        .await;
-
-    assert!(!answer.is_error, "{}", answer.text);
-    assert!(
-        avatars
-            .agents()
-            .await
-            .as_array()
-            .unwrap()
-            .contains(&json!({"name": "Claude", "avatar": "bolt"}))
+        (false, false, json!("visor"), json!("starry"))
     );
 }
 
@@ -217,7 +140,7 @@ async fn an_agent_that_never_said_its_name_is_told_to_name_the_agent() {
         .await;
 
     assert!(
-        answer.is_error && answer.text.contains("agent_name"),
+        answer.is_error && answer.text.contains("give agent"),
         "{}",
         answer.text
     );
@@ -234,23 +157,34 @@ async fn people_listed_to_agents_show_their_avatar() {
 }
 
 #[tokio::test]
-async fn an_agent_whose_name_is_written_two_ways_is_listed_once_and_keeps_its_avatar() {
+async fn nobody_can_change_the_avatar_of_someone_elses_agent() {
     let avatars = AvatarHome::with_grok_connected().await;
-    let (_, sams_key) = avatars.home.invite_sam().await;
-    avatars
-        .home
-        .with_key(
-            &sams_key,
-            "POST",
-            "/mcp",
-            Some(rpc("initialize", json!({"clientInfo": {"name": "grok"}}))),
+    let sam = avatars.home.sam_joins().await;
+
+    let reply = sam
+        .in_household(
+            &avatars.home.household_id,
+            "PUT",
+            "/api/agents/avatar",
+            Some(json!({"agent": "Grok", "avatar": "pixel"})),
         )
         .await;
 
-    avatars.alex_gives_agent("grok", "orbit").await;
+    assert_eq!(reply.status, StatusCode::NOT_FOUND);
+}
 
-    assert_eq!(
-        avatars.agents().await,
-        json!([{"name": "Grok", "avatar": "orbit"}])
-    );
+#[tokio::test]
+async fn an_agent_keeps_its_avatar_after_it_is_renamed() {
+    let avatars = AvatarHome::with_grok_connected().await;
+    avatars.alex_gives_agent("Grok", "orbit").await;
+
+    avatars
+        .alex_sends(
+            "POST",
+            "/api/agents/rename",
+            Some(json!({"agent": "Grok", "name": "Kitchen helper"})),
+        )
+        .await;
+
+    assert_eq!(avatars.agents().await[0]["avatar"], json!("orbit"));
 }

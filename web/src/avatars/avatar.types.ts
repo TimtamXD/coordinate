@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import type { AgentLook, Member } from "../api/household.types";
+import type { HouseholdAgent } from "../api/agents.types";
+import type { Member } from "../api/household.types";
 import type choices from "../../../server/src/avatars/choices.json";
 
 export type PersonAvatar = (typeof choices.people)[number];
@@ -23,7 +24,7 @@ export interface AvatarProps {
 
 export interface AvatarBook {
   people: Member[];
-  agents: AgentLook[];
+  agents: HouseholdAgent[];
 }
 
 export interface AvatarBookValue extends AvatarBook {

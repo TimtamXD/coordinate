@@ -2,10 +2,11 @@ use axum::Router;
 use axum::middleware::{from_fn, from_fn_with_state};
 
 use crate::coordinate::Coordinate;
+use crate::http::reminders_on_each_visit::send_due_reminders_after_each_visit;
 use crate::http::request_log::log_each_request;
 use crate::http::same_site::only_the_dashboard_changes_things;
 use crate::http::{
-    account_routes, activity_routes, avatar_routes, calendar_routes, chores_routes,
+    account_routes, activity_routes, agent_routes, avatar_routes, calendar_routes, chores_routes,
     event_log_routes, feedback_routes, household_routes, inventory_routes, members_routes,
     notification_routes, oauth_routes, web_assets,
 };
@@ -41,6 +42,7 @@ pub fn router_for(coordinate: Coordinate) -> Router {
         .merge(chores_routes::routes())
         .merge(inventory_routes::routes())
         .merge(activity_routes::routes())
+        .merge(agent_routes::routes())
         .merge(calendar_routes::routes())
         .merge(feedback_routes::routes())
         .merge(event_log_routes::routes())
@@ -50,5 +52,9 @@ pub fn router_for(coordinate: Coordinate) -> Router {
         .fallback(web_assets::serve_dashboard)
         .layer(from_fn(only_the_dashboard_changes_things))
         .layer(from_fn_with_state(coordinate.clone(), log_each_request))
+        .layer(from_fn_with_state(
+            coordinate.clone(),
+            send_due_reminders_after_each_visit,
+        ))
         .with_state(coordinate)
 }

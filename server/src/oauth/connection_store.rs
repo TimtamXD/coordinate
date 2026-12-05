@@ -1,6 +1,7 @@
 use chrono::NaiveDateTime;
 use libsql::{Connection, Row, params};
 
+use super::known_apps::app_name;
 use super::model::{AppConnection, ConnectedApp};
 use super::rules::returns_to;
 use crate::platform::errors::HouseholdResult;
@@ -34,13 +35,11 @@ fn connection_from_row(row: &Row) -> HouseholdResult<AppConnection> {
 
 fn connected_app_from_row(row: &Row) -> HouseholdResult<ConnectedApp> {
     let addresses: String = row.get(2)?;
-    let first_address = serde_json::from_str::<Vec<String>>(&addresses)?
-        .into_iter()
-        .next()
-        .unwrap_or_default();
+    let return_addresses = serde_json::from_str::<Vec<String>>(&addresses)?;
+    let first_address = return_addresses.first().cloned().unwrap_or_default();
     Ok(ConnectedApp {
         id: row.get(0)?,
-        name: row.get(1)?,
+        name: app_name(row.get(1)?, &return_addresses),
         returns_to: returns_to(&first_address),
         connected_at: row.get(3)?,
         last_used_at: row.get(4)?,

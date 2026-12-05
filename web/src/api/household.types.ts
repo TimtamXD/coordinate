@@ -12,10 +12,6 @@ export interface Member {
   role: Role;
 }
 
-export interface AgentLook {
-  name: string;
-  avatar: string;
-}
 
 export interface MemberProfile extends Member {
   calendar_path: string;

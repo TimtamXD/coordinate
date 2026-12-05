@@ -1,5 +1,6 @@
 use std::sync::{Arc, Mutex};
 
+use chrono::NaiveDateTime;
 use libsql::params;
 
 use crate::household::Household;
@@ -26,6 +27,7 @@ pub struct Coordinate {
     pub(crate) passwords: PasswordGuard,
     pub(crate) push: Push,
     tunnel: Arc<Mutex<TunnelStatus>>,
+    pub(crate) event_log_tidied: Arc<Mutex<Option<NaiveDateTime>>>,
 }
 
 impl Coordinate {
@@ -50,6 +52,7 @@ impl Coordinate {
             push,
             passwords: PasswordGuard::default(),
             tunnel: Arc::default(),
+            event_log_tidied: Arc::default(),
         };
         coordinate.log_startup().await;
         Ok(coordinate)

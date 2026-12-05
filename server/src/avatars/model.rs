@@ -1,4 +1,4 @@
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 
 #[derive(Debug, Deserialize)]
 pub struct AvatarChoices {
@@ -6,13 +6,19 @@ pub struct AvatarChoices {
     pub agents: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-pub struct AgentLook {
-    pub name: String,
+#[derive(Debug, Deserialize)]
+pub struct AvatarPick {
     pub avatar: String,
 }
 
 #[derive(Debug, Deserialize)]
-pub struct AvatarPick {
+pub struct AgentAvatarPick {
+    pub agent: String,
+    pub avatar: String,
+}
+
+pub struct ChosenAgentAvatar {
+    pub member_id: String,
+    pub agent_name: String,
     pub avatar: String,
 }
