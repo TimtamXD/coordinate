@@ -1,3 +1,4 @@
+import { TodayBillingNotice } from "../billing/TodayBillingNotice";
 import { StreakPanel } from "../games/StreakPanel";
 import { useProgress } from "../games/useProgress";
 import { useProgressNews } from "../games/useProgressNews";
@@ -23,6 +24,7 @@ export function HomePage() {
   return (
     <>
       <PageHeader kicker={longDate(today)} title={greeting(new Date().getHours(), names)} art={<HouseDoodle />} />
+      <TodayBillingNotice />
       <TodayPings />
       {isLoading && <LoadingPlaceholder label="Loading your home" tiles={4} panels={4} />}
       {loaded && (

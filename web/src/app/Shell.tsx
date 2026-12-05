@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { BillingPage } from "../billing/BillingPage";
 import { ChoresPage } from "../chores/ChoresPage";
 import { FeedbackPage } from "../feedback/FeedbackPage";
 import { FridgePage } from "../fridge/FridgePage";
@@ -26,6 +27,7 @@ const PAGES: Record<string, () => ReactElement> = {
   "/feedback": FeedbackPage,
   "/notifications": NotificationsPage,
   "/inbox": InboxPage,
+  "/billing": BillingPage,
 };
 
 export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged, onSignOut }: ShellProps) {

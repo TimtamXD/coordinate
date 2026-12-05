@@ -98,7 +98,7 @@ curl -fsSL https://raw.githubusercontent.com/timmytamz/coordinate/main/scripts/d
 
 Your agent's address is `https://<your-project>.vercel.app/mcp`. The Rust runtime on Vercel is in beta.
 
-The hosted Coordinate (one shared site people pay for) runs on AWS Lambda in Sydney instead: see [hosting-on-aws.md](hosting-on-aws.md).
+The hosted Coordinate (one shared site people pay for) runs on AWS Lambda in Sydney instead: see [hosting-on-aws.md](hosting-on-aws.md). Billing (30-day trial, then Stripe) is on only there, when its Stripe settings are given; see the Stripe section of that page.
 
 ## How your copy keeps itself up to date
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# why: one command builds hosted Coordinate for Sydney and puts it live, keeping the CloudFront hand-off secret between deploys
+# why: one command builds hosted Coordinate for Sydney and puts it live, keeping the CloudFront hand-off secret and Stripe settings between deploys
 set -eu
 cd "$(dirname "$0")/.."
 REGION="ap-southeast-2"
@@ -17,6 +17,18 @@ if [ -z "$HAND_OFF" ] || [ "$HAND_OFF" = "None" ]; then
   HAND_OFF=$(openssl rand -hex 32)
 fi
 
+kept_setting() {
+  value=$(aws lambda get-function-configuration --region "$REGION" --function-name coordinate \
+    --query "Environment.Variables.$1" --output text 2>/dev/null || true)
+  [ "$value" = "None" ] && value=""
+  printf '%s' "$value"
+}
+STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-$(kept_setting STRIPE_SECRET_KEY)}
+STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-$(kept_setting STRIPE_WEBHOOK_SECRET)}
+STRIPE_MONTHLY_PRICE=${STRIPE_MONTHLY_PRICE:-$(kept_setting STRIPE_MONTHLY_PRICE)}
+STRIPE_YEARLY_PRICE=${STRIPE_YEARLY_PRICE:-$(kept_setting STRIPE_YEARLY_PRICE)}
+COORDINATE_SITE_ADDRESS=${COORDINATE_SITE_ADDRESS:-$(kept_setting COORDINATE_SITE_ADDRESS)}
+
 (cd web && npm ci --silent && npx vite build)
 cargo lambda build --release --arm64 --manifest-path aws/Cargo.toml --lambda-dir target/lambda
 
@@ -27,7 +39,12 @@ sam deploy --template-file aws/template.yaml --stack-name "$STACK" --region "$RE
     "TursoAuthToken=$TURSO_AUTH_TOKEN" \
     "CloudfrontHandOff=$HAND_OFF" \
     "DomainName=${COORDINATE_DOMAIN:-}" \
-    "CertificateArn=${COORDINATE_CERTIFICATE_ARN:-}"
+    "CertificateArn=${COORDINATE_CERTIFICATE_ARN:-}" \
+    "StripeSecretKey=${STRIPE_SECRET_KEY:-}" \
+    "StripeWebhookSecret=${STRIPE_WEBHOOK_SECRET:-}" \
+    "StripeMonthlyPrice=${STRIPE_MONTHLY_PRICE:-}" \
+    "StripeYearlyPrice=${STRIPE_YEARLY_PRICE:-}" \
+    "SiteAddress=${COORDINATE_SITE_ADDRESS:-}"
 
 aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" \
   --query "Stacks[0].Outputs[?OutputKey=='WebAddress'].OutputValue" --output text

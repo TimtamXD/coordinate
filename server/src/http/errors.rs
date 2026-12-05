@@ -26,6 +26,8 @@ pub fn status_for(problem: &HouseholdError) -> StatusCode {
         HouseholdError::Unauthorised | HouseholdError::NotSignedIn(_) => StatusCode::UNAUTHORIZED,
         HouseholdError::Forbidden(_) | HouseholdError::NotInHousehold => StatusCode::FORBIDDEN,
         HouseholdError::TooMany(_) | HouseholdError::Paused { .. } => StatusCode::TOO_MANY_REQUESTS,
+        HouseholdError::ChooseAPlan(_) => StatusCode::PAYMENT_REQUIRED,
+        HouseholdError::Unavailable(_) => StatusCode::SERVICE_UNAVAILABLE,
         HouseholdError::Storage(_) | HouseholdError::Data(_) | HouseholdError::Corrupt(_) => {
             StatusCode::INTERNAL_SERVER_ERROR
         }
@@ -51,6 +53,11 @@ fn response_for(problem: HouseholdError) -> Response {
                 status,
                 [(RETRY_AFTER, retry_after_seconds.to_string())],
                 Json(json!({ "error": message, "retry_after_seconds": retry_after_seconds })),
+            )
+                .into_response(),
+            HouseholdError::ChooseAPlan(message) => (
+                status,
+                Json(json!({ "error": message, "code": "choose_a_plan" })),
             )
                 .into_response(),
             HouseholdError::NotInHousehold => (

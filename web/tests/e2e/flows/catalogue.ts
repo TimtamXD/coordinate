@@ -35,6 +35,10 @@ export const USER_FLOWS: UserFlow[] = [
   { id: "set-a-team-goal", name: "Set a team goal and treat", isBuilt: true, steps: ["Open Chores", "Change the treat", "See the goal fill up"], agent: { tools: ["set_team_goal", "read_progress"], test: "an_agent_can_set_the_treat_and_the_person_sees_it_on_the_dashboard" } },
   { id: "collect-stickers", name: "Collect stickers", isBuilt: true, steps: ["Tick off the first chore", "Hear about the new sticker", "See it in the sticker book"], agent: { tools: ["read_progress"], test: "an_agent_ticking_off_a_chore_starts_the_streak_fills_the_goal_and_earns_a_sticker" } },
   { id: "hide-the-games", name: "Hide the games", isBuilt: true, steps: ["Open the account menu", "Turn Games off", "The streak is gone from Today"], agent: { tools: ["show_games"], test: "an_agent_can_hide_or_show_the_games_for_its_person" } },
+  { id: "choose-a-plan", name: "Choose a plan", isBuilt: true, steps: ["See the trial ending on Today", "Open Plan & billing", "Pick yearly and continue to Stripe", "Back from Stripe: confirming", "See the plan"], agent: { tools: ["read_billing", "start_checkout"], test: "an_agent_can_read_the_plan_and_start_paying_for_its_owner" } },
+  { id: "billing-problems", name: "Paying that doesn’t go through", isBuilt: true, steps: ["Stripe can’t be reached", "Come back without paying"], agent: { tools: ["start_checkout"], test: "an_agent_is_told_nothing_was_charged_when_stripe_cant_be_reached" } },
+  { id: "manage-billing", name: "Manage billing", isBuilt: true, steps: ["See the paid plan", "Open Manage billing on Stripe"], agent: { tools: ["manage_billing"], test: "an_agent_can_open_manage_billing_for_a_paying_owner" } },
+  { id: "after-the-trial", name: "After the trial", isBuilt: true, steps: ["See look-only on Today", "Adding waits for a plan", "A member is told who to ask"], agent: { tools: ["list_chores", "add_chore"], test: "after_the_trial_an_agent_can_read_but_not_change_things" } },
 ];
 
 export function flowById(flowId: string): UserFlow {

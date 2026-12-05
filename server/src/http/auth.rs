@@ -1,9 +1,10 @@
-use axum::extract::FromRequestParts;
+use axum::extract::{FromRequestParts, MatchedPath};
 use axum::http::header::AUTHORIZATION;
 use axum::http::request::Parts;
 
 use super::errors::ApiError;
 use super::session_cookie::{SignedInAccount, session_token};
+use crate::billing::look_only::request_changes_things;
 use crate::coordinate::Coordinate;
 use crate::event_log::model::{RequestAttribution, WhoAsked};
 use crate::members::access::HouseholdAccess;
@@ -31,6 +32,15 @@ fn chosen_household(parts: &Parts) -> Option<String> {
         .map(str::to_string)
 }
 
+fn changes_things(parts: &Parts) -> bool {
+    let route = parts
+        .extensions
+        .get::<MatchedPath>()
+        .map(MatchedPath::as_str)
+        .unwrap_or_else(|| parts.uri.path());
+    request_changes_things(&parts.method, route)
+}
+
 pub fn attribute_request(parts: &Parts, access: &HouseholdAccess) {
     if let Some(attribution) = parts.extensions.get::<RequestAttribution>() {
         attribution.record(WhoAsked::acting_in(access.household.id(), &access.actor));
@@ -46,6 +56,11 @@ impl FromRequestParts<Coordinate> for InHousehold {
     ) -> Result<InHousehold, ApiError> {
         let access = household_access(parts, coordinate).await?;
         attribute_request(parts, &access);
+        if changes_things(parts) {
+            coordinate
+                .require_changes_allowed(access.household.id(), &access.actor)
+                .await?;
+        }
         Ok(InHousehold(access))
     }
 }

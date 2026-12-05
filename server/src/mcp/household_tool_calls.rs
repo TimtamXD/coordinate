@@ -69,6 +69,10 @@ pub async fn call_household_tool(
         }
         "delete_household" => {
             let confirmation: DeleteHouseholdArguments = parse(arguments)?;
+            context
+                .coordinate
+                .require_no_running_plan(household.id())
+                .await?;
             household.delete(actor, &confirmation.confirm_name).await?;
             "Deleted, with everything in it. This key no longer works.".to_string()
         }

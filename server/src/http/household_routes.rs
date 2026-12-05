@@ -135,9 +135,11 @@ async fn rename(
 }
 
 async fn delete(
+    State(coordinate): State<Coordinate>,
     InHousehold(HouseholdAccess { household, actor }): InHousehold,
     Json(naming): Json<HouseholdNaming>,
 ) -> Result<StatusCode, ApiError> {
+    coordinate.require_no_running_plan(household.id()).await?;
     household.delete(&actor, &naming.name).await?;
     Ok(StatusCode::NO_CONTENT)
 }

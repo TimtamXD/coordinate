@@ -1,3 +1,4 @@
+use crate::billing::store::plan_for;
 use chrono::Duration;
 
 use super::invite_store::household_with_invite;
@@ -65,6 +66,9 @@ impl Coordinate {
             },
         )
         .await?;
+        if self.has_billing() {
+            plan_for(&connection, &household.id, self.billing_now()).await?;
+        }
         Ok(StartedHousehold {
             household: HouseholdName {
                 id: household.id,

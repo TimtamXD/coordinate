@@ -2,6 +2,7 @@
 
 mod avatars;
 mod aws;
+mod billing;
 mod clock;
 mod cloud;
 mod event_log;
@@ -16,6 +17,8 @@ mod visit;
 pub use avatars::*;
 #[allow(unused_imports)]
 pub use aws::*;
+#[allow(unused_imports)]
+pub use billing::*;
 pub use clock::*;
 #[allow(unused_imports)]
 pub use cloud::*;

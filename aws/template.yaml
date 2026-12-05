@@ -22,6 +22,28 @@ Parameters:
     Type: String
     Default: ""
     Description: ACM certificate for DomainName, made in us-east-1 (CloudFront only reads certificates there)
+  StripeSecretKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Stripe restricted key (rk_live_...) with write access to Checkout Sessions, Customer portal and read access to Subscriptions. Leave all Stripe settings empty to run without billing.
+  StripeWebhookSecret:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Signing secret (whsec_...) of the Stripe webhook that points at /stripe/webhook
+  StripeMonthlyPrice:
+    Type: String
+    Default: ""
+    Description: Stripe price id (price_...) for A$4.99 a month
+  StripeYearlyPrice:
+    Type: String
+    Default: ""
+    Description: Stripe price id (price_...) for A$49 a year
+  SiteAddress:
+    Type: String
+    Default: ""
+    Description: The https:// web address people use, where Stripe sends them back after paying
 
 Conditions:
   HasOwnDomain: !Not [!Equals [!Ref DomainName, ""]]
@@ -62,6 +84,11 @@ Resources:
           TURSO_DATABASE_URL: !Ref TursoDatabaseUrl
           TURSO_AUTH_TOKEN: !Ref TursoAuthToken
           COORDINATE_CLOUDFRONT_HAND_OFF: !Ref CloudfrontHandOff
+          STRIPE_SECRET_KEY: !Ref StripeSecretKey
+          STRIPE_WEBHOOK_SECRET: !Ref StripeWebhookSecret
+          STRIPE_MONTHLY_PRICE: !Ref StripeMonthlyPrice
+          STRIPE_YEARLY_PRICE: !Ref StripeYearlyPrice
+          COORDINATE_SITE_ADDRESS: !Ref SiteAddress
 
   FunctionAddress:
     Type: AWS::Lambda::Url

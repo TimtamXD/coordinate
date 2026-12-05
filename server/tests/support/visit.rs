@@ -79,6 +79,11 @@ impl Visit {
         .await
     }
 
+    pub async fn post_text(self, path: &str, text: &str) -> Reply {
+        self.send_text("POST", path, "application/json", text.to_string())
+            .await
+    }
+
     async fn send_text(self, method: &str, path: &str, content_type: &str, text: String) -> Reply {
         let mut request = Request::builder()
             .method(method)

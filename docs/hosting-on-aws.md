@@ -31,3 +31,31 @@ You need an AWS account, a Turso account, and these tools: `aws` (signed in), `s
 - `server/tests/aws_hosting.rs`: visits without the hand-off are refused, AI apps are given the web address people use, and a visitor can't dodge sign-up limits by writing a made-up address.
 - `aws/tests/reminder_schedule.rs`: the schedule's message in `aws/template.yaml` reaches the send-due page.
 - Playwright project `aws`: every journey runs against the real function binary, driven through a stand-in for the Lambda runtime and CloudFront (`web/tests/deployments/aws/`).
+
+## Charging for it (Stripe)
+
+Hosted Coordinate gives each household 30 days free, then an owner pays A$4.99 a month or A$49 a year on Stripe's own page (cards and Apple Pay). Billing turns on only when every Stripe setting below is given; self-hosted and Vercel copies never show it.
+
+- One trial per person: a person's second household starts without one.
+- After a trial or plan ends unpaid, the household is look-only: reading, backups, leaving, deleting, disconnecting apps and paying still work; adding and changing wait for a plan (`server/src/billing/look_only.rs`). Data is kept 12 months after a plan ends.
+- A household (or an account that is the only person in it) can't be deleted while it is still being paid for.
+- Stripe is the source of truth: each signed webhook message makes Coordinate fetch the subscription again, so replayed or out-of-order messages can't change a plan. Coordinate stores only the Stripe customer and subscription ids, the plan and dates; never card details.
+
+### Set up Stripe (once)
+
+1. In Stripe, make one product "Coordinate" with two prices in AUD: A$4.99 monthly and A$49 yearly. Copy both `price_…` ids.
+2. Settings › Payment methods: turn on Cards and Apple Pay (Google Pay too if you like). Checkout shows them by itself.
+3. Settings › Billing › Customer portal: allow cancelling (at the end of the period), switching between the two prices, updating the card and seeing invoices.
+4. Settings › Billing › Subscriptions and emails: turn on reminders before a trial ends and before renewals, failed-payment emails, and Smart Retries.
+5. Developers › API keys: make a restricted key with write access to Checkout Sessions and Customer portal, and read access to Subscriptions.
+6. Developers › Webhooks: add an endpoint at `https://<your address>/stripe/webhook` for `checkout.session.completed` and `customer.subscription.created`, `.updated`, `.deleted`. Copy its signing secret (`whsec_…`).
+7. Deploy with the settings once; later deploys keep them:
+
+   ```sh
+   STRIPE_SECRET_KEY=rk_live_… STRIPE_WEBHOOK_SECRET=whsec_… \
+   STRIPE_MONTHLY_PRICE=price_… STRIPE_YEARLY_PRICE=price_… \
+   COORDINATE_SITE_ADDRESS=https://coordinate.app \
+   TURSO_DATABASE_URL=… TURSO_AUTH_TOKEN=… scripts/deploy-aws.sh
+   ```
+
+Try it first with test-mode keys (`sk_test_…`) and Stripe's test cards, including a declined card and cancelling during the trial.

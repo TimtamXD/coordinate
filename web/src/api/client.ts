@@ -4,6 +4,7 @@ import { ApiProblem, reportProblem } from "./problems";
 const UNAUTHORISED = 401;
 const NO_CONTENT = 204;
 const SERVER_TROUBLE = 500;
+const SOMEONE_ELSE_UNAVAILABLE = 503;
 const NOT_IN_HOUSEHOLD = "not_in_household";
 const STOPPED_MESSAGE = "Can't reach Coordinate. If it runs on your computer, start it again. Then refresh this page.";
 
@@ -28,6 +29,7 @@ async function problemFrom(response: Response): Promise<ApiProblem> {
   const reply = await response.json().catch(() => ({ error: STOPPED_MESSAGE }));
   if (response.status === UNAUTHORISED) return new ApiProblem("signed_out", reply.error ?? "You're signed out.");
   if (reply.code === NOT_IN_HOUSEHOLD) return new ApiProblem("not_in_household", reply.error);
+  if (response.status === SOMEONE_ELSE_UNAVAILABLE && reply.error) return new ApiProblem("refused", reply.error);
   return new ApiProblem(response.status >= SERVER_TROUBLE ? "stopped" : "refused", reply.error ?? "That didn't work.");
 }
 
