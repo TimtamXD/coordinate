@@ -23,4 +23,8 @@ describe("the one-tap Deploy with Vercel button", () => {
   it("deploys Coordinate's own repository", () => {
     expect(deployLink().searchParams.get("repository-url")).toBe("https://github.com/timmytamz/coordinate");
   });
+
+  it("names your copy differently from Coordinate's own repository, so GitHub accepts it", () => {
+    expect(deployLink().searchParams.get("repository-name")).toBe("coordinate-home");
+  });
 });
