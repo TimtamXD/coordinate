@@ -18,6 +18,7 @@ mod visit;
 pub use avatars::*;
 #[allow(unused_imports)]
 pub use aws::*;
+#[allow(unused_imports)]
 pub use backups::*;
 #[allow(unused_imports)]
 pub use billing::*;
