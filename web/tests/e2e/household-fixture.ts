@@ -109,6 +109,16 @@ export async function newAgentKey(page: Page): Promise<string> {
   return (await reply.json()).key;
 }
 
+export type AgentTool = (tool: string, toolArguments?: object) => Promise<Response>;
+
+export async function connectAgent(page: Page, address: string, agentName: string): Promise<AgentTool> {
+  const key = await newAgentKey(page);
+  const mcp = (body: object) =>
+    fetch(`${address}/mcp`, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, ...body }) });
+  await mcp({ method: "initialize", params: { clientInfo: { name: agentName } } });
+  return (tool, toolArguments = {}) => mcp({ method: "tools/call", params: { name: tool, arguments: toolArguments } });
+}
+
 export const test = base.extend<{ household: RunningHousehold }>({
   household: async ({}, use) => {
     const household = await startHousehold();

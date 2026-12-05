@@ -28,6 +28,7 @@ export const USER_FLOWS: UserFlow[] = [
   { id: "ping-later", name: "Ping later (a reminder)", isBuilt: true, steps: ["Choose Later", "Pick a time and set it", "See it in Coming up", "Cancel it and undo"] , agent: { tools: ["set_reminder", "list_reminders", "cancel_reminder", "restore_reminder"], test: "an_agent_can_set_list_and_cancel_a_reminder" } },
   { id: "too-many-pings", name: "Pings that can’t be sent", isBuilt: true, steps: ["A blank ping, then three pings", "The fourth waits kindly"] , agent: { tools: ["ping_someone"], test: "an_agents_pings_count_towards_its_persons_limit" } },
   { id: "turn-on-notifications", name: "Turn on notifications", isBuilt: true, steps: ["See the invite on Today", "Turn on banners", "Open Notifications", "Choose what reaches you"] , agent: { tools: ["notification_settings", "change_notification_settings"], test: "an_agent_can_read_and_change_its_persons_notification_settings" } },
+  { id: "choose-an-avatar", name: "Choose an avatar", isBuilt: true, steps: ["No agents yet", "See who changed what by their avatar", "See everyone’s avatar on People & agents", "Pick your avatar and save", "Give an agent a new avatar", "Saving fails and your old avatar stays"], agent: { tools: ["set_person_avatar", "set_agent_avatar", "list_agents", "list_people"], test: "an_agent_can_pick_its_own_avatar_and_its_persons" } },
 ];
 
 export function flowById(flowId: string): UserFlow {

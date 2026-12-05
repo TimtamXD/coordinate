@@ -1,4 +1,4 @@
-import { expect, newAgentKey, setUpHome, test } from "./household-fixture";
+import { connectAgent, expect, setUpHome, test } from "./household-fixture";
 import { walkFlow } from "./flows/walkFlow";
 
 test("the connect panel gives a ready-to-paste Claude Code command", async ({ page }) => {
@@ -16,15 +16,12 @@ test("the connect panel gives a ready-to-paste Claude Code command", async ({ pa
 
 test("an agent's voice note and change appear on the home page, and the change can be undone", async ({ page, household }) => {
   await setUpHome(page);
-  const key = await newAgentKey(page);
-  const mcp = (body: object) =>
-    fetch(`${household.address}/mcp`, { method: "POST", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, ...body }) });
+  const useTool = await connectAgent(page, household.address, "Claude");
 
   await walkFlow(page, "hear-from-an-agent", [
     async () => {
-      await mcp({ method: "initialize", params: { clientInfo: { name: "Claude" } } });
-      await mcp({ method: "tools/call", params: { name: "post_conversation_note", arguments: { transcript: "We need oat milk", summary: "Shopping" } } });
-      await mcp({ method: "tools/call", params: { name: "add_to_shopping_list", arguments: { name: "Oat milk" } } });
+      await useTool("post_conversation_note", { transcript: "We need oat milk", summary: "Shopping" });
+      await useTool("add_to_shopping_list", { name: "Oat milk" });
     },
     async () => {
       await page.reload();

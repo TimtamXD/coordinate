@@ -2,7 +2,7 @@ import { pingsApi } from "../api/notifications";
 import type { Ping } from "../api/notifications.types";
 import { clockTime } from "../time/formatting";
 import { Button } from "../ui/Button";
-import { Chip } from "../ui/Chip";
+import { ActorAvatar } from "../avatars/ActorAvatar";
 import { Panel } from "../ui/Panel";
 
 interface PingsForYouProps {
@@ -20,7 +20,7 @@ export function PingsForYou({ pings, onChange }: PingsForYouProps) {
     <Panel title="Pings for you" tone="pink" count={pings.length}>
       {pings.map((ping) => (
         <div key={ping.id} className="card ping-card">
-          <span className="muted"><Chip text={ping.from_name.slice(0, 1)} tone="pink" /> {ping.from_name} pinged you · {clockTime(ping.sent_at)}</span>
+          <span className="muted row-who"><ActorAvatar actor={{ member_id: ping.from_member_id, agent: null }} /> {ping.from_name} pinged you · {clockTime(ping.sent_at)}</span>
           <p className="quote">{ping.message}</p>
           <div className="toolbar">
             <Button aria-label={`Got it, ${ping.from_name}`} onClick={() => gotIt(ping)}>Got it</Button>

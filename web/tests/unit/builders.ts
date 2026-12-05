@@ -1,7 +1,7 @@
 import type { Chore, ItemView, Member } from "../../src/api/household.types";
 
 export function member(name: string, overrides: Partial<Member> = {}): Member {
-  return { id: name.toLowerCase(), name, colour: "#3d74b8", role: "member", ...overrides };
+  return { id: name.toLowerCase(), name, colour: "#3d74b8", avatar: "sunny", role: "member", ...overrides };
 }
 
 export function chore(title: string, overrides: Partial<Chore> = {}): Chore {

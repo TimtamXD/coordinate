@@ -8,6 +8,7 @@ import { useCurrentPath } from "../navigation/useCurrentPath";
 import { NotificationsPage } from "../notifications/NotificationsPage";
 import { PeoplePage } from "../people/PeoplePage";
 import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
+import { AvatarBookProvider } from "../avatars/AvatarBookProvider";
 import { AccountButton } from "./AccountButton";
 import { HouseholdContext } from "./householdContext";
 import type { ShellProps } from "./shell.types";
@@ -32,6 +33,7 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
   );
   return (
     <HouseholdContext.Provider value={{ overview, current, onChanged, onSignOut }}>
+      <AvatarBookProvider reloadWhen={place.path}>
       <div className="shell">
         <Sidebar currentPath={place.path} footer={accountButton("account-wide", true)}>
           <HouseholdSwitcher households={overview.households} current={current} onSwitch={onSwitch} onChooseAnother={onChooseAnother} />
@@ -43,6 +45,7 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
         </main>
         <TabBar currentPath={place.path} />
       </div>
+      </AvatarBookProvider>
     </HouseholdContext.Provider>
   );
 }

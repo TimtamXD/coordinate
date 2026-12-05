@@ -1,6 +1,7 @@
 pub mod account_routes;
 pub mod activity_routes;
 pub mod auth;
+pub mod avatar_routes;
 pub mod calendar_routes;
 pub mod caller;
 pub mod chores_routes;

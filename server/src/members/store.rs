@@ -1,13 +1,13 @@
 use libsql::{Connection, Row, params};
 
 use super::model::{Member, NewMemberRow, Role, UnclaimedPerson};
+use crate::avatars::choices::person_avatar;
 use crate::notifications::device_store::forget_notifications_of;
 use crate::platform::errors::{HouseholdError, HouseholdResult};
 use crate::platform::ids::new_id;
 use crate::platform::rows::{count_of, fetch_all, fetch_optional};
 
-const MEMBER_COLUMNS: &str =
-    "id, name, colour, role, household_id, account_id, agent_name, calendar_version";
+const MEMBER_COLUMNS: &str = "id, name, colour, role, household_id, account_id, agent_name, calendar_version, (SELECT avatar FROM member_avatars WHERE member_avatars.member_id = members.id)";
 const PERSON_COLOURS: [&str; 6] = ["sky", "salmon", "pink", "butter", "mint", "lilac"];
 const FORMER_MEMBER: &str = "Former member";
 
@@ -26,8 +26,10 @@ pub fn stored_role(role: Role) -> &'static str {
 }
 
 fn member_from_row(row: &Row) -> HouseholdResult<Member> {
+    let id: String = row.get(0)?;
     Ok(Member {
-        id: row.get(0)?,
+        avatar: person_avatar(&id, row.get(8)?),
+        id,
         name: row.get(1)?,
         colour: row.get(2)?,
         role: role_from(&row.get::<String>(3)?),

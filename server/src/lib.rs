@@ -2,6 +2,7 @@ pub mod accounts;
 pub mod activity;
 pub mod app;
 pub mod attempts;
+pub mod avatars;
 pub mod calendar;
 pub mod chores;
 pub mod coordinate;

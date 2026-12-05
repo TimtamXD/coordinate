@@ -8,7 +8,13 @@ export interface Member {
   id: string;
   name: string;
   colour: string;
+  avatar: string;
   role: Role;
+}
+
+export interface AgentLook {
+  name: string;
+  avatar: string;
 }
 
 export interface MemberProfile extends Member {
