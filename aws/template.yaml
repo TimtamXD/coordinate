@@ -1,0 +1,217 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Hosted Coordinate in Sydney - one Lambda function behind CloudFront, reminders every minute
+
+Parameters:
+  TursoDatabaseUrl:
+    Type: String
+    Description: libsql:// address of the Turso database in AWS Sydney (ap-southeast-2)
+    AllowedPattern: "^libsql://.+"
+  TursoAuthToken:
+    Type: String
+    NoEcho: true
+  CloudfrontHandOff:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Random secret only CloudFront sends, so nobody can skip it and fake their address
+  DomainName:
+    Type: String
+    Default: ""
+    Description: Optional web address, like coordinate.app. Leave empty to use the CloudFront address.
+  CertificateArn:
+    Type: String
+    Default: ""
+    Description: ACM certificate for DomainName, made in us-east-1 (CloudFront only reads certificates there)
+
+Conditions:
+  HasOwnDomain: !Not [!Equals [!Ref DomainName, ""]]
+
+Resources:
+  FunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+  FunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/coordinate
+      RetentionInDays: 30
+
+  CoordinateFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: FunctionLogs
+    Properties:
+      FunctionName: coordinate
+      Runtime: provided.al2023
+      Architectures: [arm64]
+      Handler: bootstrap
+      Code: ../target/lambda/bootstrap
+      MemorySize: 1024
+      Timeout: 30
+      Role: !GetAtt FunctionRole.Arn
+      Environment:
+        Variables:
+          TURSO_DATABASE_URL: !Ref TursoDatabaseUrl
+          TURSO_AUTH_TOKEN: !Ref TursoAuthToken
+          COORDINATE_CLOUDFRONT_HAND_OFF: !Ref CloudfrontHandOff
+
+  FunctionAddress:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !Ref CoordinateFunction
+      AuthType: NONE
+      InvokeMode: BUFFERED
+
+  AnyoneMayCallTheFunctionAddress:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref CoordinateFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+  OnlyThroughTheFunctionAddress:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref CoordinateFunction
+      Action: lambda:InvokeFunction
+      Principal: "*"
+      InvokedViaFunctionUrl: true
+
+  CopyVisitorDetails:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: coordinate-copy-visitor-details
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Tells Coordinate which web address was opened and who opened it
+        Runtime: cloudfront-js-2.0
+      FunctionCode: |
+        function handler(event) {
+          var request = event.request;
+          request.headers['x-coordinate-host'] = { value: request.headers.host.value };
+          request.headers['x-coordinate-visitor'] = { value: event.viewer.ip };
+          return request;
+        }
+
+  WebAddress:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        HttpVersion: http2and3
+        PriceClass: PriceClass_All
+        Aliases: !If [HasOwnDomain, [!Ref DomainName], !Ref AWS::NoValue]
+        ViewerCertificate: !If
+          - HasOwnDomain
+          - AcmCertificateArn: !Ref CertificateArn
+            SslSupportMethod: sni-only
+            MinimumProtocolVersion: TLSv1.2_2021
+          - CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: coordinate-function
+            DomainName: !Select [2, !Split ["/", !GetAtt FunctionAddress.FunctionUrl]]
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+            OriginCustomHeaders:
+              - HeaderName: x-coordinate-cloudfront
+                HeaderValue: !Ref CloudfrontHandOff
+        DefaultCacheBehavior:
+          TargetOriginId: coordinate-function
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, POST, PATCH, DELETE]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
+          FunctionAssociations:
+            - EventType: viewer-request
+              FunctionARN: !GetAtt CopyVisitorDetails.FunctionMetadata.FunctionARN
+        CacheBehaviors:
+          - PathPattern: /assets/*
+            TargetOriginId: coordinate-function
+            ViewerProtocolPolicy: redirect-to-https
+            AllowedMethods: [GET, HEAD]
+            CachedMethods: [GET, HEAD]
+            Compress: true
+            CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+            FunctionAssociations:
+              - EventType: viewer-request
+                FunctionARN: !GetAtt CopyVisitorDetails.FunctionMetadata.FunctionARN
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: scheduler.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: send-due-reminders
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt CoordinateFunction.Arn
+
+  SendDueRemindersEveryMinute:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: coordinate-send-due-reminders
+      ScheduleExpression: rate(1 minute)
+      FlexibleTimeWindow: { Mode: "OFF" }
+      Target:
+        Arn: !GetAtt CoordinateFunction.Arn
+        RoleArn: !GetAtt SchedulerRole.Arn
+        RetryPolicy: { MaximumRetryAttempts: 0 }
+        Input: !Sub
+          - |
+            {
+              "version": "2.0",
+              "routeKey": "$default",
+              "rawPath": "/api/reminders/send-due",
+              "rawQueryString": "",
+              "headers": {
+                "host": "${Address}",
+                "x-forwarded-proto": "https",
+                "x-coordinate-cloudfront": "${CloudfrontHandOff}",
+                "x-coordinate-host": "${Address}",
+                "x-coordinate-visitor": "127.0.0.1"
+              },
+              "requestContext": {
+                "accountId": "${AWS::AccountId}",
+                "apiId": "scheduler",
+                "domainName": "${Address}",
+                "domainPrefix": "scheduler",
+                "requestId": "scheduled",
+                "routeKey": "$default",
+                "stage": "$default",
+                "time": "",
+                "timeEpoch": 0,
+                "http": { "method": "GET", "path": "/api/reminders/send-due", "protocol": "HTTP/1.1", "sourceIp": "127.0.0.1", "userAgent": "coordinate-scheduler" }
+              },
+              "isBase64Encoded": false
+            }
+          - Address: !If [HasOwnDomain, !Ref DomainName, !GetAtt WebAddress.DomainName]
+
+Outputs:
+  WebAddress:
+    Description: Where people open Coordinate
+    Value: !Sub
+      - "https://${Address}"
+      - Address: !If [HasOwnDomain, !Ref DomainName, !GetAtt WebAddress.DomainName]
+  CloudfrontAddress:
+    Description: Point your domain's CNAME here
+    Value: !GetAtt WebAddress.DomainName

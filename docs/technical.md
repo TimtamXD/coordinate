@@ -98,6 +98,8 @@ curl -fsSL https://raw.githubusercontent.com/timmytamz/coordinate/main/scripts/d
 
 Your agent's address is `https://<your-project>.vercel.app/mcp`. The Rust runtime on Vercel is in beta.
 
+The hosted Coordinate (one shared site people pay for) runs on AWS Lambda in Sydney instead: see [hosting-on-aws.md](hosting-on-aws.md).
+
 ## How your copy keeps itself up to date
 
 Vercel can't build straight from `timmytamz/coordinate` (it uses git's newer SHA-256 format, which Vercel's git integration doesn't read), so the Deploy button makes a copy in your GitHub, usually called `coordinate-home`, and Vercel builds that.

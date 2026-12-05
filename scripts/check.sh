@@ -43,6 +43,7 @@ run_side_by_side() {
 stage install "cd web && npm ci --silent" || FAILED=1
 run_side_by_side \
   "rust-lint::cargo fmt --check && cd server && cargo fmt --check && cargo clippy -q --all-targets -- -D warnings" \
+  "aws-lint::cd aws && cargo fmt --check && cargo clippy -q --all-targets --profile function-test --target-dir ../target/aws -- -D warnings" \
   "rust-tests::cd server && cargo test -q --no-fail-fast" \
   "typecheck::cd web && npx tsc -b" \
   "lint::cd web && npx eslint src tests" \
@@ -52,7 +53,8 @@ run_side_by_side \
 stage web-build "cd web && npx vite build" || FAILED=1
 run_side_by_side \
   "home-build::cd server && cargo build --release -q" \
-  "vercel-function-build::cargo build -q --profile function-test --bin coordinate"
+  "vercel-function-build::cargo build -q --profile function-test --bin coordinate" \
+  "aws-function::cd aws && cargo test -q --profile function-test --target-dir ../target/aws && cargo build -q --profile function-test --target-dir ../target/aws"
 if $WITH_E2E; then
   stage e2e "cd web && npx playwright test --reporter=dot --trace off" || FAILED=1
 fi
