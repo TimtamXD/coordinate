@@ -41,3 +41,19 @@ test("Your account in the account menu scrolls to it even when People & agents i
 
   await expect(page.getByRole("region", { name: "Your account" })).toBeInViewport();
 });
+
+test("panels have their soft tinted edge, not a black line", async ({ page }) => {
+  await setUpHome(page);
+
+  await expect(page.getByRole("region", { name: "Today’s chores" })).toHaveCSS("border-top-color", "rgb(220, 232, 250)");
+});
+
+test("the To buy tile is the same colour on Today and on Fridge & house", async ({ page }) => {
+  await setUpHome(page);
+  const toBuyTile = page.locator(".tile").filter({ hasText: "To buy" });
+  const colourOnToday = await toBuyTile.evaluate((tile) => getComputedStyle(tile).backgroundColor);
+
+  await page.getByRole("link", { name: "Fridge & house" }).click();
+
+  await expect(toBuyTile).toHaveCSS("background-color", colourOnToday);
+});
