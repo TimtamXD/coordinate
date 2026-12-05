@@ -1,4 +1,4 @@
-import { claudeCodeCommand, desktopAppConfig, mcpAddress } from "../../src/people/agentSetup";
+import { addressOnlyConnector, claudeCodeCommand, desktopAppConfig, mcpAddress } from "../../src/people/agentSetup";
 
 describe("connecting an AI agent", () => {
   it("points agents at the mcp address on this computer", () => {
@@ -15,5 +15,11 @@ describe("connecting an AI agent", () => {
     const config = JSON.parse(desktopAppConfig("secret-key"));
 
     expect(config.mcpServers.coordinate).toEqual({ command: "coordinate", args: ["mcp", "--key", "secret-key"] });
+  });
+});
+
+describe("connecting Grok, which only takes a public web address", () => {
+  it("puts the person's key in the address so Grok needs nothing else", () => {
+    expect(addressOnlyConnector("https://quiet-river-1234.trycloudflare.com", "secret-key")).toBe("https://quiet-river-1234.trycloudflare.com/mcp/secret-key");
   });
 });

@@ -3,8 +3,9 @@ use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 use super::arguments::{
-    AddChoreArguments, ChangeAmountArguments, ChangeChoreArguments, ChoreArguments, EntryArguments,
-    NameArguments, NoteArguments, PlaceArguments, RangeArguments, UndoArguments,
+    AddChoreArguments, AddItemsArguments, ChangeAmountArguments, ChangeChoreArguments,
+    ChoreArguments, EntryArguments, NameArguments, NoteArguments, PlaceArguments, RangeArguments,
+    UndoArguments,
 };
 use crate::chores::requests::{ChoreChanges, ChoreDraft, DayRange};
 use crate::household::Household;
@@ -55,6 +56,9 @@ fn call_inventory_tool(
             place: parse::<PlaceArguments>(arguments)?.place,
         })?),
         "add_item" => as_text(&household.add_item(actor, parse::<ItemDraft>(arguments)?)?),
+        "add_items" => {
+            as_text(&household.add_items(actor, parse::<AddItemsArguments>(arguments)?.items)?)
+        }
         "change_amount" => as_text(&change_amount(household, actor, parse(arguments)?)?),
         "what_needs_attention" => as_text(&household.items_needing_attention()?),
         "list_shopping" => as_text(&household.shopping_list()?),

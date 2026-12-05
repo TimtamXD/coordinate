@@ -20,7 +20,8 @@ fn running_with_no_words_starts_the_dashboard_on_the_usual_port() {
             port: 7420,
             data_folder: home().join(".coordinate"),
             opens_browser: true,
-            is_shared_on_network: false
+            is_shared_on_network: false,
+            opens_tunnel: false
         }))
     );
 }
@@ -103,6 +104,19 @@ fn sharing_on_the_home_network_can_be_turned_on() {
         command,
         Ok(Command::Start(StartOptions {
             is_shared_on_network: true,
+            ..
+        }))
+    ));
+}
+
+#[test]
+fn a_tunnel_for_grok_can_be_asked_for() {
+    let command = parse_command(&words("--tunnel"), home());
+
+    assert!(matches!(
+        command,
+        Ok(Command::Start(StartOptions {
+            opens_tunnel: true,
             ..
         }))
     ));

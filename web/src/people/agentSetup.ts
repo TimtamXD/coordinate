@@ -12,3 +12,7 @@ export function desktopAppConfig(key: string): string {
   const config = { mcpServers: { [SERVER_NAME]: { command: SERVER_NAME, args: ["mcp", "--key", key] } } };
   return JSON.stringify(config, null, 2);
 }
+
+export function addressOnlyConnector(publicAddress: string, key: string): string {
+  return `${mcpAddress(publicAddress)}/${key}`;
+}

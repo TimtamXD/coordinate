@@ -141,3 +141,47 @@ async fn agent_sign_in_discovery_paths_are_not_found_rather_than_the_dashboard()
 
     assert_eq!(reply.status, StatusCode::NOT_FOUND);
 }
+
+#[tokio::test]
+async fn the_status_has_no_public_address_until_a_tunnel_is_running() {
+    let home = TestHome::set_up().await;
+
+    let reply = home.anonymous("GET", "/api/status", None).await;
+
+    assert_eq!(reply.body["public_address"], json!(null));
+}
+
+#[test]
+fn the_status_shows_the_tunnel_address_once_it_is_known() {
+    let household = coordinate::household::Household::new(
+        coordinate::platform::database::Database::in_memory().expect("database"),
+        coordinate::platform::clock::FixedClock::at(support::moment(support::SATURDAY_MORNING)),
+    );
+
+    household.set_public_address("https://quiet-river-1234.trycloudflare.com".into());
+
+    assert_eq!(
+        household.home_status().expect("status").public_address,
+        Some("https://quiet-river-1234.trycloudflare.com".into())
+    );
+}
+
+#[tokio::test]
+async fn a_home_cannot_be_set_up_from_the_internet_through_the_tunnel() {
+    let app = fresh_app();
+    let request = axum::http::Request::builder()
+        .method("POST")
+        .uri("/api/setup")
+        .header("content-type", "application/json")
+        .header("cf-connecting-ip", "203.0.113.7")
+        .body(axum::body::Body::from(
+            json!({"home_name": "Hijack", "your_name": "Mallory"}).to_string(),
+        ))
+        .expect("request");
+
+    let response = tower::ServiceExt::oneshot(app, request)
+        .await
+        .expect("response");
+
+    assert_eq!(response.status(), StatusCode::FORBIDDEN);
+}

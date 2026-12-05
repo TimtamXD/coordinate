@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command as Process;
 
 use super::command_line::{Command, StartOptions};
-use crate::app::build_app;
+use super::tunnel::open_tunnel;
+use crate::app::router_for;
 use crate::household::Household;
 use crate::mcp::stdio::serve_stdio;
 use crate::platform::clock::SystemClock;
@@ -64,7 +65,13 @@ async fn start(options: StartOptions) -> Result<(), String> {
     if options.opens_browser {
         open_in_browser(&dashboard_address);
     }
-    axum::serve(listener, build_app(database, SystemClock))
+    let household = Household::new(database, SystemClock);
+    let _tunnel = if options.opens_tunnel {
+        Some(open_tunnel(&household, options.port)?)
+    } else {
+        None
+    };
+    axum::serve(listener, router_for(household))
         .await
         .map_err(|problem| problem.to_string())
 }

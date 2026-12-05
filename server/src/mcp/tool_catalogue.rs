@@ -12,6 +12,17 @@ fn tool(name: &str, description: &str, properties: Value, required: &[&str]) -> 
     })
 }
 
+fn item_fields() -> Value {
+    json!({
+        "name": { "type": "string" },
+        "place": { "type": "string", "enum": PLACES },
+        "quantity": { "type": "number", "minimum": 0, "description": "Defaults to 1" },
+        "unit": { "type": "string", "description": "Like L, kg, bag or pack" },
+        "use_by": { "type": "string", "format": "date", "description": "Best-before or use-by date, YYYY-MM-DD" },
+        "low_at": { "type": "number", "description": "Warn when the amount drops to this" }
+    })
+}
+
 fn day_range() -> Value {
     json!({ "from": { "type": "string", "format": "date" }, "to": { "type": "string", "format": "date" } })
 }
@@ -85,15 +96,24 @@ fn inventory_tools() -> Vec<Value> {
         tool(
             "add_item",
             "Add food or a household item.",
+            item_fields(),
+            &["name", "place"],
+        ),
+        tool(
+            "add_items",
+            "Add several items at once, for example everything you can see in a photo of the fridge or a receipt. Read best-before or use-by dates off the packaging when visible. Nothing is saved if any item is invalid.",
             json!({
-                "name": { "type": "string" },
-                "place": { "type": "string", "enum": PLACES },
-                "quantity": { "type": "number", "minimum": 0 },
-                "unit": { "type": "string" },
-                "use_by": { "type": "string", "format": "date" },
-                "low_at": { "type": "number", "description": "Warn when the amount drops to this" }
+                "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "object",
+                        "properties": item_fields(),
+                        "required": ["name", "place"]
+                    }
+                }
             }),
-            &["name", "place", "quantity"],
+            &["items"],
         ),
         tool(
             "change_amount",

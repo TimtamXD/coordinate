@@ -1,23 +1,8 @@
 mod support;
 
 use axum::http::StatusCode;
-use serde_json::{Value, json};
-use support::TestHome;
-
-fn rpc(method: &str, params: Value) -> Value {
-    json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
-}
-
-fn call(tool: &str, arguments: Value) -> Value {
-    rpc("tools/call", json!({"name": tool, "arguments": arguments}))
-}
-
-fn tool_text(reply: &Value) -> String {
-    reply["result"]["content"][0]["text"]
-        .as_str()
-        .unwrap_or_default()
-        .to_string()
-}
+use serde_json::json;
+use support::{TestHome, call, rpc, tool_text};
 
 #[tokio::test]
 async fn an_agent_without_a_key_cannot_connect() {
@@ -215,4 +200,49 @@ async fn a_voice_note_from_an_agent_lands_in_the_inbox() {
     let notes = home.as_alex("GET", "/api/notes", None).await;
 
     assert_eq!(notes.body[0]["transcript"], json!("We need oat milk"));
+}
+
+#[tokio::test]
+async fn an_agent_that_only_takes_a_web_address_can_connect_with_the_key_in_the_address() {
+    let home = TestHome::set_up().await;
+
+    let reply = home
+        .anonymous(
+            "POST",
+            &format!("/mcp/{}", home.alex_key),
+            Some(rpc("tools/list", json!({}))),
+        )
+        .await;
+
+    assert!(reply.body["result"]["tools"].is_array());
+}
+
+#[tokio::test]
+async fn a_made_up_key_in_the_address_is_turned_away() {
+    let home = TestHome::set_up().await;
+
+    let reply = home
+        .anonymous(
+            "POST",
+            "/mcp/guessed-key",
+            Some(rpc("tools/list", json!({}))),
+        )
+        .await;
+
+    assert_eq!(reply.status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn the_server_answers_in_the_protocol_version_the_agent_asked_for_when_it_knows_it() {
+    let home = TestHome::set_up().await;
+
+    let reply = home
+        .as_alex(
+            "POST",
+            "/mcp",
+            Some(rpc("initialize", json!({"protocolVersion": "2025-03-26"}))),
+        )
+        .await;
+
+    assert_eq!(reply.body["result"]["protocolVersion"], json!("2025-03-26"));
 }

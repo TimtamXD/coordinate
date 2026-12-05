@@ -31,22 +31,32 @@ impl Household {
     }
 
     pub fn add_item(&self, actor: &Actor, draft: ItemDraft) -> HouseholdResult<ItemView> {
-        let name = required_text(&draft.name, "Give the item a name")?;
-        if draft.quantity < 0.0 {
-            return invalid("An amount can't be below zero");
-        }
-        let item = Item {
-            id: new_id(),
-            name,
-            place: draft.place,
-            quantity: draft.quantity,
-            unit: draft.unit.trim().to_string(),
-            use_by: draft.use_by,
-            low_at: draft.low_at,
-            added_by: actor.member.id.clone(),
-        };
+        let item = new_item(actor, draft)?;
         self.store_item(actor, &item, format!("Added {}", item.name))?;
         Ok(self.view_of(item))
+    }
+
+    pub fn add_items(
+        &self,
+        actor: &Actor,
+        drafts: Vec<ItemDraft>,
+    ) -> HouseholdResult<Vec<ItemView>> {
+        let items = drafts
+            .into_iter()
+            .enumerate()
+            .map(|(index, draft)| {
+                new_item(actor, draft).map_err(|problem| {
+                    HouseholdError::Invalid(format!("item {}: {problem}", index + 1))
+                })
+            })
+            .collect::<HouseholdResult<Vec<Item>>>()?;
+        items
+            .into_iter()
+            .map(|item| {
+                self.store_item(actor, &item, format!("Added {}", item.name))?;
+                Ok(self.view_of(item))
+            })
+            .collect()
     }
 
     pub fn adjust_item(
@@ -114,4 +124,21 @@ impl Household {
             is_running_low,
         }
     }
+}
+
+fn new_item(actor: &Actor, draft: ItemDraft) -> HouseholdResult<Item> {
+    let name = required_text(&draft.name, "Give the item a name")?;
+    if draft.quantity < 0.0 {
+        return invalid("An amount can't be below zero");
+    }
+    Ok(Item {
+        id: new_id(),
+        name,
+        place: draft.place,
+        quantity: draft.quantity,
+        unit: draft.unit.trim().to_string(),
+        use_by: draft.use_by,
+        low_at: draft.low_at,
+        added_by: actor.member.id.clone(),
+    })
 }

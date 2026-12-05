@@ -29,6 +29,7 @@ pub struct Invitation {
 pub struct HomeStatus {
     pub is_set_up: bool,
     pub home_name: Option<String>,
+    pub public_address: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

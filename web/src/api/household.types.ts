@@ -20,6 +20,7 @@ export interface Invitation {
 export interface HomeStatus {
   is_set_up: boolean;
   home_name: string | null;
+  public_address: string | null;
 }
 
 export interface Chore {

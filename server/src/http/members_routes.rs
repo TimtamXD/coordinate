@@ -1,5 +1,7 @@
 use axum::extract::State;
-use axum::http::StatusCode;
+use axum::http::{HeaderMap, StatusCode};
+
+use crate::platform::errors::HouseholdError;
 use axum::routing::{get, post};
 use axum::{Json, Router};
 
@@ -21,10 +23,22 @@ async fn status(State(household): State<Household>) -> ApiResult<HomeStatus> {
     Ok(Json(household.home_status()?))
 }
 
+const FORWARDED_HEADERS: [&str; 2] = ["cf-connecting-ip", "x-forwarded-for"];
+
 async fn set_up(
     State(household): State<Household>,
+    headers: HeaderMap,
     Json(setup): Json<HomeSetup>,
 ) -> Result<(StatusCode, Json<Invitation>), ApiError> {
+    if FORWARDED_HEADERS
+        .iter()
+        .any(|name| headers.contains_key(*name))
+    {
+        return Err(HouseholdError::Forbidden(
+            "Set up your home on the computer running Coordinate".into(),
+        )
+        .into());
+    }
     Ok((StatusCode::CREATED, Json(household.set_up_home(setup)?)))
 }
 

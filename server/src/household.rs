@@ -9,6 +9,7 @@ pub struct Household {
     pub database: Database,
     pub clock: Arc<dyn Clock>,
     agent_names: Arc<Mutex<HashMap<String, String>>>,
+    public_address: Arc<Mutex<Option<String>>>,
 }
 
 impl Household {
@@ -17,6 +18,7 @@ impl Household {
             database,
             clock: Arc::new(clock),
             agent_names: Arc::default(),
+            public_address: Arc::default(),
         }
     }
 
@@ -33,5 +35,19 @@ impl Household {
             .unwrap_or_else(|poisoned| poisoned.into_inner())
             .get(key)
             .cloned()
+    }
+
+    pub fn set_public_address(&self, address: String) {
+        *self
+            .public_address
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(address);
+    }
+
+    pub fn public_address(&self) -> Option<String> {
+        self.public_address
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .clone()
     }
 }
