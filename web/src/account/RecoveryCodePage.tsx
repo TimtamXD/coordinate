@@ -21,6 +21,7 @@ export function RecoveryCodePage({ recoveryCode, isNew, onSaved }: RecoveryCodeP
         I've saved it somewhere safe
       </label>
       <Button isStrong disabled={!isSaved} onClick={onSaved}>Continue</Button>
+      {!isSaved && <p className="muted">Tick the box once you've saved your code.</p>}
     </AuthLayout>
   );
 }
