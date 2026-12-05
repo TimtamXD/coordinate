@@ -8,6 +8,7 @@ pub struct Reply {
     pub set_cookie: Option<String>,
     pub www_authenticate: Option<String>,
     pub cache_control: Option<String>,
+    pub referrer_policy: Option<String>,
 }
 
 pub struct Visit {
@@ -107,23 +108,20 @@ impl Visit {
     }
 }
 
+fn header_text(headers: &axum::http::HeaderMap, name: &str) -> Option<String> {
+    headers
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_string)
+}
+
 async fn reply_from(response: axum::response::Response) -> Reply {
     let status = response.status();
-    let cache_control = response
-        .headers()
-        .get("cache-control")
-        .and_then(|value| value.to_str().ok())
-        .map(str::to_string);
-    let www_authenticate = response
-        .headers()
-        .get("www-authenticate")
-        .and_then(|value| value.to_str().ok())
-        .map(str::to_string);
-    let set_cookie = response
-        .headers()
-        .get("set-cookie")
-        .and_then(|value| value.to_str().ok())
-        .map(str::to_string);
+    let headers = response.headers();
+    let cache_control = header_text(headers, "cache-control");
+    let referrer_policy = header_text(headers, "referrer-policy");
+    let www_authenticate = header_text(headers, "www-authenticate");
+    let set_cookie = header_text(headers, "set-cookie");
     let session = set_cookie.as_deref().and_then(session_from_cookie);
     let bytes = response
         .into_body()
@@ -141,6 +139,7 @@ async fn reply_from(response: axum::response::Response) -> Reply {
         set_cookie,
         www_authenticate,
         cache_control,
+        referrer_policy,
     }
 }
 

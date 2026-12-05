@@ -39,6 +39,15 @@ describe("the cloud copy's addresses", () => {
     expect(serverAddresses).toContain(address);
   });
 
+  it("sends AI apps using an invite link to the server, but leaves people opening it to the dashboard", () => {
+    const inviteRewrites = vercel.rewrites.filter((rewrite: { source: string }) => rewrite.source === "/i/:token");
+
+    expect(inviteRewrites).toEqual([
+      { source: "/i/:token", has: [{ type: "header", key: "accept", value: "(.*)text/event-stream(.*)" }], destination: "/api/coordinate" },
+      { source: "/i/:token", has: [{ type: "header", key: "content-type", value: "(.*)application/json(.*)" }], destination: "/api/coordinate" },
+    ]);
+  });
+
   it("leaves the Allow page to the dashboard", () => {
     expect(serverAddresses).not.toContain("/oauth/authorize");
   });

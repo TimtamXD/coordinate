@@ -4,6 +4,7 @@ import { useHousehold } from "../app/householdContext";
 import { Button } from "../ui/Button";
 import { Dialog } from "../ui/Dialog";
 import { Panel } from "../ui/Panel";
+import { InviteSomeone } from "../households/invite/InviteSomeone";
 import { JoinCodeRow } from "./JoinCodeRow";
 import { LeaveHousehold } from "./LeaveHousehold";
 import { PersonRow } from "./PersonRow";
@@ -44,6 +45,7 @@ export function HouseholdPeople({ people, me, onPeopleChanged }: HouseholdPeople
           </div>
         </Dialog>
       )}
+      {isOwner && <InviteSomeone householdName={current.name} />}
       {isOwner && <JoinCodeRow householdName={current.name} />}
       <div className="toolbar">
         {isOwner && <RenameHousehold currentName={current.name} onRenamed={onChanged} />}

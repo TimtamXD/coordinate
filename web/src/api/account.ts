@@ -1,5 +1,5 @@
 import { request } from "./client";
-import type { AccountOverview, JoinedHousehold, NewJoinCode, RecoveryCode, StartedHousehold } from "./account.types";
+import type { AccountOverview, InviteLink, InvitePreview, JoinedHousehold, NewJoinCode, RecoveryCode, StartedHousehold } from "./account.types";
 
 export const account = {
   overview: () => request<AccountOverview>("GET", "/api/account"),
@@ -21,6 +21,9 @@ export const households = {
   claimHomeFromBefore: (memberId: string) => request<StartedHousehold>("POST", "/api/households/claim-from-before", { member_id: memberId }),
   rename: (name: string) => request<void>("PATCH", "/api/household", { name }),
   newJoinCode: () => request<NewJoinCode>("POST", "/api/household/join-code"),
+  inviteLink: () => request<InviteLink>("POST", "/api/household/invite-link"),
+  stopInviteLink: () => request<void>("DELETE", "/api/household/invite-link"),
+  invitePreview: (token: string) => request<InvitePreview>("GET", `/api/invites/${token}`),
   leave: () => request<void>("POST", "/api/household/leave"),
   deleteHousehold: (name: string) => request<void>("DELETE", "/api/household", { name }),
   removePerson: (memberId: string) => request<void>("DELETE", `/api/members/${memberId}`),

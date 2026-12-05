@@ -4,6 +4,7 @@ use super::agent_context::AgentContext;
 use super::arguments::{DeleteHouseholdArguments, JoinArguments, NameArguments, PersonArguments};
 use super::tool_calls::{ToolOutcome, as_text, parse};
 use crate::households::management::require_owner;
+use crate::http::public_address::invite_path;
 use crate::platform::errors::HouseholdResult;
 
 pub async fn call_household_tool(
@@ -29,6 +30,23 @@ pub async fn call_household_tool(
                     .make_new_join_code(household.id())
                     .await?,
             )
+        }
+        "invite_link" => {
+            require_owner(actor)?;
+            let link = context
+                .coordinate
+                .invite_link(household.id(), &actor.member.id)
+                .await?;
+            as_text(&json!({
+                "token": link.token,
+                "link_path": invite_path(&link.token),
+                "expires_at": link.expires_at,
+            }))
+        }
+        "stop_invite_link" => {
+            require_owner(actor)?;
+            context.coordinate.stop_invite_link(household.id()).await?;
+            "Stopped. The link no longer works.".to_string()
         }
         "rename_household" => {
             let naming: NameArguments = parse(arguments)?;

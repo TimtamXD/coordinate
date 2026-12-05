@@ -3,3 +3,9 @@ export interface InviteDetails {
   joinCode: string;
   origin: string;
 }
+
+export interface LinkInviteDetails {
+  householdName: string;
+  token: string;
+  origin: string;
+}

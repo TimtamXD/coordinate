@@ -27,6 +27,18 @@ pub fn people_and_household_tools() -> Vec<Value> {
             &[],
         ),
         tool(
+            "invite_link",
+            "Owners only. The household's invite link, valid for 7 days, made if there isn't one. Share this server's address followed by link_path. Anyone with it can join, and an AI app can be added with it.",
+            json!({}),
+            &[],
+        ),
+        tool(
+            "stop_invite_link",
+            "Owners only. Stop the current invite link straight away. People already in stay in.",
+            json!({}),
+            &[],
+        ),
+        tool(
             "rename_household",
             "Owners only. Rename this household.",
             name(),
@@ -81,7 +93,7 @@ pub fn account_tools() -> Vec<Value> {
         ),
         tool(
             "join_household",
-            "Join another household with its 8-digit code. Returns a new agent key for it; keep that key to act there.",
+            "Join another household with its 8-digit code or invite link. Returns a new agent key for it; keep that key to act there.",
             json!({ "code": { "type": "string" } }),
             &["code"],
         ),

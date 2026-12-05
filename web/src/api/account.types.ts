@@ -42,3 +42,14 @@ export interface NewJoinCode {
   join_code: string;
   join_code_expires_at: string;
 }
+
+export interface InviteLink {
+  token: string;
+  expires_at: string;
+}
+
+export interface InvitePreview {
+  household_name: string;
+  invited_by: string;
+  people: number;
+}

@@ -1,5 +1,8 @@
 use chrono::Duration;
 
+use super::invite_store::household_with_invite;
+use super::invite_tokens::invite_token_in;
+use super::invites::LINK_NOT_WORKING;
 use super::join_codes::{JOIN_CODE_DIGITS, tidy_join_code};
 use super::model::{HouseholdName, HouseholdRow, JoinedHousehold, NewJoinCode, StartedHousehold};
 use super::store::{
@@ -78,7 +81,11 @@ impl Coordinate {
         typed_code: &str,
         network: &str,
     ) -> HouseholdResult<JoinedHousehold> {
-        let code = tidy_join_code(typed_code)?;
+        let invite_hash = invite_token_in(typed_code).map(|token| self.invite_hash(&token));
+        let code_hash = match invite_hash {
+            Some(_) => None,
+            None => Some(self.secret_code(&tidy_join_code(typed_code)?)),
+        };
         let guesses = [
             Subject {
                 limit: WRONG_CODES_BY_ACCOUNT,
@@ -97,11 +104,21 @@ impl Coordinate {
         self.ensure_not_paused(&connection, &guesses, TOO_MANY_CODES)
             .await?;
         let now = stored_time(self.clock.now());
-        let Some(household) =
-            household_with_code(&connection, &self.secret_code(&code), &now).await?
-        else {
+        let found = match (&invite_hash, &code_hash) {
+            (Some(invite_hash), _) => household_with_invite(&connection, invite_hash, &now)
+                .await?
+                .map(|invited| invited.household),
+            (None, Some(code_hash)) => household_with_code(&connection, code_hash, &now).await?,
+            (None, None) => None,
+        };
+        let Some(household) = found else {
             self.note_attempts(&connection, &guesses).await?;
-            return Err(HouseholdError::NoMatch(WRONG_CODE.into()));
+            let wrong = if invite_hash.is_some() {
+                LINK_NOT_WORKING
+            } else {
+                WRONG_CODE
+            };
+            return Err(HouseholdError::NoMatch(wrong.into()));
         };
         if member_for_account(&connection, &household.id, &account.id)
             .await?

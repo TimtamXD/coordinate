@@ -9,6 +9,8 @@ import { problemText } from "../ui/problemText";
 import { refusalAddress } from "./appSignInRequest";
 import type { AppSignInRequest } from "./appSignInRequest.types";
 import { HouseholdChoice } from "./HouseholdChoice";
+import { invitedLine } from "../households/invite/useInvitePreview";
+import { useHouseholdToAllow } from "./useHouseholdToAllow";
 
 interface AllowAppPageProps {
   signIn: AppSignInRequest;
@@ -26,23 +28,24 @@ function useConsent(signIn: AppSignInRequest) {
 
 export function AllowAppPage({ signIn, households }: AllowAppPageProps) {
   const { consent, problem } = useConsent(signIn);
-  const [householdId, setHouseholdId] = useState(households[0]?.id ?? "");
+  const { preview, householdId, setHouseholdId, householdName, householdForApproval } = useHouseholdToAllow(households);
   const [isBusy, setIsBusy] = useState(false);
   if (problem) return <AuthLayout title="Connect an AI app"><ProblemNote>{problem}</ProblemNote></AuthLayout>;
   if (!consent) return null;
   const allow = async () => {
     setIsBusy(true);
-    const approval = { client_id: signIn.clientId, redirect_uri: signIn.returnAddress, code_challenge: signIn.challenge, code_challenge_method: signIn.challengeMethod, state: signIn.state, household_id: householdId };
+    const approval = { client_id: signIn.clientId, redirect_uri: signIn.returnAddress, code_challenge: signIn.challenge, code_challenge_method: signIn.challengeMethod, state: signIn.state, household_id: await householdForApproval() };
     window.location.assign((await apps.approve(approval)).redirect_to);
   };
   return (
-    <AuthLayout title={`Let ${consent.name} use Coordinate?`}>
+    <AuthLayout title={`Let ${consent.name} use ${householdName ?? "Coordinate"}?`}>
       <StatusNote>An app calling itself <strong>{consent.name}</strong> wants to use Coordinate. Allow sends you back to <strong className="returns-to">{consent.returns_to}</strong></StatusNote>
       <div className="note"><strong>Coordinate hasn't checked this app.</strong> Only allow it if you just added Coordinate in it yourself.</div>
-      <HouseholdChoice households={households} chosenId={householdId} onChoose={setHouseholdId} />
+      {preview && <p className="note"><strong>{invitedLine(preview)}</strong> The people in {preview.household_name} can see what {consent.name} does there.</p>}
+      {!householdName && <HouseholdChoice households={households} chosenId={householdId} onChoose={setHouseholdId} />}
       <p className="muted">It can see and change chores, the fridge, the shopping list and notes, and do anything you can do here, but never see your password or recovery code.</p>
       <div className="toolbar">
-        <Button isStrong disabled={isBusy} onClick={allow}>Allow</Button>
+        <Button isStrong disabled={isBusy} onClick={allow}>{preview ? `Join ${preview.household_name} and allow` : "Allow"}</Button>
         <Button onClick={() => window.location.assign(refusalAddress(signIn))}>Cancel</Button>
       </div>
     </AuthLayout>

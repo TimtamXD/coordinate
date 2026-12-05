@@ -34,6 +34,28 @@
       "destination": "/api/coordinate"
     },
     {
+      "source": "/i/:token",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)text/event-stream(.*)"
+        }
+      ],
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/i/:token",
+      "has": [
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "(.*)application/json(.*)"
+        }
+      ],
+      "destination": "/api/coordinate"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

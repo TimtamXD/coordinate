@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AuthLayout } from "../account/AuthLayout";
-import { JoinCode } from "../households/JoinCode";
+import { InviteSomeone } from "../households/invite/InviteSomeone";
 import { AppSteps } from "../people/AppSteps";
 import { Button } from "../ui/Button";
 import type { Welcome } from "./welcome.types";
@@ -16,8 +16,7 @@ export function WelcomeSteps({ welcome, onDone }: WelcomeStepsProps) {
   if (isInviting && joinCode) {
     return (
       <AuthLayout title="Invite the people you live with">
-        <JoinCode code={joinCode} householdName={householdName} />
-        <p className="muted">Works for 7 days. Make a new one any time from People & agents.</p>
+        <InviteSomeone householdName={householdName} />
         <Button isStrong onClick={onDone}>Go to {householdName}</Button>
       </AuthLayout>
     );

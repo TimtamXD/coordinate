@@ -25,7 +25,7 @@ test("getting set up in one go: account and household on one screen, then your A
     async () => {
       await page.getByRole("button", { name: "Next" }).click();
       await expect(page.getByRole("heading", { name: "Invite the people you live with" })).toBeVisible();
-      await expect(page.getByLabel("Join code")).toHaveText(/^\d{4} \d{4}$/);
+      await expect(page.getByRole("region", { name: "Invite someone" }).getByRole("button", { name: "Invite someone" })).toBeVisible();
     },
     async () => {
       await page.getByRole("button", { name: "Go to Our place" }).click();
@@ -57,19 +57,4 @@ test("on a wide screen the set-up form stays one column, like on a phone", async
   const emailBox = await page.getByLabel("Email").boundingBox();
 
   expect(emailBox?.x).toBe(nameBox?.x);
-});
-
-test("the join code to share is shown big enough to read out", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("link", { name: "Make an account" }).click();
-  await page.getByLabel("Your name").fill("Tim");
-  await page.getByLabel("Email").fill(emailFor("Tim"));
-  await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByLabel("Name your household").fill("Our place");
-  await page.getByRole("button", { name: "Create account and household" }).click();
-  await page.getByLabel("I've saved it somewhere safe").check();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Next" }).click();
-
-  await expect(page.getByLabel("Join code")).toHaveCSS("font-size", "28px");
 });

@@ -73,3 +73,26 @@ pub struct HouseholdRow {
     pub id: String,
     pub name: String,
 }
+
+pub struct InviteRow {
+    pub nonce: String,
+    pub expires_at: String,
+}
+
+pub struct InvitedTo {
+    pub household: HouseholdRow,
+    pub invited_by: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct InviteLink {
+    pub token: String,
+    pub expires_at: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct InvitePreview {
+    pub household_name: String,
+    pub invited_by: String,
+    pub people: i64,
+}
