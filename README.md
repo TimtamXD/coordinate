@@ -85,4 +85,4 @@ Every version has a number like `1.4.2` (big change . new feature . bug fix). Se
 
 ## Licence
 
-MIT
+Free for you and your household, not for selling: make your own copy, run it and change it, but don't sell it or run it as a paid service without asking. The plain-English version is in [TERMS.md](TERMS.md); the legal text is [PolyForm Noncommercial 1.0.0](LICENSE). Versions up to v0.6.0 stay under MIT.

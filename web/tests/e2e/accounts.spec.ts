@@ -113,3 +113,13 @@ test("a forgotten password is reset with the recovery code, which is then replac
     },
   ]);
 });
+
+test("signing up tells you Coordinate is free for households but not for selling, with a link to the terms", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Make an account" }).click();
+
+  const termsLink = page.getByRole("link", { name: "terms" });
+
+  await expect(page.getByText("Free for you and your household. Not for resale or paid services.")).toBeVisible();
+  await expect(termsLink).toHaveAttribute("href", "https://github.com/timmytamz/coordinate/blob/main/TERMS.md");
+});
