@@ -31,8 +31,8 @@ function latestCoordinate(files: Record<string, string>): string {
   return `file://${tarball}`;
 }
 
-function getUpdates(copy: string, source: string): string {
-  const env = { ...process.env, GIT_AUTHOR_NAME: "Coordinate updates", GIT_AUTHOR_EMAIL: "updates@example.com", GIT_COMMITTER_NAME: "Coordinate updates", GIT_COMMITTER_EMAIL: "updates@example.com" };
+function getUpdates(copy: string, source: string, authorEmail = "updates@example.com"): string {
+  const env = { ...process.env, GIT_AUTHOR_NAME: "Coordinate updates", GIT_AUTHOR_EMAIL: authorEmail, GIT_COMMITTER_NAME: "Coordinate updates", GIT_COMMITTER_EMAIL: authorEmail };
   return execFileSync("sh", [UPDATE_SCRIPT, source], { cwd: copy, env }).toString();
 }
 
@@ -70,6 +70,19 @@ describe("getting the latest Coordinate into your own deployed copy", () => {
     const said = getUpdates(copy, latestCoordinate({ "README.md": "same" }));
 
     expect(said).toContain("Already up to date");
+  });
+
+  it.each([
+    ["an error message instead of an address", '{"message":"This GitHub API path is not available"}+tim@users.noreply.github.com'],
+    ["a blank address", "+tim@users.noreply.github.com"],
+    ["no @ at all", "tim.example.com"],
+  ])("refuses to sign an update with %s, because Vercel blocks deploys it can't match to a person", (_case, badEmail) => {
+    const copy = yourCopy({ "README.md": "old" });
+
+    const update = () => getUpdates(copy, latestCoordinate({ "README.md": "new" }), badEmail);
+
+    expect(update).toThrow();
+    expect(read(copy, "README.md")).toBe("old");
   });
 });
 
