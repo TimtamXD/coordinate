@@ -23,7 +23,7 @@ async fn handle_with_header_key(
     body: String,
 ) -> Result<Response, ApiError> {
     let key = bearer_from(&headers).ok_or(HouseholdError::Unauthorised)?;
-    respond(&household, &key, &body)
+    respond(&household, &key, &body).await
 }
 
 async fn handle_with_address_key(
@@ -31,11 +31,12 @@ async fn handle_with_address_key(
     Path(key): Path<String>,
     body: String,
 ) -> Result<Response, ApiError> {
-    respond(&household, &key, &body)
+    respond(&household, &key, &body).await
 }
 
-fn respond(household: &Household, key: &str, body: &str) -> Result<Response, ApiError> {
-    let actor = household.actor_for_key(key, household.agent_for_key(key))?;
+async fn respond(household: &Household, key: &str, body: &str) -> Result<Response, ApiError> {
+    let agent = household.agent_for_key(key).await?;
+    let actor = household.actor_for_key(key, agent).await?;
     let Ok(request) = serde_json::from_str::<RpcRequest>(body) else {
         return Ok(Json(failure(
             Value::Null,
@@ -45,9 +46,9 @@ fn respond(household: &Household, key: &str, body: &str) -> Result<Response, Api
         .into_response());
     };
     if let Some(agent_name) = client_name(&request) {
-        household.remember_agent(key, agent_name);
+        household.remember_agent(key, &agent_name).await?;
     }
-    Ok(match answer(household, &actor, request) {
+    Ok(match answer(household, &actor, request).await {
         Some(reply) => Json(reply).into_response(),
         None => StatusCode::ACCEPTED.into_response(),
     })

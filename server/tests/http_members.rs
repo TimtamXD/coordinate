@@ -6,7 +6,7 @@ use support::{TestHome, fresh_app, send};
 
 #[tokio::test]
 async fn a_new_install_says_it_is_not_set_up_yet() {
-    let app = fresh_app();
+    let app = fresh_app().await;
 
     let reply = send(&app, "GET", "/api/status", None, None).await;
 
@@ -45,7 +45,7 @@ async fn a_home_cannot_be_set_up_twice() {
 
 #[tokio::test]
 async fn setup_needs_a_name_for_the_first_person() {
-    let app = fresh_app();
+    let app = fresh_app().await;
 
     let reply = send(
         &app,
@@ -151,52 +151,61 @@ async fn the_status_says_there_is_no_tunnel_when_coordinate_starts_without_one()
     assert_eq!(reply.body["tunnel"], json!({"state": "off"}));
 }
 
-fn household_for_tunnel_tests() -> coordinate::household::Household {
+async fn household_for_tunnel_tests() -> coordinate::household::Household {
     coordinate::household::Household::new(
-        coordinate::platform::database::Database::in_memory().expect("database"),
+        coordinate::platform::database::Database::in_memory()
+            .await
+            .expect("database"),
         coordinate::platform::clock::FixedClock::at(support::moment(support::SATURDAY_MORNING)),
     )
 }
 
-fn tunnel_in_status(household: &coordinate::household::Household) -> serde_json::Value {
-    serde_json::to_value(household.home_status().expect("status")).expect("json")["tunnel"].clone()
+async fn tunnel_in_status(household: &coordinate::household::Household) -> serde_json::Value {
+    serde_json::to_value(household.home_status().await.expect("status")).expect("json")["tunnel"]
+        .clone()
 }
 
-#[test]
-fn the_status_says_the_tunnel_is_opening_until_its_address_is_known() {
-    let household = household_for_tunnel_tests();
+#[tokio::test]
+async fn the_status_says_the_tunnel_is_opening_until_its_address_is_known() {
+    let household = household_for_tunnel_tests().await;
 
     household.tunnel_opening();
 
-    assert_eq!(tunnel_in_status(&household), json!({"state": "opening"}));
+    assert_eq!(
+        tunnel_in_status(&household).await,
+        json!({"state": "opening"})
+    );
 }
 
-#[test]
-fn the_status_shows_the_tunnel_address_once_it_is_known() {
-    let household = household_for_tunnel_tests();
+#[tokio::test]
+async fn the_status_shows_the_tunnel_address_once_it_is_known() {
+    let household = household_for_tunnel_tests().await;
     household.tunnel_opening();
 
     household.set_public_address("https://quiet-river-1234.trycloudflare.com".into());
 
     assert_eq!(
-        tunnel_in_status(&household),
+        tunnel_in_status(&household).await,
         json!({"state": "ready", "address": "https://quiet-river-1234.trycloudflare.com"})
     );
 }
 
-#[test]
-fn the_status_says_the_tunnel_stopped_and_forgets_its_address_when_cloudflared_quits() {
-    let household = household_for_tunnel_tests();
+#[tokio::test]
+async fn the_status_says_the_tunnel_stopped_and_forgets_its_address_when_cloudflared_quits() {
+    let household = household_for_tunnel_tests().await;
     household.set_public_address("https://quiet-river-1234.trycloudflare.com".into());
 
     household.tunnel_stopped();
 
-    assert_eq!(tunnel_in_status(&household), json!({"state": "stopped"}));
+    assert_eq!(
+        tunnel_in_status(&household).await,
+        json!({"state": "stopped"})
+    );
 }
 
 #[tokio::test]
 async fn a_home_cannot_be_set_up_from_the_internet_through_the_tunnel() {
-    let app = fresh_app();
+    let app = fresh_app().await;
     let request = axum::http::Request::builder()
         .method("POST")
         .uri("/api/setup")

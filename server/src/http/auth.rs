@@ -28,6 +28,6 @@ impl FromRequestParts<Household> for SignedIn {
         household: &Household,
     ) -> Result<SignedIn, ApiError> {
         let key = bearer_key(parts).ok_or(ApiError(HouseholdError::Unauthorised))?;
-        Ok(SignedIn(household.actor_for_key(&key, None)?))
+        Ok(SignedIn(household.actor_for_key(&key, None).await?))
     }
 }

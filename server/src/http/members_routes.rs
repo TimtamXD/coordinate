@@ -20,7 +20,7 @@ pub fn routes() -> Router<Household> {
 }
 
 async fn status(State(household): State<Household>) -> ApiResult<HomeStatus> {
-    Ok(Json(household.home_status()?))
+    Ok(Json(household.home_status().await?))
 }
 
 const FORWARDED_HEADERS: [&str; 2] = ["cf-connecting-ip", "x-forwarded-for"];
@@ -39,14 +39,17 @@ async fn set_up(
         )
         .into());
     }
-    Ok((StatusCode::CREATED, Json(household.set_up_home(setup)?)))
+    Ok((
+        StatusCode::CREATED,
+        Json(household.set_up_home(setup).await?),
+    ))
 }
 
 async fn members(
     State(household): State<Household>,
     _signed_in: SignedIn,
 ) -> ApiResult<Vec<Member>> {
-    Ok(Json(household.members()?))
+    Ok(Json(household.members().await?))
 }
 
 async fn invite(
@@ -54,7 +57,10 @@ async fn invite(
     _signed_in: SignedIn,
     Json(new_member): Json<NewMember>,
 ) -> Result<(StatusCode, Json<Invitation>), ApiError> {
-    Ok((StatusCode::CREATED, Json(household.invite(new_member)?)))
+    Ok((
+        StatusCode::CREATED,
+        Json(household.invite(new_member).await?),
+    ))
 }
 
 async fn me(State(household): State<Household>, SignedIn(actor): SignedIn) -> Json<MemberProfile> {
@@ -65,5 +71,5 @@ async fn new_key(
     State(household): State<Household>,
     SignedIn(actor): SignedIn,
 ) -> ApiResult<Invitation> {
-    Ok(Json(household.replace_key(&actor.member)?))
+    Ok(Json(household.replace_key(&actor.member).await?))
 }

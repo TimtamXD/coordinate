@@ -1,15 +1,18 @@
 use chrono::NaiveDateTime;
-use rusqlite::{Connection, OptionalExtension, Row, params};
+use libsql::{Connection, Row, params};
 
 use super::model::{ActivityEntry, Change};
 use crate::members::model::Actor;
-use crate::platform::errors::HouseholdResult;
+use crate::platform::errors::{HouseholdError, HouseholdResult};
 use crate::platform::ids::new_id;
+use crate::platform::rows::{
+    fetch_all, fetch_optional, optional_time_column, stored_time, time_column,
+};
 
 const RECENT_ACTIVITY_LIMIT: i64 = 50;
 const ENTRY_QUERY: &str = "SELECT activity.id, activity.member_id, members.name, activity.agent, activity.summary, activity.record_kind, activity.record_id, activity.before_body, activity.happened_at, activity.undone_at FROM activity JOIN members ON members.id = activity.member_id";
 
-fn entry_from_row(row: &Row<'_>) -> rusqlite::Result<ActivityEntry> {
+fn entry_from_row(row: &Row) -> HouseholdResult<ActivityEntry> {
     let record_kind: String = row.get(5)?;
     Ok(ActivityEntry {
         id: row.get(0)?,
@@ -17,16 +20,19 @@ fn entry_from_row(row: &Row<'_>) -> rusqlite::Result<ActivityEntry> {
         member_name: row.get(2)?,
         agent: row.get(3)?,
         summary: row.get(4)?,
-        record_kind: serde_json::from_value(serde_json::Value::String(record_kind))
-            .map_err(|problem| rusqlite::Error::ToSqlConversionFailure(Box::new(problem)))?,
+        record_kind: serde_json::from_value(serde_json::Value::String(record_kind))?,
         record_id: row.get(6)?,
         before_body: row.get(7)?,
-        happened_at: row.get(8)?,
-        undone_at: row.get(9)?,
+        happened_at: time_column(row, 8)?,
+        undone_at: optional_time_column(row, 9)?,
     })
 }
 
-pub fn record_change(
+fn count_from_row(row: &Row) -> HouseholdResult<i64> {
+    Ok(row.get(0)?)
+}
+
+pub async fn record_change(
     connection: &Connection,
     actor: &Actor,
     change: Change<'_>,
@@ -38,51 +44,55 @@ pub fn record_change(
         .to_string();
     connection.execute(
         "INSERT INTO activity (id, member_id, agent, summary, record_kind, record_id, before_body, happened_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-        params![new_id(), actor.member.id, actor.agent, change.summary, record_kind, change.record_id, change.before_body, happened_at],
-    )?;
+        params![new_id(), actor.member.id.as_str(), actor.agent.clone(), change.summary, record_kind, change.record_id, change.before_body, stored_time(happened_at)],
+    ).await?;
     Ok(())
 }
 
-pub fn recent_entries(connection: &Connection) -> HouseholdResult<Vec<ActivityEntry>> {
-    let mut query = connection.prepare(&format!(
-        "{ENTRY_QUERY} ORDER BY activity.rowid DESC LIMIT ?1"
-    ))?;
-    let entries = query
-        .query_map(params![RECENT_ACTIVITY_LIMIT], entry_from_row)?
-        .collect::<Result<Vec<_>, _>>()?;
-    Ok(entries)
+pub async fn recent_entries(connection: &Connection) -> HouseholdResult<Vec<ActivityEntry>> {
+    let statement = format!("{ENTRY_QUERY} ORDER BY activity.rowid DESC LIMIT ?1");
+    fetch_all(
+        connection,
+        &statement,
+        params![RECENT_ACTIVITY_LIMIT],
+        entry_from_row,
+    )
+    .await
 }
 
-pub fn entry_by_id(connection: &Connection, id: &str) -> HouseholdResult<Option<ActivityEntry>> {
-    Ok(connection
-        .query_row(
-            &format!("{ENTRY_QUERY} WHERE activity.id = ?1"),
-            params![id],
-            entry_from_row,
-        )
-        .optional()?)
+pub async fn entry_by_id(
+    connection: &Connection,
+    id: &str,
+) -> HouseholdResult<Option<ActivityEntry>> {
+    let statement = format!("{ENTRY_QUERY} WHERE activity.id = ?1");
+    fetch_optional(connection, &statement, params![id], entry_from_row).await
 }
 
-pub fn mark_undone(
+pub async fn mark_undone(
     connection: &Connection,
     id: &str,
     undone_at: NaiveDateTime,
 ) -> HouseholdResult<()> {
-    connection.execute(
-        "UPDATE activity SET undone_at = ?1 WHERE id = ?2",
-        params![undone_at, id],
-    )?;
+    connection
+        .execute(
+            "UPDATE activity SET undone_at = ?1 WHERE id = ?2",
+            params![stored_time(undone_at), id],
+        )
+        .await?;
     Ok(())
 }
 
-pub fn has_newer_live_change(
+pub async fn has_newer_live_change(
     connection: &Connection,
     entry: &ActivityEntry,
 ) -> HouseholdResult<bool> {
-    let newer: i64 = connection.query_row(
+    let newer = fetch_optional(
+        connection,
         "SELECT COUNT(*) FROM activity WHERE record_id = ?1 AND undone_at IS NULL AND rowid > (SELECT rowid FROM activity WHERE id = ?2)",
-        params![entry.record_id, entry.id],
-        |row| row.get(0),
-    )?;
+        params![entry.record_id.as_str(), entry.id.as_str()],
+        count_from_row,
+    )
+    .await?
+    .ok_or_else(|| HouseholdError::Corrupt("count returned no row".into()))?;
     Ok(newer > 0)
 }

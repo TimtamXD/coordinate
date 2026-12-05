@@ -8,16 +8,16 @@ use crate::platform::ids::new_id;
 use crate::platform::records::{RecordKind, load, load_all};
 
 impl Household {
-    pub fn shopping_list(&self) -> HouseholdResult<Vec<ShoppingEntry>> {
+    pub async fn shopping_list(&self) -> HouseholdResult<Vec<ShoppingEntry>> {
         let entries: Vec<ShoppingEntry> =
-            load_all(&self.database.lock(), RecordKind::ShoppingEntry)?;
+            load_all(&*self.database.lock().await, RecordKind::ShoppingEntry).await?;
         Ok(entries
             .into_iter()
             .filter(|entry| entry.bought_at.is_none())
             .collect())
     }
 
-    pub fn add_to_shopping_list(
+    pub async fn add_to_shopping_list(
         &self,
         actor: &Actor,
         draft: ShoppingDraft,
@@ -37,14 +37,23 @@ impl Household {
                 summary,
             },
             &entry,
-        )?;
+        )
+        .await?;
         Ok(entry)
     }
 
-    pub fn mark_bought(&self, actor: &Actor, entry_id: &str) -> HouseholdResult<ShoppingEntry> {
-        let mut entry: ShoppingEntry =
-            load(&self.database.lock(), RecordKind::ShoppingEntry, entry_id)?
-                .ok_or_else(|| HouseholdError::NotFound("That shopping list entry".into()))?;
+    pub async fn mark_bought(
+        &self,
+        actor: &Actor,
+        entry_id: &str,
+    ) -> HouseholdResult<ShoppingEntry> {
+        let mut entry: ShoppingEntry = load(
+            &*self.database.lock().await,
+            RecordKind::ShoppingEntry,
+            entry_id,
+        )
+        .await?
+        .ok_or_else(|| HouseholdError::NotFound("That shopping list entry".into()))?;
         entry.bought_at = Some(self.clock.now());
         let summary = format!("Bought {}", entry.name);
         self.save_tracked(
@@ -55,7 +64,8 @@ impl Household {
                 summary,
             },
             &entry,
-        )?;
+        )
+        .await?;
         Ok(entry)
     }
 }

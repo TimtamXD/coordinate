@@ -13,7 +13,9 @@ pub enum HouseholdError {
     #[error("{0}")]
     Forbidden(String),
     #[error("storage problem: {0}")]
-    Storage(#[from] rusqlite::Error),
+    Storage(#[from] libsql::Error),
+    #[error("stored data problem: {0}")]
+    Corrupt(String),
     #[error("data problem: {0}")]
     Data(#[from] serde_json::Error),
 }
