@@ -10,6 +10,8 @@ pub mod feedback_routes;
 pub mod household_routes;
 pub mod inventory_routes;
 pub mod members_routes;
+pub mod oauth_routes;
+pub mod public_address;
 pub mod request_log;
 pub mod same_site;
 pub mod session_cookie;

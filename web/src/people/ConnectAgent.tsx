@@ -4,8 +4,10 @@ import type { Hosting, TunnelStatus } from "../api/household.types";
 import { Button } from "../ui/Button";
 import { CopyButton } from "../ui/CopyButton";
 import { Panel } from "../ui/Panel";
+import { AppSteps } from "./AppSteps";
+import { ConnectedApps } from "./ConnectedApps";
 import { ConnectGrok } from "./ConnectGrok";
-import { claudeCodeCommand, desktopAppConfig, mcpAddress } from "./agentSetup";
+import { claudeCodeCommand, desktopAppConfig } from "./agentSetup";
 
 const KEY_PLACEHOLDER = "YOUR-KEY";
 
@@ -32,7 +34,11 @@ export function ConnectAgent({ tunnel, hosting }: { tunnel: TunnelStatus; hostin
   const grokAddress: TunnelStatus = hosting === "cloud" ? { state: "ready", address: origin } : tunnel;
   return (
     <Panel title="Connect your AI agent" tone="pink">
-      <p>Your key belongs to you in this household only, so an agent can only ever see this household. Works with Claude, ChatGPT, Grok, Gemini or any agent that speaks MCP. Address: <span className="mono">{mcpAddress(origin)}</span></p>
+      <AppSteps origin={origin} />
+      <div className="label">Connected apps</div>
+      <ConnectedApps />
+      <div className="label">Or use a key (Claude Code, desktop apps)</div>
+      <p className="muted">A key belongs to you in this household only, so an agent can only ever see this household.</p>
       <div className="toolbar">
         <MakeKey hasKey={madeKey !== null} onMade={setMadeKey} />
         {madeKey && <CopyButton label="Copy my key" text={madeKey} />}

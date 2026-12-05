@@ -1,4 +1,5 @@
 use axum::extract::{Path, State};
+use axum::http::header::WWW_AUTHENTICATE;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
@@ -12,6 +13,7 @@ use crate::coordinate::Coordinate;
 use crate::event_log::model::{RequestAttribution, WhoAsked};
 use crate::http::caller::Caller;
 use crate::http::errors::ApiError;
+use crate::http::public_address::mcp_resource_metadata;
 use crate::platform::errors::HouseholdError;
 
 pub fn routes() -> Router<Coordinate> {
@@ -27,8 +29,22 @@ async fn handle_with_header_key(
     headers: HeaderMap,
     body: String,
 ) -> Result<Response, ApiError> {
-    let key = bearer_from(&headers).ok_or(HouseholdError::Unauthorised)?;
-    respond(coordinate, caller, attribution, &key, &body).await
+    let Some(key) = bearer_from(&headers) else {
+        return Ok(sign_in_needed(&headers));
+    };
+    let reply = respond(coordinate, caller, attribution, &key, &body).await;
+    match reply {
+        Err(ApiError(HouseholdError::Unauthorised)) => Ok(sign_in_needed(&headers)),
+        other => other,
+    }
+}
+
+fn sign_in_needed(headers: &HeaderMap) -> Response {
+    let pointer = format!(
+        r#"Bearer resource_metadata="{}""#,
+        mcp_resource_metadata(headers)
+    );
+    (StatusCode::UNAUTHORIZED, [(WWW_AUTHENTICATE, pointer)]).into_response()
 }
 
 async fn handle_with_address_key(

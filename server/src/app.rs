@@ -6,7 +6,7 @@ use crate::http::request_log::log_each_request;
 use crate::http::same_site::only_the_dashboard_changes_things;
 use crate::http::{
     account_routes, activity_routes, calendar_routes, chores_routes, event_log_routes,
-    feedback_routes, household_routes, inventory_routes, members_routes, web_assets,
+    feedback_routes, household_routes, inventory_routes, members_routes, oauth_routes, web_assets,
 };
 use crate::mcp;
 use crate::platform::clock::Clock;
@@ -30,6 +30,7 @@ pub fn router_for(coordinate: Coordinate) -> Router {
         .merge(calendar_routes::routes())
         .merge(feedback_routes::routes())
         .merge(event_log_routes::routes())
+        .merge(oauth_routes::routes())
         .merge(mcp::http_route::routes())
         .fallback(web_assets::serve_dashboard)
         .layer(from_fn(only_the_dashboard_changes_things))

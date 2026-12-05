@@ -6,6 +6,8 @@ pub struct Reply {
     pub text: String,
     pub session: Option<String>,
     pub set_cookie: Option<String>,
+    pub www_authenticate: Option<String>,
+    pub cache_control: Option<String>,
 }
 
 pub struct Visit {
@@ -62,10 +64,25 @@ impl Visit {
     }
 
     pub async fn send(self, method: &str, path: &str, body: Option<Value>) -> Reply {
+        let text = body.map(|value| value.to_string()).unwrap_or_default();
+        self.send_text(method, path, "application/json", text).await
+    }
+
+    pub async fn send_form(self, path: &str, form: &str) -> Reply {
+        self.send_text(
+            "POST",
+            path,
+            "application/x-www-form-urlencoded",
+            form.to_string(),
+        )
+        .await
+    }
+
+    async fn send_text(self, method: &str, path: &str, content_type: &str, text: String) -> Reply {
         let mut request = Request::builder()
             .method(method)
             .uri(path)
-            .header("content-type", "application/json");
+            .header("content-type", content_type);
         if self.is_from_dashboard {
             request = request.header(DASHBOARD_HEADER, "dashboard");
         }
@@ -81,11 +98,7 @@ impl Visit {
         for (name, value) in &self.headers {
             request = request.header(name, value);
         }
-        let mut request = request
-            .body(Body::from(
-                body.map(|value| value.to_string()).unwrap_or_default(),
-            ))
-            .expect("request");
+        let mut request = request.body(Body::from(text)).expect("request");
         if let Some(address) = &self.address {
             let socket: SocketAddr = format!("{address}:50000").parse().expect("address");
             request.extensions_mut().insert(ConnectInfo(socket));
@@ -96,6 +109,16 @@ impl Visit {
 
 async fn reply_from(response: axum::response::Response) -> Reply {
     let status = response.status();
+    let cache_control = response
+        .headers()
+        .get("cache-control")
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_string);
+    let www_authenticate = response
+        .headers()
+        .get("www-authenticate")
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_string);
     let set_cookie = response
         .headers()
         .get("set-cookie")
@@ -116,6 +139,8 @@ async fn reply_from(response: axum::response::Response) -> Reply {
         text,
         session,
         set_cookie,
+        www_authenticate,
+        cache_control,
     }
 }
 

@@ -22,6 +22,18 @@
       "destination": "/api/coordinate"
     },
     {
+      "source": "/.well-known/:path*",
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/oauth/register",
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/oauth/token",
+      "destination": "/api/coordinate"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

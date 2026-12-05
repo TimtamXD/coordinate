@@ -4,6 +4,7 @@ mod clock;
 mod event_log;
 mod legacy;
 mod mcp;
+mod oauth;
 mod people;
 mod visit;
 
@@ -13,6 +14,8 @@ pub use event_log::*;
 #[allow(unused_imports)]
 pub use legacy::*;
 pub use mcp::*;
+#[allow(unused_imports)]
+pub use oauth::*;
 pub use people::*;
 pub use visit::*;
 
