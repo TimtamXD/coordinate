@@ -2,6 +2,7 @@ use axum::Router;
 use axum::middleware::{from_fn, from_fn_with_state};
 
 use crate::coordinate::Coordinate;
+use crate::http::reminders_on_each_visit::send_due_reminders_after_each_visit;
 use crate::http::request_log::log_each_request;
 use crate::http::same_site::only_the_dashboard_changes_things;
 use crate::http::{
@@ -50,5 +51,9 @@ pub fn router_for(coordinate: Coordinate) -> Router {
         .fallback(web_assets::serve_dashboard)
         .layer(from_fn(only_the_dashboard_changes_things))
         .layer(from_fn_with_state(coordinate.clone(), log_each_request))
+        .layer(from_fn_with_state(
+            coordinate.clone(),
+            send_due_reminders_after_each_visit,
+        ))
         .with_state(coordinate)
 }

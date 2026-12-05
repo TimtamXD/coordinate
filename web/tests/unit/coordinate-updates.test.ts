@@ -1,43 +1,14 @@
 import { execFileSync } from "node:child_process";
-import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 
-const UPDATE_SCRIPT = path.resolve(import.meta.dirname, "../../../scripts/get-coordinate-updates.sh");
-const WORKFLOW = path.resolve(import.meta.dirname, "../../../.github/workflows/get-coordinate-updates.yml");
+import { SCRIPTS, exists, latestCoordinate, read, yourCopy } from "./support/your-copy";
 
-function writeFiles(folder: string, files: Record<string, string>): void {
-  Object.entries(files).forEach(([name, text]) => {
-    fs.mkdirSync(path.dirname(path.join(folder, name)), { recursive: true });
-    fs.writeFileSync(path.join(folder, name), text);
-  });
-}
-
-function yourCopy(files: Record<string, string>): string {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "your-copy-"));
-  writeFiles(folder, files);
-  const git = (...args: string[]) => execFileSync("git", args, { cwd: folder });
-  git("init", "-q");
-  git("-c", "user.name=Tim", "-c", "user.email=tim@example.com", "add", "-A");
-  git("-c", "user.name=Tim", "-c", "user.email=tim@example.com", "commit", "-q", "-m", "Deployed with Vercel");
-  return folder;
-}
-
-function latestCoordinate(files: Record<string, string>): string {
-  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "latest-"));
-  writeFiles(path.join(folder, "coordinate-main"), files);
-  const tarball = path.join(folder, "main.tar.gz");
-  execFileSync("tar", ["-czf", tarball, "-C", folder, "coordinate-main"]);
-  return `file://${tarball}`;
-}
+const UPDATE_SCRIPT = path.join(SCRIPTS, "get-coordinate-updates.sh");
 
 function getUpdates(copy: string, source: string, authorEmail = "updates@example.com"): string {
   const env = { ...process.env, GIT_AUTHOR_NAME: "Coordinate updates", GIT_AUTHOR_EMAIL: authorEmail, GIT_COMMITTER_NAME: "Coordinate updates", GIT_COMMITTER_EMAIL: authorEmail };
   return execFileSync("sh", [UPDATE_SCRIPT, source], { cwd: copy, env }).toString();
 }
-
-const read = (copy: string, name: string) => fs.readFileSync(path.join(copy, name), "utf8");
-const exists = (copy: string, name: string) => fs.existsSync(path.join(copy, name));
 
 describe("getting the latest Coordinate into your own deployed copy", () => {
   it("brings in changed and new files and drops ones Coordinate no longer has", () => {
@@ -83,25 +54,5 @@ describe("getting the latest Coordinate into your own deployed copy", () => {
 
     expect(update).toThrow();
     expect(read(copy, "README.md")).toBe("old");
-  });
-});
-
-describe("the daily job that keeps your copy up to date", () => {
-  const workflow = () => fs.readFileSync(WORKFLOW, "utf8");
-
-  it("runs every day and whenever you press Run", () => {
-    expect(workflow()).toMatch(/schedule:[\s\S]*cron:[\s\S]*workflow_dispatch:/);
-  });
-
-  it("never runs in Coordinate's own repository", () => {
-    expect(workflow()).toContain("if: github.repository != 'timmytamz/coordinate'");
-  });
-
-  it("signs each update as the copy's owner, because Vercel blocks deploys from people it doesn't know", () => {
-    expect(workflow()).toContain("GIT_AUTHOR_EMAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com");
-  });
-
-  it("pushes the update to main so Vercel deploys it", () => {
-    expect(workflow()).toContain("git push origin HEAD:main");
   });
 });

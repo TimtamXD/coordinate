@@ -14,6 +14,7 @@ pub mod members_routes;
 pub mod notification_routes;
 pub mod oauth_routes;
 pub mod public_address;
+pub mod reminders_on_each_visit;
 pub mod request_log;
 pub mod same_site;
 pub mod session_cookie;
