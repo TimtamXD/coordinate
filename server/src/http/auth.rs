@@ -3,13 +3,15 @@ use axum::http::header::AUTHORIZATION;
 use axum::http::request::Parts;
 
 use super::errors::ApiError;
-use crate::household::Household;
-use crate::members::model::Actor;
+use super::session_cookie::{SignedInAccount, session_token};
+use crate::coordinate::Coordinate;
+use crate::members::access::HouseholdAccess;
 use crate::platform::errors::HouseholdError;
 
 const BEARER_PREFIX: &str = "Bearer ";
+pub const HOUSEHOLD_HEADER: &str = "x-coordinate-household";
 
-pub struct SignedIn(pub Actor);
+pub struct InHousehold(pub HouseholdAccess);
 
 pub fn bearer_key(parts: &Parts) -> Option<String> {
     parts
@@ -20,14 +22,33 @@ pub fn bearer_key(parts: &Parts) -> Option<String> {
         .map(|key| key.trim().to_string())
 }
 
-impl FromRequestParts<Household> for SignedIn {
+fn chosen_household(parts: &Parts) -> Option<String> {
+    parts
+        .headers
+        .get(HOUSEHOLD_HEADER)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_string)
+}
+
+impl FromRequestParts<Coordinate> for InHousehold {
     type Rejection = ApiError;
 
     async fn from_request_parts(
         parts: &mut Parts,
-        household: &Household,
-    ) -> Result<SignedIn, ApiError> {
-        let key = bearer_key(parts).ok_or(ApiError(HouseholdError::Unauthorised))?;
-        Ok(SignedIn(household.actor_for_key(&key, None).await?))
+        coordinate: &Coordinate,
+    ) -> Result<InHousehold, ApiError> {
+        if let Some(key) = bearer_key(parts) {
+            return Ok(InHousehold(coordinate.agent_access(&key).await?));
+        }
+        if session_token(parts).is_none() {
+            return Err(HouseholdError::Unauthorised.into());
+        }
+        let SignedInAccount { account, .. } =
+            SignedInAccount::from_request_parts(parts, coordinate).await?;
+        let household_id = chosen_household(parts)
+            .ok_or_else(|| HouseholdError::Invalid("Choose a household first".into()))?;
+        Ok(InHousehold(
+            coordinate.dashboard_access(&account, &household_id).await?,
+        ))
     }
 }

@@ -1,9 +1,12 @@
 use axum::Json;
 use axum::http::StatusCode;
+use axum::http::header::RETRY_AFTER;
 use axum::response::{IntoResponse, Response};
 use serde_json::json;
 
 use crate::platform::errors::HouseholdError;
+
+const SERVER_TROUBLE: &str = "Something went wrong on the server. Try again in a moment.";
 
 pub struct ApiError(pub HouseholdError);
 
@@ -16,11 +19,11 @@ impl From<HouseholdError> for ApiError {
 pub fn status_for(problem: &HouseholdError) -> StatusCode {
     match problem {
         HouseholdError::Invalid(_) => StatusCode::UNPROCESSABLE_ENTITY,
-        HouseholdError::NotFound(_) => StatusCode::NOT_FOUND,
+        HouseholdError::NotFound(_) | HouseholdError::NoMatch(_) => StatusCode::NOT_FOUND,
         HouseholdError::Conflict(_) => StatusCode::CONFLICT,
-        HouseholdError::Unauthorised => StatusCode::UNAUTHORIZED,
+        HouseholdError::Unauthorised | HouseholdError::NotSignedIn(_) => StatusCode::UNAUTHORIZED,
         HouseholdError::Forbidden(_) => StatusCode::FORBIDDEN,
-        HouseholdError::TooMany(_) => StatusCode::TOO_MANY_REQUESTS,
+        HouseholdError::TooMany(_) | HouseholdError::Paused { .. } => StatusCode::TOO_MANY_REQUESTS,
         HouseholdError::Storage(_) | HouseholdError::Data(_) | HouseholdError::Corrupt(_) => {
             StatusCode::INTERNAL_SERVER_ERROR
         }
@@ -29,11 +32,23 @@ pub fn status_for(problem: &HouseholdError) -> StatusCode {
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        (
-            status_for(&self.0),
-            Json(json!({ "error": self.0.to_string() })),
-        )
-            .into_response()
+        let status = status_for(&self.0);
+        match self.0 {
+            HouseholdError::Paused {
+                message,
+                retry_after_seconds,
+            } => (
+                status,
+                [(RETRY_AFTER, retry_after_seconds.to_string())],
+                Json(json!({ "error": message, "retry_after_seconds": retry_after_seconds })),
+            )
+                .into_response(),
+            problem if status == StatusCode::INTERNAL_SERVER_ERROR => {
+                eprintln!("server problem: {problem}");
+                (status, Json(json!({ "error": SERVER_TROUBLE }))).into_response()
+            }
+            problem => (status, Json(json!({ "error": problem.to_string() }))).into_response(),
+        }
     }
 }
 

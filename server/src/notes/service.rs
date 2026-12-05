@@ -15,6 +15,7 @@ impl Household {
             .or_else(|| actor.agent.clone())
             .unwrap_or_else(|| UNNAMED_AGENT.into());
         let note = StoredNote {
+            household_id: &self.id,
             member_id: &actor.member.id,
             agent: &agent,
             transcript: &transcript,
@@ -25,6 +26,6 @@ impl Household {
     }
 
     pub async fn notes(&self) -> HouseholdResult<Vec<ConversationNote>> {
-        recent_notes(&*self.database.lock().await).await
+        recent_notes(&*self.database.lock().await, &self.id).await
     }
 }

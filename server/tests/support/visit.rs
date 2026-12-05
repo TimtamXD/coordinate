@@ -1,0 +1,129 @@
+use super::*;
+
+pub struct Reply {
+    pub status: StatusCode,
+    pub body: Value,
+    pub text: String,
+    pub session: Option<String>,
+    pub set_cookie: Option<String>,
+}
+
+pub struct Visit {
+    app: Router,
+    session: Option<String>,
+    household_id: Option<String>,
+    key: Option<String>,
+    address: Option<String>,
+    is_from_dashboard: bool,
+    headers: Vec<(String, String)>,
+}
+
+impl Visit {
+    pub fn new(app: &Router) -> Visit {
+        Visit {
+            app: app.clone(),
+            session: None,
+            household_id: None,
+            key: None,
+            address: Some(HOME_ADDRESS.into()),
+            is_from_dashboard: true,
+            headers: Vec::new(),
+        }
+    }
+
+    pub fn from(mut self, address: &str) -> Visit {
+        self.address = Some(address.to_string());
+        self
+    }
+
+    pub fn with_session(mut self, session: &str) -> Visit {
+        self.session = Some(session.to_string());
+        self
+    }
+
+    pub fn in_household(mut self, household_id: &str) -> Visit {
+        self.household_id = Some(household_id.to_string());
+        self
+    }
+
+    pub fn with_key(mut self, key: &str) -> Visit {
+        self.key = Some(key.to_string());
+        self
+    }
+
+    pub fn sent_by_another_site(mut self) -> Visit {
+        self.is_from_dashboard = false;
+        self
+    }
+
+    pub fn with_header(mut self, name: &str, value: &str) -> Visit {
+        self.headers.push((name.to_string(), value.to_string()));
+        self
+    }
+
+    pub async fn send(self, method: &str, path: &str, body: Option<Value>) -> Reply {
+        let mut request = Request::builder()
+            .method(method)
+            .uri(path)
+            .header("content-type", "application/json");
+        if self.is_from_dashboard {
+            request = request.header(DASHBOARD_HEADER, "dashboard");
+        }
+        if let Some(session) = &self.session {
+            request = request.header("cookie", format!("coordinate_session={session}"));
+        }
+        if let Some(household_id) = &self.household_id {
+            request = request.header(HOUSEHOLD_HEADER, household_id);
+        }
+        if let Some(key) = &self.key {
+            request = request.header("authorization", format!("Bearer {key}"));
+        }
+        for (name, value) in &self.headers {
+            request = request.header(name, value);
+        }
+        let mut request = request
+            .body(Body::from(
+                body.map(|value| value.to_string()).unwrap_or_default(),
+            ))
+            .expect("request");
+        if let Some(address) = &self.address {
+            let socket: SocketAddr = format!("{address}:50000").parse().expect("address");
+            request.extensions_mut().insert(ConnectInfo(socket));
+        }
+        reply_from(self.app.oneshot(request).await.expect("response")).await
+    }
+}
+
+async fn reply_from(response: axum::response::Response) -> Reply {
+    let status = response.status();
+    let set_cookie = response
+        .headers()
+        .get("set-cookie")
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_string);
+    let session = set_cookie.as_deref().and_then(session_from_cookie);
+    let bytes = response
+        .into_body()
+        .collect()
+        .await
+        .expect("body")
+        .to_bytes();
+    let text = String::from_utf8_lossy(&bytes).to_string();
+    let body = serde_json::from_str(&text).unwrap_or(Value::Null);
+    Reply {
+        status,
+        body,
+        text,
+        session,
+        set_cookie,
+    }
+}
+
+fn session_from_cookie(cookie: &str) -> Option<String> {
+    cookie
+        .split(';')
+        .next()?
+        .strip_prefix("coordinate_session=")
+        .filter(|value| !value.is_empty())
+        .map(str::to_string)
+}

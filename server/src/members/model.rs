@@ -1,14 +1,26 @@
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Role {
+    Owner,
+    Member,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Member {
     pub id: String,
     pub name: String,
     pub colour: String,
+    pub role: Role,
     #[serde(skip_serializing)]
-    pub key: String,
+    pub household_id: String,
     #[serde(skip_serializing)]
-    pub calendar_token: String,
+    pub account_id: Option<String>,
+    #[serde(skip_serializing)]
+    pub agent_name: Option<String>,
+    #[serde(skip_serializing)]
+    pub calendar_version: i64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -16,20 +28,33 @@ pub struct MemberProfile {
     pub id: String,
     pub name: String,
     pub colour: String,
+    pub role: Role,
+    pub household_id: String,
     pub calendar_path: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct Invitation {
-    pub member: Member,
+pub struct NewAgentKey {
     pub key: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
-pub struct HomeStatus {
-    pub is_set_up: bool,
-    pub home_name: Option<String>,
-    pub tunnel: TunnelStatus,
+pub struct UnclaimedPerson {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Access {
+    Dashboard,
+    Agent,
+}
+
+#[derive(Debug, Clone)]
+pub struct Actor {
+    pub member: Member,
+    pub agent: Option<String>,
+    pub access: Access,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
@@ -44,19 +69,10 @@ pub enum TunnelStatus {
     Stopped,
 }
 
-#[derive(Debug, Clone, Deserialize)]
-pub struct HomeSetup {
-    pub home_name: String,
-    pub your_name: String,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-pub struct NewMember {
-    pub name: String,
-}
-
-#[derive(Debug, Clone)]
-pub struct Actor {
-    pub member: Member,
-    pub agent: Option<String>,
+pub struct NewMemberRow<'row> {
+    pub household_id: &'row str,
+    pub account_id: &'row str,
+    pub name: &'row str,
+    pub role: Role,
+    pub joined_at: &'row str,
 }

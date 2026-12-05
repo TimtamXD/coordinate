@@ -1,7 +1,20 @@
 #![allow(dead_code)]
 
+mod clock;
+mod mcp;
+mod people;
+mod visit;
+
+pub use clock::*;
+pub use mcp::*;
+pub use people::*;
+pub use visit::*;
+
+use std::net::SocketAddr;
+
 use axum::Router;
 use axum::body::Body;
+use axum::extract::ConnectInfo;
 use axum::http::{Request, StatusCode};
 use chrono::NaiveDateTime;
 use coordinate::app::build_app;
@@ -13,124 +26,45 @@ use tower::ServiceExt;
 
 pub const SATURDAY_MORNING: &str = "2026-12-05 08:00";
 
-pub struct Reply {
-    pub status: StatusCode,
-    pub body: Value,
-    pub text: String,
+pub const PASSWORD: &str = "correct horse battery staple";
+pub const DASHBOARD_HEADER: &str = "x-coordinate";
+pub const HOUSEHOLD_HEADER: &str = "x-coordinate-household";
+pub const HOME_ADDRESS: &str = "127.0.0.1";
+
+pub fn email_for(name: &str) -> String {
+    format!("{}@example.com", name.to_lowercase())
 }
 
-pub struct TestHome {
-    pub app: Router,
-    pub alex_key: String,
-    pub alex_id: String,
-}
-
-impl TestHome {
-    pub async fn set_up() -> TestHome {
-        let app = fresh_app().await;
-        let reply = send(
-            &app,
-            "POST",
-            "/api/setup",
-            None,
-            Some(json!({"home_name": "Our place", "your_name": "Alex"})),
-        )
-        .await;
-        TestHome {
-            app,
-            alex_key: reply.body["key"].as_str().expect("setup key").to_string(),
-            alex_id: reply.body["member"]["id"]
-                .as_str()
-                .expect("member id")
-                .to_string(),
-        }
-    }
-
-    pub async fn as_alex(&self, method: &str, path: &str, body: Option<Value>) -> Reply {
-        send(&self.app, method, path, Some(&self.alex_key), body).await
-    }
-
-    pub async fn with_key(
-        &self,
-        key: &str,
-        method: &str,
-        path: &str,
-        body: Option<Value>,
-    ) -> Reply {
-        send(&self.app, method, path, Some(key), body).await
-    }
-
-    pub async fn anonymous(&self, method: &str, path: &str, body: Option<Value>) -> Reply {
-        send(&self.app, method, path, None, body).await
-    }
-
-    pub async fn invite_sam(&self) -> (String, String) {
-        let reply = self
-            .as_alex("POST", "/api/members", Some(json!({"name": "Sam"})))
-            .await;
-        (
-            reply.body["member"]["id"]
-                .as_str()
-                .expect("sam id")
-                .to_string(),
-            reply.body["key"].as_str().expect("sam key").to_string(),
-        )
-    }
+pub fn text_at(body: &Value, path: &[&str]) -> String {
+    path.iter()
+        .fold(body, |value, step| &value[*step])
+        .as_str()
+        .unwrap_or_else(|| panic!("no text at {path:?} in {body}"))
+        .to_string()
 }
 
 pub async fn fresh_app() -> Router {
+    app_at(moment(SATURDAY_MORNING)).await
+}
+
+pub async fn app_at(now: NaiveDateTime) -> Router {
     let database = Database::in_memory().await.expect("in-memory database");
-    let clock = FixedClock::at(moment(SATURDAY_MORNING));
-    build_app(database, clock)
+    build_app(database, FixedClock::at(now)).await
 }
 
-pub fn moment(text: &str) -> NaiveDateTime {
-    NaiveDateTime::parse_from_str(text, "%Y-%m-%d %H:%M").expect("test time")
-}
+pub const WRONG_PASSWORD: &str = "not the right password";
+pub const NEW_PASSWORD: &str = "a much longer new password";
 
-pub async fn send(
-    app: &Router,
-    method: &str,
-    path: &str,
-    key: Option<&str>,
-    body: Option<Value>,
-) -> Reply {
-    let mut request = Request::builder()
-        .method(method)
-        .uri(path)
-        .header("content-type", "application/json");
-    if let Some(key) = key {
-        request = request.header("authorization", format!("Bearer {key}"));
-    }
-    let payload = body.map(|value| value.to_string()).unwrap_or_default();
-    let response = app
-        .clone()
-        .oneshot(request.body(Body::from(payload)).expect("request"))
+pub async fn sign_in(app: &Router, email: &str, password: &str) -> Reply {
+    Visit::new(app)
+        .send(
+            "POST",
+            "/api/account/sign-in",
+            Some(json!({"email": email, "password": password})),
+        )
         .await
-        .expect("response");
-    let status = response.status();
-    let bytes = response
-        .into_body()
-        .collect()
-        .await
-        .expect("body")
-        .to_bytes();
-    let text = String::from_utf8_lossy(&bytes).to_string();
-    let body = serde_json::from_str(&text).unwrap_or(Value::Null);
-    Reply { status, body, text }
 }
 
-pub fn rpc(method: &str, params: Value) -> Value {
-    json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
-}
-
-pub fn call(tool: &str, arguments: Value) -> Value {
-    rpc("tools/call", json!({"name": tool, "arguments": arguments}))
-}
-
-pub fn tool_text(reply: &Value) -> String {
-    reply["result"]["content"][0]["text"]
-        .as_str()
-        .unwrap_or_default()
-        .to_string()
+pub fn milk() -> Value {
+    json!({"name": "Milk", "place": "fridge"})
 }

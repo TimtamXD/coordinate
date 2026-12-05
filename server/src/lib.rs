@@ -1,9 +1,13 @@
+pub mod accounts;
 pub mod activity;
 pub mod app;
+pub mod attempts;
 pub mod calendar;
 pub mod chores;
+pub mod coordinate;
 pub mod feedback;
 pub mod household;
+pub mod households;
 pub mod http;
 pub mod inventory;
 pub mod launch;

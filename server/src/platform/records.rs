@@ -25,15 +25,18 @@ impl RecordKind {
 
 pub async fn save_body(
     connection: &Connection,
+    household_id: &str,
     kind: RecordKind,
     id: &str,
     body: &str,
 ) -> HouseholdResult<()> {
     let statement = format!(
-        "INSERT INTO {} (id, body) VALUES (?1, ?2) ON CONFLICT(id) DO UPDATE SET body = excluded.body",
-        kind.table()
+        "INSERT INTO {table} (id, household_id, body) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO UPDATE SET body = excluded.body WHERE {table}.household_id = excluded.household_id",
+        table = kind.table()
     );
-    connection.execute(&statement, params![id, body]).await?;
+    connection
+        .execute(&statement, params![id, household_id, body])
+        .await?;
     Ok(())
 }
 
@@ -43,38 +46,63 @@ fn body_from_row(row: &Row) -> HouseholdResult<String> {
 
 pub async fn load_body(
     connection: &Connection,
+    household_id: &str,
     kind: RecordKind,
     id: &str,
 ) -> HouseholdResult<Option<String>> {
-    let statement = format!("SELECT body FROM {} WHERE id = ?1", kind.table());
-    fetch_optional(connection, &statement, params![id], body_from_row).await
+    let statement = format!(
+        "SELECT body FROM {} WHERE id = ?1 AND household_id = ?2",
+        kind.table()
+    );
+    fetch_optional(
+        connection,
+        &statement,
+        params![id, household_id],
+        body_from_row,
+    )
+    .await
 }
 
 pub async fn delete_body(
     connection: &Connection,
+    household_id: &str,
     kind: RecordKind,
     id: &str,
 ) -> HouseholdResult<()> {
-    let statement = format!("DELETE FROM {} WHERE id = ?1", kind.table());
-    connection.execute(&statement, params![id]).await?;
+    let statement = format!(
+        "DELETE FROM {} WHERE id = ?1 AND household_id = ?2",
+        kind.table()
+    );
+    connection
+        .execute(&statement, params![id, household_id])
+        .await?;
     Ok(())
 }
 
 pub async fn save<T: Serialize>(
     connection: &Connection,
+    household_id: &str,
     kind: RecordKind,
     id: &str,
     record: &T,
 ) -> HouseholdResult<()> {
-    save_body(connection, kind, id, &serde_json::to_string(record)?).await
+    save_body(
+        connection,
+        household_id,
+        kind,
+        id,
+        &serde_json::to_string(record)?,
+    )
+    .await
 }
 
 pub async fn load<T: DeserializeOwned>(
     connection: &Connection,
+    household_id: &str,
     kind: RecordKind,
     id: &str,
 ) -> HouseholdResult<Option<T>> {
-    match load_body(connection, kind, id).await? {
+    match load_body(connection, household_id, kind, id).await? {
         Some(body) => Ok(Some(serde_json::from_str(&body)?)),
         None => Ok(None),
     }
@@ -82,10 +110,14 @@ pub async fn load<T: DeserializeOwned>(
 
 pub async fn load_all<T: DeserializeOwned>(
     connection: &Connection,
+    household_id: &str,
     kind: RecordKind,
 ) -> HouseholdResult<Vec<T>> {
-    let statement = format!("SELECT body FROM {} ORDER BY rowid", kind.table());
-    let bodies = fetch_all(connection, &statement, (), body_from_row).await?;
+    let statement = format!(
+        "SELECT body FROM {} WHERE household_id = ?1 ORDER BY rowid",
+        kind.table()
+    );
+    let bodies = fetch_all(connection, &statement, params![household_id], body_from_row).await?;
     bodies
         .iter()
         .map(|body| Ok(serde_json::from_str(body)?))

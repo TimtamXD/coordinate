@@ -20,7 +20,8 @@ impl Household {
         {
             return invalid("The end of the week is before its start");
         }
-        let chores: Vec<Chore> = load_all(&*self.database.lock().await, RecordKind::Chore).await?;
+        let chores: Vec<Chore> =
+            load_all(&*self.database.lock().await, &self.id, RecordKind::Chore).await?;
         let mut in_range: Vec<Chore> = chores
             .into_iter()
             .filter(|chore| falls_within(chore, range))
@@ -30,7 +31,8 @@ impl Household {
     }
 
     pub async fn chores_for_member(&self, member_id: &str) -> HouseholdResult<Vec<Chore>> {
-        let chores: Vec<Chore> = load_all(&*self.database.lock().await, RecordKind::Chore).await?;
+        let chores: Vec<Chore> =
+            load_all(&*self.database.lock().await, &self.id, RecordKind::Chore).await?;
         Ok(chores
             .into_iter()
             .filter(|chore| chore.assignee_id.as_deref() == Some(member_id))
@@ -121,9 +123,14 @@ impl Household {
     }
 
     async fn chore(&self, chore_id: &str) -> HouseholdResult<Chore> {
-        load(&*self.database.lock().await, RecordKind::Chore, chore_id)
-            .await?
-            .ok_or_else(|| HouseholdError::NotFound("That chore".into()))
+        load(
+            &*self.database.lock().await,
+            &self.id,
+            RecordKind::Chore,
+            chore_id,
+        )
+        .await?
+        .ok_or_else(|| HouseholdError::NotFound("That chore".into()))
     }
 
     async fn store_chore(

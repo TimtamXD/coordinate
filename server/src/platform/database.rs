@@ -3,16 +3,22 @@ use std::sync::Arc;
 use libsql::{Builder, Connection};
 use tokio::sync::{Mutex, MutexGuard};
 
+use super::clock::{Clock, SystemClock};
 use super::errors::HouseholdResult;
 use super::location::DatabaseLocation;
+use super::migrations::bring_up_to_date;
+use super::rows::stored_time;
 
-const SCHEMA: &str = include_str!("schema.sql");
-const LOCAL_FILE_SETTINGS: &str = "PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;";
+const LOCAL_FILE_SETTINGS: &str =
+    "PRAGMA journal_mode = WAL; PRAGMA foreign_keys = OFF; PRAGMA secure_delete = ON;";
+const WRITE_THROUGH: &str = "PRAGMA wal_checkpoint(TRUNCATE);";
+const CHECK_LINKS: &str = "PRAGMA foreign_keys = ON;";
 const IN_MEMORY: &str = ":memory:";
 
 #[derive(Clone)]
 pub struct Database {
     connection: Arc<Mutex<Connection>>,
+    is_in_the_cloud: bool,
 }
 
 impl Database {
@@ -43,10 +49,19 @@ impl Database {
         if let Some(settings) = local_settings {
             connection.execute_batch(settings).await?;
         }
-        connection.execute_batch(SCHEMA).await?;
+        bring_up_to_date(&connection, &stored_time(SystemClock.now())).await?;
+        if local_settings.is_some() {
+            connection.execute_batch(WRITE_THROUGH).await?;
+            connection.execute_batch(CHECK_LINKS).await?;
+        }
         Ok(Database {
             connection: Arc::new(Mutex::new(connection)),
+            is_in_the_cloud: local_settings.is_none(),
         })
+    }
+
+    pub fn is_in_the_cloud(&self) -> bool {
+        self.is_in_the_cloud
     }
 
     pub async fn lock(&self) -> MutexGuard<'_, Connection> {

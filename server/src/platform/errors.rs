@@ -7,13 +7,22 @@ pub enum HouseholdError {
     #[error("{0} was not found")]
     NotFound(String),
     #[error("{0}")]
+    NoMatch(String),
+    #[error("{0}")]
     Conflict(String),
     #[error("you need a valid key")]
     Unauthorised,
     #[error("{0}")]
+    NotSignedIn(String),
+    #[error("{0}")]
     Forbidden(String),
     #[error("{0}")]
     TooMany(String),
+    #[error("{message}")]
+    Paused {
+        message: String,
+        retry_after_seconds: i64,
+    },
     #[error("storage problem: {0}")]
     Storage(#[from] libsql::Error),
     #[error("stored data problem: {0}")]

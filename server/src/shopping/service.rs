@@ -9,8 +9,12 @@ use crate::platform::records::{RecordKind, load, load_all};
 
 impl Household {
     pub async fn shopping_list(&self) -> HouseholdResult<Vec<ShoppingEntry>> {
-        let entries: Vec<ShoppingEntry> =
-            load_all(&*self.database.lock().await, RecordKind::ShoppingEntry).await?;
+        let entries: Vec<ShoppingEntry> = load_all(
+            &*self.database.lock().await,
+            &self.id,
+            RecordKind::ShoppingEntry,
+        )
+        .await?;
         Ok(entries
             .into_iter()
             .filter(|entry| entry.bought_at.is_none())
@@ -49,6 +53,7 @@ impl Household {
     ) -> HouseholdResult<ShoppingEntry> {
         let mut entry: ShoppingEntry = load(
             &*self.database.lock().await,
+            &self.id,
             RecordKind::ShoppingEntry,
             entry_id,
         )

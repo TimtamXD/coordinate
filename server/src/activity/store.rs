@@ -34,6 +34,7 @@ fn count_from_row(row: &Row) -> HouseholdResult<i64> {
 
 pub async fn record_change(
     connection: &Connection,
+    household_id: &str,
     actor: &Actor,
     change: Change<'_>,
     happened_at: NaiveDateTime,
@@ -43,18 +44,23 @@ pub async fn record_change(
         .unwrap_or_default()
         .to_string();
     connection.execute(
-        "INSERT INTO activity (id, member_id, agent, summary, record_kind, record_id, before_body, happened_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-        params![new_id(), actor.member.id.as_str(), actor.agent.clone(), change.summary, record_kind, change.record_id, change.before_body, stored_time(happened_at)],
+        "INSERT INTO activity (id, household_id, member_id, agent, summary, record_kind, record_id, before_body, happened_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        params![new_id(), household_id, actor.member.id.as_str(), actor.agent.clone(), change.summary, record_kind, change.record_id, change.before_body, stored_time(happened_at)],
     ).await?;
     Ok(())
 }
 
-pub async fn recent_entries(connection: &Connection) -> HouseholdResult<Vec<ActivityEntry>> {
-    let statement = format!("{ENTRY_QUERY} ORDER BY activity.rowid DESC LIMIT ?1");
+pub async fn recent_entries(
+    connection: &Connection,
+    household_id: &str,
+) -> HouseholdResult<Vec<ActivityEntry>> {
+    let statement = format!(
+        "{ENTRY_QUERY} WHERE activity.household_id = ?2 ORDER BY activity.rowid DESC LIMIT ?1"
+    );
     fetch_all(
         connection,
         &statement,
-        params![RECENT_ACTIVITY_LIMIT],
+        params![RECENT_ACTIVITY_LIMIT, household_id],
         entry_from_row,
     )
     .await
@@ -62,10 +68,17 @@ pub async fn recent_entries(connection: &Connection) -> HouseholdResult<Vec<Acti
 
 pub async fn entry_by_id(
     connection: &Connection,
+    household_id: &str,
     id: &str,
 ) -> HouseholdResult<Option<ActivityEntry>> {
-    let statement = format!("{ENTRY_QUERY} WHERE activity.id = ?1");
-    fetch_optional(connection, &statement, params![id], entry_from_row).await
+    let statement = format!("{ENTRY_QUERY} WHERE activity.id = ?1 AND activity.household_id = ?2");
+    fetch_optional(
+        connection,
+        &statement,
+        params![id, household_id],
+        entry_from_row,
+    )
+    .await
 }
 
 pub async fn mark_undone(

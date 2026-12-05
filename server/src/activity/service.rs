@@ -15,12 +15,12 @@ pub struct TrackedRecord<'record> {
 
 impl Household {
     pub async fn activity(&self) -> HouseholdResult<Vec<ActivityEntry>> {
-        store::recent_entries(&*self.database.lock().await).await
+        store::recent_entries(&*self.database.lock().await, &self.id).await
     }
 
     pub async fn undo(&self, entry_id: &str) -> HouseholdResult<ActivityEntry> {
         let connection = self.database.lock().await;
-        let entry = store::entry_by_id(&connection, entry_id)
+        let entry = store::entry_by_id(&connection, &self.id, entry_id)
             .await?
             .ok_or_else(|| HouseholdError::NotFound("That change".into()))?;
         if entry.undone_at.is_some() {
@@ -35,12 +35,19 @@ impl Household {
         }
         match &entry.before_body {
             Some(before) => {
-                save_body(&connection, entry.record_kind, &entry.record_id, before).await?
+                save_body(
+                    &connection,
+                    &self.id,
+                    entry.record_kind,
+                    &entry.record_id,
+                    before,
+                )
+                .await?
             }
-            None => delete_body(&connection, entry.record_kind, &entry.record_id).await?,
+            None => delete_body(&connection, &self.id, entry.record_kind, &entry.record_id).await?,
         }
         store::mark_undone(&connection, entry_id, self.clock.now()).await?;
-        store::entry_by_id(&connection, entry_id)
+        store::entry_by_id(&connection, &self.id, entry_id)
             .await?
             .ok_or_else(|| HouseholdError::NotFound("That change".into()))
     }
@@ -52,15 +59,28 @@ impl Household {
         record: &T,
     ) -> HouseholdResult<()> {
         let connection = self.database.lock().await;
-        let before_body = load_body(&connection, tracked.record_kind, tracked.record_id).await?;
-        save(&connection, tracked.record_kind, tracked.record_id, record).await?;
+        let before_body = load_body(
+            &connection,
+            &self.id,
+            tracked.record_kind,
+            tracked.record_id,
+        )
+        .await?;
+        save(
+            &connection,
+            &self.id,
+            tracked.record_kind,
+            tracked.record_id,
+            record,
+        )
+        .await?;
         let change = Change {
             summary: tracked.summary,
             record_kind: tracked.record_kind,
             record_id: tracked.record_id,
             before_body,
         };
-        store::record_change(&connection, actor, change, self.clock.now()).await
+        store::record_change(&connection, &self.id, actor, change, self.clock.now()).await
     }
 
     pub(crate) async fn delete_tracked(
@@ -69,14 +89,26 @@ impl Household {
         tracked: TrackedRecord<'_>,
     ) -> HouseholdResult<()> {
         let connection = self.database.lock().await;
-        let before_body = load_body(&connection, tracked.record_kind, tracked.record_id).await?;
-        delete_body(&connection, tracked.record_kind, tracked.record_id).await?;
+        let before_body = load_body(
+            &connection,
+            &self.id,
+            tracked.record_kind,
+            tracked.record_id,
+        )
+        .await?;
+        delete_body(
+            &connection,
+            &self.id,
+            tracked.record_kind,
+            tracked.record_id,
+        )
+        .await?;
         let change = Change {
             summary: tracked.summary,
             record_kind: tracked.record_kind,
             record_id: tracked.record_id,
             before_body,
         };
-        store::record_change(&connection, actor, change, self.clock.now()).await
+        store::record_change(&connection, &self.id, actor, change, self.clock.now()).await
     }
 }

@@ -38,12 +38,16 @@ pub fn stored_time(moment: NaiveDateTime) -> String {
     moment.format(STORED_TIME_FORMAT).to_string()
 }
 
-pub fn time_column(row: &Row, column: i32) -> HouseholdResult<NaiveDateTime> {
-    let text: String = row.get(column)?;
+pub fn parsed_time(text: &str) -> HouseholdResult<NaiveDateTime> {
     STORED_TIME_FORMATS
         .iter()
-        .find_map(|format| NaiveDateTime::parse_from_str(&text, format).ok())
+        .find_map(|format| NaiveDateTime::parse_from_str(text, format).ok())
         .ok_or_else(|| HouseholdError::Corrupt(format!("unreadable time {text}")))
+}
+
+pub fn time_column(row: &Row, column: i32) -> HouseholdResult<NaiveDateTime> {
+    let text: String = row.get(column)?;
+    parsed_time(&text)
 }
 
 pub fn optional_time_column(row: &Row, column: i32) -> HouseholdResult<Option<NaiveDateTime>> {

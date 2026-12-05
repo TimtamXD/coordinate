@@ -1,116 +1,271 @@
 use libsql::{Connection, Row, params};
 
-use super::model::Member;
-use crate::platform::errors::HouseholdResult;
+use super::model::{Member, NewMemberRow, Role, UnclaimedPerson};
+use crate::platform::errors::{HouseholdError, HouseholdResult};
+use crate::platform::ids::new_id;
 use crate::platform::rows::{fetch_all, fetch_optional};
 
-const MEMBER_COLUMNS: &str = "id, name, colour, key, calendar_token";
+const MEMBER_COLUMNS: &str =
+    "id, name, colour, role, household_id, account_id, agent_name, calendar_version";
+const PERSON_COLOURS: [&str; 6] = ["sky", "salmon", "pink", "butter", "mint", "lilac"];
+const FORMER_MEMBER: &str = "Former member";
+
+fn role_from(stored: &str) -> Role {
+    match stored {
+        "owner" => Role::Owner,
+        _ => Role::Member,
+    }
+}
+
+pub fn stored_role(role: Role) -> &'static str {
+    match role {
+        Role::Owner => "owner",
+        Role::Member => "member",
+    }
+}
 
 fn member_from_row(row: &Row) -> HouseholdResult<Member> {
     Ok(Member {
         id: row.get(0)?,
         name: row.get(1)?,
         colour: row.get(2)?,
-        key: row.get(3)?,
-        calendar_token: row.get(4)?,
+        role: role_from(&row.get::<String>(3)?),
+        household_id: row.get(4)?,
+        account_id: row.get(5)?,
+        agent_name: row.get(6)?,
+        calendar_version: row.get(7)?,
     })
 }
 
-fn text_from_row(row: &Row) -> HouseholdResult<String> {
+fn unclaimed_from_row(row: &Row) -> HouseholdResult<UnclaimedPerson> {
+    Ok(UnclaimedPerson {
+        id: row.get(0)?,
+        name: row.get(1)?,
+    })
+}
+
+fn count_from_row(row: &Row) -> HouseholdResult<i64> {
     Ok(row.get(0)?)
 }
 
-pub async fn home_name(connection: &Connection) -> HouseholdResult<Option<String>> {
-    fetch_optional(
+async fn count(
+    connection: &Connection,
+    statement: &str,
+    values: impl libsql::params::IntoParams,
+) -> HouseholdResult<i64> {
+    fetch_optional(connection, statement, values, count_from_row)
+        .await?
+        .ok_or_else(|| HouseholdError::Corrupt("count returned no row".into()))
+}
+
+async fn one_member(
+    connection: &Connection,
+    condition: &str,
+    values: impl libsql::params::IntoParams,
+) -> HouseholdResult<Option<Member>> {
+    let statement =
+        format!("SELECT {MEMBER_COLUMNS} FROM members WHERE left_at IS NULL AND {condition}");
+    fetch_optional(connection, &statement, values, member_from_row).await
+}
+
+pub async fn add_member(connection: &Connection, row: NewMemberRow<'_>) -> HouseholdResult<Member> {
+    let people_so_far = count(
         connection,
-        "SELECT name FROM home WHERE id = 1",
-        (),
-        text_from_row,
+        "SELECT COUNT(*) FROM members WHERE household_id = ?1",
+        params![row.household_id],
+    )
+    .await?;
+    let colour = PERSON_COLOURS[people_so_far as usize % PERSON_COLOURS.len()];
+    let id = new_id();
+    connection
+        .execute(
+            "INSERT INTO members (id, household_id, account_id, name, colour, role, joined_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+            params![id.as_str(), row.household_id, row.account_id, row.name, colour, stored_role(row.role), row.joined_at],
+        )
+        .await?;
+    one_member(connection, "id = ?1", params![id])
+        .await?
+        .ok_or_else(|| HouseholdError::Corrupt("new member missing".into()))
+}
+
+pub async fn member_for_account(
+    connection: &Connection,
+    household_id: &str,
+    account_id: &str,
+) -> HouseholdResult<Option<Member>> {
+    one_member(
+        connection,
+        "household_id = ?1 AND account_id = ?2",
+        params![household_id, account_id],
     )
     .await
 }
 
-pub async fn save_home_name(connection: &Connection, name: &str) -> HouseholdResult<()> {
-    connection
-        .execute("INSERT INTO home (id, name) VALUES (1, ?1)", params![name])
-        .await?;
-    Ok(())
+pub async fn member_with_key(
+    connection: &Connection,
+    key_hash: &str,
+) -> HouseholdResult<Option<Member>> {
+    one_member(connection, "key_hash = ?1", params![key_hash]).await
 }
 
-pub async fn insert_member(
+pub async fn member_with_id(
     connection: &Connection,
-    member: &Member,
-    joined_at: &str,
-) -> HouseholdResult<()> {
-    connection.execute(
-        "INSERT INTO members (id, name, colour, key, calendar_token, joined_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-        params![member.id.as_str(), member.name.as_str(), member.colour.as_str(), member.key.as_str(), member.calendar_token.as_str(), joined_at],
-    ).await?;
-    Ok(())
+    member_id: &str,
+) -> HouseholdResult<Option<Member>> {
+    one_member(connection, "id = ?1", params![member_id]).await
+}
+
+pub async fn member_in(
+    connection: &Connection,
+    household_id: &str,
+    member_id: &str,
+) -> HouseholdResult<Option<Member>> {
+    one_member(
+        connection,
+        "household_id = ?1 AND id = ?2",
+        params![household_id, member_id],
+    )
+    .await
+}
+
+pub async fn members_of(
+    connection: &Connection,
+    household_id: &str,
+) -> HouseholdResult<Vec<Member>> {
+    let statement = format!(
+        "SELECT {MEMBER_COLUMNS} FROM members WHERE left_at IS NULL AND household_id = ?1 ORDER BY joined_at, rowid"
+    );
+    fetch_all(
+        connection,
+        &statement,
+        params![household_id],
+        member_from_row,
+    )
+    .await
+}
+
+pub async fn memberships_of(
+    connection: &Connection,
+    account_id: &str,
+) -> HouseholdResult<Vec<Member>> {
+    let statement =
+        format!("SELECT {MEMBER_COLUMNS} FROM members WHERE left_at IS NULL AND account_id = ?1");
+    fetch_all(connection, &statement, params![account_id], member_from_row).await
+}
+
+pub async fn unclaimed_people(
+    connection: &Connection,
+    household_id: &str,
+) -> HouseholdResult<Vec<UnclaimedPerson>> {
+    fetch_all(
+        connection,
+        "SELECT id, name FROM members WHERE left_at IS NULL AND account_id IS NULL AND household_id = ?1 ORDER BY joined_at, rowid",
+        params![household_id],
+        unclaimed_from_row,
+    )
+    .await
+}
+
+pub async fn owner_count(connection: &Connection, household_id: &str) -> HouseholdResult<i64> {
+    count(connection, "SELECT COUNT(*) FROM members WHERE left_at IS NULL AND role = 'owner' AND household_id = ?1", params![household_id]).await
+}
+
+pub async fn people_count(connection: &Connection, household_id: &str) -> HouseholdResult<i64> {
+    count(
+        connection,
+        "SELECT COUNT(*) FROM members WHERE left_at IS NULL AND household_id = ?1",
+        params![household_id],
+    )
+    .await
 }
 
 pub async fn replace_key(
     connection: &Connection,
     member_id: &str,
-    key: &str,
+    key_hash: &str,
 ) -> HouseholdResult<()> {
     connection
         .execute(
-            "UPDATE members SET key = ?1 WHERE id = ?2",
-            params![key, member_id],
+            "UPDATE members SET key_hash = ?1 WHERE id = ?2",
+            params![key_hash, member_id],
         )
         .await?;
     Ok(())
 }
 
-pub async fn all_members(connection: &Connection) -> HouseholdResult<Vec<Member>> {
-    let statement = format!("SELECT {MEMBER_COLUMNS} FROM members ORDER BY joined_at, rowid");
-    fetch_all(connection, &statement, (), member_from_row).await
-}
-
-async fn member_where(
+pub async fn change_role(
     connection: &Connection,
-    column: &str,
-    value: &str,
-) -> HouseholdResult<Option<Member>> {
-    let statement = format!("SELECT {MEMBER_COLUMNS} FROM members WHERE {column} = ?1");
-    fetch_optional(connection, &statement, params![value], member_from_row).await
+    member_id: &str,
+    role: Role,
+) -> HouseholdResult<()> {
+    connection
+        .execute(
+            "UPDATE members SET role = ?1 WHERE id = ?2",
+            params![stored_role(role), member_id],
+        )
+        .await?;
+    Ok(())
 }
 
-pub async fn member_by_id(connection: &Connection, id: &str) -> HouseholdResult<Option<Member>> {
-    member_where(connection, "id", id).await
-}
-
-pub async fn member_by_key(connection: &Connection, key: &str) -> HouseholdResult<Option<Member>> {
-    member_where(connection, "key", key).await
-}
-
-pub async fn member_by_calendar_token(
+pub async fn mark_left(
     connection: &Connection,
-    token: &str,
-) -> HouseholdResult<Option<Member>> {
-    member_where(connection, "calendar_token", token).await
+    member_id: &str,
+    left_at: &str,
+) -> HouseholdResult<()> {
+    connection
+        .execute(
+            "UPDATE members SET left_at = ?1, key_hash = NULL, calendar_version = calendar_version + 1 WHERE id = ?2",
+            params![left_at, member_id],
+        )
+        .await?;
+    Ok(())
 }
 
-pub async fn agent_for_key(connection: &Connection, key: &str) -> HouseholdResult<Option<String>> {
-    fetch_optional(
-        connection,
-        "SELECT agent FROM agent_names WHERE key = ?1",
-        params![key],
-        text_from_row,
-    )
-    .await
+pub async fn forget_account(
+    connection: &Connection,
+    account_id: &str,
+    left_at: &str,
+) -> HouseholdResult<()> {
+    connection
+        .execute(
+            "UPDATE members SET name = ?1, account_id = NULL, agent_name = NULL, key_hash = NULL, left_at = COALESCE(left_at, ?2), calendar_version = calendar_version + 1 WHERE account_id = ?3",
+            params![FORMER_MEMBER, left_at, account_id],
+        )
+        .await?;
+    Ok(())
+}
+
+pub async fn claim_person(
+    connection: &Connection,
+    member_id: &str,
+    account_id: &str,
+    role: Role,
+) -> HouseholdResult<()> {
+    connection
+        .execute(
+            "UPDATE members SET account_id = ?1, role = ?2 WHERE id = ?3 AND account_id IS NULL",
+            params![account_id, stored_role(role), member_id],
+        )
+        .await?;
+    Ok(())
+}
+
+pub async fn remove_member_row(connection: &Connection, member_id: &str) -> HouseholdResult<()> {
+    connection
+        .execute("DELETE FROM members WHERE id = ?1", params![member_id])
+        .await?;
+    Ok(())
 }
 
 pub async fn remember_agent(
     connection: &Connection,
-    key: &str,
-    agent: &str,
+    member_id: &str,
+    agent_name: &str,
 ) -> HouseholdResult<()> {
     connection
         .execute(
-            "INSERT INTO agent_names (key, agent) VALUES (?1, ?2) ON CONFLICT(key) DO UPDATE SET agent = excluded.agent",
-            params![key, agent],
+            "UPDATE members SET agent_name = ?1 WHERE id = ?2",
+            params![agent_name, member_id],
         )
         .await?;
     Ok(())
