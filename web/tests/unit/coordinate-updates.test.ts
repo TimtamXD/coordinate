@@ -84,6 +84,10 @@ describe("the daily job that keeps your copy up to date", () => {
     expect(workflow()).toContain("if: github.repository != 'timmytamz/coordinate'");
   });
 
+  it("signs each update as the copy's owner, because Vercel blocks deploys from people it doesn't know", () => {
+    expect(workflow()).toContain("GIT_AUTHOR_EMAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com");
+  });
+
   it("pushes the update to main so Vercel deploys it", () => {
     expect(workflow()).toContain("git push origin HEAD:main");
   });
