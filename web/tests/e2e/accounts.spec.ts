@@ -34,6 +34,25 @@ test("signing up shows the recovery code once, then asks where you live", async 
   ]);
 });
 
+test("until you tick that you've saved the code, Continue looks greyed out and says why", async ({ page }) => {
+  const continueButton = page.getByRole("button", { name: "Continue" });
+  const hint = page.getByText("Tick the box once you've saved your code.");
+  await page.goto("/");
+  await page.getByRole("link", { name: "Make an account" }).click();
+  await page.getByLabel("Your name").fill("Alex");
+  await page.getByLabel("Email").fill(emailFor("Alex"));
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  await expect(continueButton).toHaveCSS("opacity", "0.4");
+  await expect(hint).toBeVisible();
+
+  await page.getByLabel("I've saved it somewhere safe").check();
+
+  await expect(continueButton).toHaveCSS("opacity", "1");
+  await expect(hint).toBeHidden();
+});
+
 test("signing in, signing out, a wrong password, then a pause after too many tries", async ({ page }) => {
   await signUp(page);
   await page.context().clearCookies();
