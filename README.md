@@ -118,6 +118,10 @@ curl -fsSL https://raw.githubusercontent.com/timmytamz/coordinate/main/scripts/d
 
 Coordinate has no shared hosted service: in the cloud you run your own copy on your own Vercel and Turso accounts, and you pay for them if you outgrow their free tiers. Your agent's address is `https://<your-project>.vercel.app/mcp`, which also works for Grok without a tunnel. The Rust runtime on Vercel is in beta.
 
+### Updates
+
+Your copy gets the latest Coordinate by itself once a day, and Vercel deploys it. To update straight away, open your copy on GitHub, go to **Actions › Get Coordinate updates** and press **Run workflow**. Copies made before this job existed don't have it: copy [`.github/workflows/get-coordinate-updates.yml`](.github/workflows/get-coordinate-updates.yml) into yours once.
+
 ## Privacy and security
 
 - Everything is stored in your home's own database (`~/.coordinate/household.db` at home). Nothing is sent to us.
