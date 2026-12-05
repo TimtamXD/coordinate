@@ -29,3 +29,15 @@ test("Your account in the account menu opens the account section of People & age
   await expect(page.getByRole("heading", { level: 1, name: "People & agents" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Your account" })).toBeInViewport();
 });
+
+test("Your account in the account menu scrolls to it even when People & agents is already open", async ({ page }) => {
+  await setUpHome(page);
+  await page.setViewportSize({ width: 1280, height: 400 });
+  await page.getByRole("link", { name: "People & agents" }).click();
+  await expect(page.getByRole("region", { name: "Your account" })).not.toBeInViewport();
+
+  await openAccountMenu(page);
+  await page.getByRole("link", { name: /Your account/ }).click();
+
+  await expect(page.getByRole("region", { name: "Your account" })).toBeInViewport();
+});

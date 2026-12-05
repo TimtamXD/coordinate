@@ -16,7 +16,7 @@ export function PeoplePage() {
   const me = useResource(household.me);
   const status = useResource(household.status);
   const tunnel: TunnelStatus = status.value?.tunnel ?? { state: "off" };
-  useScrollToLinkedSection(Boolean(me.value));
+  useScrollToLinkedSection(Boolean(me.value && members.value && status.value));
   useEffect(() => {
     if (tunnel.state !== "opening") return;
     const checking = window.setInterval(status.reload, TUNNEL_CHECK_MILLISECONDS);

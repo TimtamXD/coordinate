@@ -141,3 +141,13 @@ test("the undo note sits above the tab bar", async ({ page }) => {
 
   expect((undoNote?.y ?? 0) + (undoNote?.height ?? 0)).toBeLessThanOrEqual(tabBar?.y ?? 0);
 });
+
+test("Back on feedback opened straight from a link goes to Today, not out of the app", async ({ page }) => {
+  await setUpHomeOnPhone(page);
+  await page.goto("about:blank");
+  await page.goto("/feedback");
+
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+
+  await expect(page.getByRole("link", { name: "Today" })).toHaveAttribute("aria-current", "page");
+});

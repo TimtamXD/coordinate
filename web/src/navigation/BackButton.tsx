@@ -1,11 +1,9 @@
 import { Button } from "../ui/Button";
 import { BackIcon } from "../ui/Icons";
-import { goTo } from "./useCurrentPath";
-
-const FIRST_PAGE_OF_VISIT = 1;
+import { cameFromInsideTheApp, goTo } from "./useCurrentPath";
 
 function goBack(): void {
-  if (window.history.length > FIRST_PAGE_OF_VISIT) window.history.back();
+  if (cameFromInsideTheApp()) window.history.back();
   else goTo("/");
 }
 

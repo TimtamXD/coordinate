@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 
-const NAVIGATED = "coordinate:navigated";
+export const NAVIGATED = "coordinate:navigated";
+const IN_APP_STEP = { isInApp: true };
+
+export function cameFromInsideTheApp(): boolean {
+  return window.history.state?.isInApp === true;
+}
 
 export function goTo(path: string): void {
-  window.history.pushState({}, "", path);
+  window.history.pushState(IN_APP_STEP, "", path);
   window.dispatchEvent(new Event(NAVIGATED));
 }
 

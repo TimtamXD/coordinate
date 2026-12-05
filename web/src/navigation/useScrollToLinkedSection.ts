@@ -1,9 +1,16 @@
 import { useEffect } from "react";
+import { NAVIGATED } from "./useCurrentPath";
+
+function scrollToLinkedSection(): void {
+  const sectionId = window.location.hash.slice(1);
+  if (sectionId) document.getElementById(sectionId)?.scrollIntoView({ block: "start" });
+}
 
 export function useScrollToLinkedSection(isReady: boolean): void {
   useEffect(() => {
-    const sectionId = window.location.hash.slice(1);
-    if (!isReady || !sectionId) return;
-    document.getElementById(sectionId)?.scrollIntoView({ block: "start" });
+    if (!isReady) return;
+    scrollToLinkedSection();
+    window.addEventListener(NAVIGATED, scrollToLinkedSection);
+    return () => window.removeEventListener(NAVIGATED, scrollToLinkedSection);
   }, [isReady]);
 }
