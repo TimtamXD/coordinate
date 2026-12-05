@@ -10,6 +10,7 @@ pub mod coordinate;
 pub mod event_log;
 pub mod feedback;
 pub mod games;
+pub mod hosting;
 pub mod household;
 pub mod households;
 pub mod http;

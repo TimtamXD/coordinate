@@ -15,6 +15,12 @@ fn name() -> Value {
 pub fn people_and_household_tools() -> Vec<Value> {
     vec![
         tool(
+            "server_region_advice",
+            "On a Vercel copy: whether Coordinate's server runs far from its database (which makes it slow), and which Vercel Function Region to switch to. null when all is well.",
+            json!({}),
+            &[],
+        ),
+        tool(
             "household_overview",
             "This household's name, your role, and everyone in it with their roles.",
             json!({}),

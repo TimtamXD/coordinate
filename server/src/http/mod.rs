@@ -11,6 +11,7 @@ pub mod errors;
 pub mod event_log_routes;
 pub mod feedback_routes;
 pub mod games_routes;
+pub mod hosting_routes;
 pub mod household_routes;
 pub mod inventory_routes;
 pub mod members_routes;

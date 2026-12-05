@@ -158,3 +158,14 @@ async fn an_agent_can_list_the_household_s_agents_and_rename_itself() {
     assert!(!renamed.is_error, "{}", renamed.text);
     assert_eq!(names_of(&listed.json()), vec!["Grok"]);
 }
+
+#[tokio::test]
+async fn an_agent_can_check_whether_the_server_sits_near_its_database() {
+    let home = TestHome::set_up().await;
+
+    let answer = home
+        .alex_agent_uses("server_region_advice", json!({}))
+        .await;
+
+    assert_eq!((answer.is_error, answer.text.as_str()), (false, "null"));
+}
