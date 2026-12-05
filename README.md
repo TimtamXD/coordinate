@@ -14,13 +14,13 @@ Everything stays on your computer in one file (`~/.coordinate/household.db`). No
 macOS and Linux:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/TimtamXD/coordinate/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/timmytamz/coordinate/main/install.sh | sh
 ```
 
 Windows (PowerShell):
 
 ```powershell
-irm https://raw.githubusercontent.com/TimtamXD/coordinate/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/timmytamz/coordinate/main/install.ps1 | iex
 ```
 
 It downloads a ready-made build when there is one for your computer, and otherwise builds from source (it needs git and Node.js for that, and installs Rust if it's missing).

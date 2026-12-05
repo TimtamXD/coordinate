@@ -1,6 +1,6 @@
 # why: one command install on Windows, from a prebuilt release when there is one, otherwise from source
 $ErrorActionPreference = "Stop"
-$Repository = "TimtamXD/coordinate"
+$Repository = "timmytamz/coordinate"
 $InstallFolder = if ($env:COORDINATE_INSTALL_FOLDER) { $env:COORDINATE_INSTALL_FOLDER } else { Join-Path $env:LOCALAPPDATA "Coordinate" }
 $SourceFolder = Join-Path $env:USERPROFILE ".coordinate\source"
 New-Item -ItemType Directory -Force -Path $InstallFolder | Out-Null
