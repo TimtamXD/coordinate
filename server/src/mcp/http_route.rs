@@ -40,7 +40,10 @@ async fn handle_with_header_key(
 }
 
 fn sign_in_needed(headers: &HeaderMap) -> Response {
-    let pointer = format!(r#"Bearer resource_metadata="{}""#, mcp_resource_metadata(headers));
+    let pointer = format!(
+        r#"Bearer resource_metadata="{}""#,
+        mcp_resource_metadata(headers)
+    );
     (StatusCode::UNAUTHORIZED, [(WWW_AUTHENTICATE, pointer)]).into_response()
 }
 

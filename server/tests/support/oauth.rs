@@ -28,7 +28,10 @@ pub async fn app_registers(app: &Router, name: &str, return_address: &str) -> Re
 }
 
 pub async fn grok_registers(app: &Router) -> String {
-    text_at(&app_registers(app, "Grok", GROK_RETURN).await.body, &["client_id"])
+    text_at(
+        &app_registers(app, "Grok", GROK_RETURN).await.body,
+        &["client_id"],
+    )
 }
 
 pub fn approval(client_id: &str, household_id: &str) -> Value {
@@ -44,7 +47,11 @@ pub fn approval(client_id: &str, household_id: &str) -> Value {
 
 pub async fn allows(person: &Person, client_id: &str, household_id: &str) -> Reply {
     person
-        .send("POST", "/api/oauth/approve", Some(approval(client_id, household_id)))
+        .send(
+            "POST",
+            "/api/oauth/approve",
+            Some(approval(client_id, household_id)),
+        )
         .await
 }
 
@@ -67,7 +74,8 @@ pub async fn exchanges(app: &Router, client_id: &str, code: &str, verifier: &str
 }
 
 pub async fn refreshes(app: &Router, client_id: &str, refresh_token: &str) -> Reply {
-    let form = format!("grant_type=refresh_token&refresh_token={refresh_token}&client_id={client_id}");
+    let form =
+        format!("grant_type=refresh_token&refresh_token={refresh_token}&client_id={client_id}");
     from_site(Visit::new(app).sent_by_another_site())
         .send_form("/oauth/token", &form)
         .await

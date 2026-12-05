@@ -79,7 +79,9 @@ Options: `coordinate --port 8080`, `coordinate --no-open`, `coordinate --data <f
 
 ## Connect your AI agent
 
-Open **People & agents** in the dashboard to copy these with your own key filled in.
+Paste one address into your AI app and sign in when it asks: `https://<your-site>/mcp`. Claude (Settings › Connectors › Add custom connector), Grok (grok.com › Connectors › New connector › Custom) and ChatGPT (developer mode apps) all work this way. You choose which household the app may use, and you can disconnect it any time on **People & agents**. The app needs a public address, so at home start Coordinate with `--tunnel`.
+
+Prefer a key? Open **People & agents** in the dashboard to copy these with your own key filled in.
 
 Claude Code:
 

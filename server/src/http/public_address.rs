@@ -16,5 +16,8 @@ pub fn public_origin(headers: &HeaderMap) -> String {
 }
 
 pub fn mcp_resource_metadata(headers: &HeaderMap) -> String {
-    format!("{}/.well-known/oauth-protected-resource/mcp", public_origin(headers))
+    format!(
+        "{}/.well-known/oauth-protected-resource/mcp",
+        public_origin(headers)
+    )
 }

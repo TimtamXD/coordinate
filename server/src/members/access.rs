@@ -33,7 +33,8 @@ impl Coordinate {
     }
 
     pub async fn agent_access(&self, key: &str) -> HouseholdResult<HouseholdAccess> {
-        let member_with_this_key = member_with_key(&*self.database.lock().await, &fingerprint(key)).await?;
+        let member_with_this_key =
+            member_with_key(&*self.database.lock().await, &fingerprint(key)).await?;
         let Some(member) = member_with_this_key else {
             return self.app_access(key).await;
         };

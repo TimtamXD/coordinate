@@ -7,6 +7,7 @@ pub struct Reply {
     pub session: Option<String>,
     pub set_cookie: Option<String>,
     pub www_authenticate: Option<String>,
+    pub cache_control: Option<String>,
 }
 
 pub struct Visit {
@@ -68,8 +69,13 @@ impl Visit {
     }
 
     pub async fn send_form(self, path: &str, form: &str) -> Reply {
-        self.send_text("POST", path, "application/x-www-form-urlencoded", form.to_string())
-            .await
+        self.send_text(
+            "POST",
+            path,
+            "application/x-www-form-urlencoded",
+            form.to_string(),
+        )
+        .await
     }
 
     async fn send_text(self, method: &str, path: &str, content_type: &str, text: String) -> Reply {
@@ -92,9 +98,7 @@ impl Visit {
         for (name, value) in &self.headers {
             request = request.header(name, value);
         }
-        let mut request = request
-            .body(Body::from(text))
-            .expect("request");
+        let mut request = request.body(Body::from(text)).expect("request");
         if let Some(address) = &self.address {
             let socket: SocketAddr = format!("{address}:50000").parse().expect("address");
             request.extensions_mut().insert(ConnectInfo(socket));
@@ -105,6 +109,11 @@ impl Visit {
 
 async fn reply_from(response: axum::response::Response) -> Reply {
     let status = response.status();
+    let cache_control = response
+        .headers()
+        .get("cache-control")
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_string);
     let www_authenticate = response
         .headers()
         .get("www-authenticate")
@@ -131,6 +140,7 @@ async fn reply_from(response: axum::response::Response) -> Reply {
         session,
         set_cookie,
         www_authenticate,
+        cache_control,
     }
 }
 
