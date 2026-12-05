@@ -8,9 +8,11 @@ import { HouseDoodle } from "../ui/Icons";
 import { EmptyNote } from "../ui/Note";
 import { PageHeader } from "../ui/PageHeader";
 import { useToast } from "../ui/Toast";
+import { AddButton } from "../ui/AddButton";
 import { AddItemForm } from "./AddItemForm";
 import { amountLabel } from "./fridgeLabels";
 import { FridgeTiles } from "./FridgeTiles";
+import { ItemRows } from "./ItemRows";
 import { ItemsTable } from "./ItemsTable";
 import { PLACE_NAMES, PLACES } from "./places";
 
@@ -34,10 +36,10 @@ export function FridgePage() {
   };
   return (
     <>
-      <PageHeader kicker="Fridge & house" title="What we have" art={<HouseDoodle />} />
+      <PageHeader kicker="What we have" title="Fridge & house" art={<HouseDoodle />} />
       <FridgeTiles everything={everything} toBuy={fridge.value?.shopping.length ?? 0} />
       <div className="toolbar">
-        <div role="tablist" aria-label="Where it lives" className="toolbar">
+        <div role="tablist" aria-label="Where it lives" className="toolbar place-tabs">
           {PLACES.map((option) => (
             <Button key={option} role="tab" isPill isStrong={option === place} aria-selected={option === place} onClick={() => setPlace(option)}>
               {PLACE_NAMES[option]} · {everything.filter((item) => item.place === option).length}
@@ -45,13 +47,14 @@ export function FridgePage() {
           ))}
         </div>
         <span className="spacer" />
-        <Button isStrong onClick={() => setIsAdding(!isAdding)}>Add item</Button>
+        <AddButton label="Add item" onClick={() => setIsAdding(!isAdding)} />
       </div>
-      {isAdding && <AddItemForm place={place} onAdded={() => { setIsAdding(false); fridge.reload(); }} />}
+      {isAdding && <AddItemForm place={place} onAdded={() => { setIsAdding(false); fridge.reload(); }} onCancel={() => setIsAdding(false)} />}
       {fridge.value && here.length === 0 && (
         <EmptyNote>Nothing in the {PLACE_NAMES[place].toLowerCase()} yet. Add items, or tell your agent: “We just bought eggs, milk and spinach.”</EmptyNote>
       )}
       {here.length > 0 && <ItemsTable items={here} members={fridge.value?.members ?? []} today={today} onChangeAmount={changeAmount} />}
+      {here.length > 0 && <ItemRows placeName={PLACE_NAMES[place]} items={here} members={fridge.value?.members ?? []} today={today} onChangeAmount={changeAmount} />}
     </>
   );
 }

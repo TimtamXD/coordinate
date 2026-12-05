@@ -1,6 +1,4 @@
 import type { ReactElement } from "react";
-import { household } from "../api/household";
-import { useResource } from "../api/useResource";
 import { ChoresPage } from "../chores/ChoresPage";
 import { FeedbackPage } from "../feedback/FeedbackPage";
 import { FridgePage } from "../fridge/FridgePage";
@@ -9,10 +7,12 @@ import { placeForPath } from "../navigation/places";
 import { useCurrentPath } from "../navigation/useCurrentPath";
 import { PeoplePage } from "../people/PeoplePage";
 import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
+import { AccountButton } from "./AccountButton";
 import { HouseholdContext } from "./householdContext";
 import type { ShellProps } from "./shell.types";
 import { ProblemBanner } from "./ProblemBanner";
 import { Sidebar } from "./Sidebar";
+import { TabBar } from "./TabBar";
 
 const PAGES: Record<string, () => ReactElement> = {
   "/": HomePage,
@@ -24,18 +24,22 @@ const PAGES: Record<string, () => ReactElement> = {
 
 export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged, onSignOut }: ShellProps) {
   const place = placeForPath(useCurrentPath());
-  const members = useResource(household.members, place.path);
   const CurrentPage = PAGES[place.path];
+  const accountButton = (className: string, showsName: boolean) => (
+    <AccountButton className={className} showsName={showsName} onSwitch={onSwitch} onChooseAnother={onChooseAnother} />
+  );
   return (
     <HouseholdContext.Provider value={{ overview, current, onChanged, onSignOut }}>
       <div className="shell">
-        <Sidebar currentPath={place.path} members={members.value ?? []}>
+        <Sidebar currentPath={place.path} footer={accountButton("account-wide", true)}>
           <HouseholdSwitcher households={overview.households} current={current} onSwitch={onSwitch} onChooseAnother={onChooseAnother} />
         </Sidebar>
         <main className="page">
+          {accountButton("account-phone only-phone", false)}
           <ProblemBanner />
           <CurrentPage />
         </main>
+        <TabBar currentPath={place.path} />
       </div>
     </HouseholdContext.Provider>
   );

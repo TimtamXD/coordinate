@@ -15,3 +15,16 @@ export interface HouseholdContextValue {
   onChanged: () => void;
   onSignOut: () => void;
 }
+
+export interface AccountSheetProps {
+  onClose: () => void;
+  onSwitch: (householdId: string) => void;
+  onChooseAnother: () => void;
+}
+
+export interface AccountButtonProps {
+  className: string;
+  showsName: boolean;
+  onSwitch: (householdId: string) => void;
+  onChooseAnother: () => void;
+}

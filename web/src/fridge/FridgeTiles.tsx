@@ -8,8 +8,8 @@ export function FridgeTiles({ everything, toBuy }: { everything: ItemView[]; toB
   return (
     <div className="tiles">
       <Tile tone="butter" icon={<LeafIcon />} label="Use soon" count={useSoon.length} detail={useSoon.map((item) => item.name).join(", ") || "All fresh"} />
-      <Tile tone="salmon" icon={<BagIcon />} label="Running low" count={runningLow.length} detail={runningLow.map((item) => item.name).join(", ") || "Well stocked"} />
-      <Tile tone="sky" icon={<BagIcon />} label="To buy" count={toBuy} detail="On the shopping list" />
+      <Tile tone="pink" icon={<BagIcon />} label="Running low" count={runningLow.length} detail={runningLow.map((item) => item.name).join(", ") || "Well stocked"} />
+      <Tile tone="salmon" icon={<BagIcon />} label="To buy" count={toBuy} detail="On the shopping list" />
     </div>
   );
 }

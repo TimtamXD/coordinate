@@ -13,7 +13,7 @@ a { color: var(--ink); }
 .sidebar-running { display: flex; gap: 8px; align-items: center; padding: 10px; font-size: 13px; color: var(--muted); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--running); }
 .page { flex: 999 1 560px; min-width: 0; padding: 36px 40px 64px; display: flex; flex-direction: column; gap: 20px; max-width: 1080px; }
-@media (max-width: 720px) { .sidebar { max-width: none; } .page { padding: 24px 16px 48px; } }
+
 
 .label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
 .page-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
@@ -28,7 +28,7 @@ a { color: var(--ink); }
 .tile-sub { font-size: 13px; }
 
 .panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
-.panel { border: 1px solid; border-radius: var(--radius-large); padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.panel { border-width: 1px; border-style: solid; border-radius: var(--radius-large); padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; padding: 0 2px 4px; }
 .panel-title { margin: 0; font-size: 14px; font-weight: 600; }
 

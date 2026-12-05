@@ -1,0 +1,25 @@
+.sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; align-self: flex-start; }
+.sidebar-link { display: flex; align-items: center; gap: 10px; }
+.sidebar-foot { margin-top: auto; position: relative; }
+.account-button { display: flex; align-items: center; gap: 10px; min-height: var(--touch); padding: 0 10px; border: 0; border-radius: var(--radius-small); background: none; font: 600 14px var(--sans); color: var(--ink); cursor: pointer; }
+.account-wide .account-button { width: 100%; }
+.account-wide .account-button[aria-expanded="true"] { background: var(--sidebar-active); }
+.avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; flex: none; }
+.round-button { width: var(--touch); padding: 0; border-radius: 50%; display: inline-grid; place-items: center; }
+
+.sheet { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 20; background: var(--page); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(29, 29, 29, .10); padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 240px; }
+.sheet-backdrop { position: fixed; inset: 0; z-index: 19; border: 0; background: transparent; cursor: default; }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.sheet-title { margin: 0; font: 400 26px/1.1 var(--serif); }
+.sheet-list { display: flex; flex-direction: column; gap: 6px; }
+.sheet-link { display: flex; flex-direction: column; min-height: var(--touch); justify-content: center; padding: 6px 12px; border-radius: var(--radius); background: var(--stone); text-decoration: none; font-weight: 600; }
+.sheet-link .muted { font-weight: 400; font-size: 13px; }
+.sheet-choice { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--page); font: 600 15px var(--sans); color: var(--ink); cursor: pointer; }
+.sheet-choice[aria-current="true"] { border-color: var(--ink); }
+
+.add-button { display: inline-flex; align-items: center; gap: 6px; }
+.form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.tab-bar, .day-cards, .item-rows { display: none; }
+@media (min-width: 721px) {
+  .only-phone { display: none !important; }
+}

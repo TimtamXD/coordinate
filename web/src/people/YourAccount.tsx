@@ -1,3 +1,4 @@
+import { YOUR_ACCOUNT_SECTION } from "../navigation/places";
 import { useState } from "react";
 import { account } from "../api/account";
 import { useHousehold } from "../app/householdContext";
@@ -49,7 +50,7 @@ export function YourAccount() {
     onSignOut();
   };
   return (
-    <Panel title="Your account" tone="plain">
+    <Panel id={YOUR_ACCOUNT_SECTION} title="Your account" tone="plain">
       <Row end={<Button onClick={onSignOut}>Sign out</Button>}>{overview.name} · {overview.email}</Row>
       <Row end={<Button onClick={() => setOpened("password")}>Change password</Button>}>Password</Row>
       {opened === "password" && <ChangePassword onDone={() => { setOpened("nothing"); setSaved(true); }} />}

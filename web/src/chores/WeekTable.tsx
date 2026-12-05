@@ -4,7 +4,7 @@ import type { WeekGrid } from "./weekGrid.types";
 
 export function WeekTable({ grid, today }: { grid: WeekGrid; today: string }) {
   return (
-    <div className="week">
+    <div className="week only-wide">
       <div role="grid" aria-label="This week" className="week-grid">
         <div role="row" className="contents">
           <span role="columnheader" className="week-day" />

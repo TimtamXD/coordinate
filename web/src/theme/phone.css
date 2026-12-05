@@ -1,0 +1,54 @@
+@media (max-width: 720px) {
+  .only-wide { display: none !important; }
+  .shell { display: block; }
+  .page { padding: 24px 20px calc(180px + env(safe-area-inset-bottom)); position: relative; }
+  .page-header { padding-right: 56px; }
+  .page-header > svg { display: none; }
+  .page-title { font-size: 40px; }
+
+  .account-phone { position: absolute; top: 24px; right: 20px; z-index: 25; }
+  .account-phone .account-button { padding: 0; }
+  .avatar { width: var(--touch); height: var(--touch); }
+  .sheet { position: fixed; top: auto; left: 0; right: 0; bottom: 0; border-radius: 24px 24px 0 0; padding: 16px 20px calc(24px + env(safe-area-inset-bottom)); max-height: 88dvh; overflow-y: auto; }
+  .sheet-backdrop { background: rgba(29, 29, 29, .35); }
+  .sheet-title { font-size: 30px; }
+
+  .tab-bar { display: flex; position: fixed; left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 10; gap: 4px; padding: 6px; background: var(--page); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 8px 24px rgba(29, 29, 29, .10); }
+  .tab { flex: 1; min-height: 52px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; font-size: 11px; color: var(--muted); }
+  .tab svg { width: 20px; height: 20px; }
+  .tab[aria-current="page"] { background: var(--sidebar-active); color: var(--ink); font-weight: 600; }
+
+  .add-button { position: fixed; right: 20px; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 9; box-shadow: 0 8px 24px rgba(29, 29, 29, .15); }
+  .toast { left: 16px; right: 16px; transform: none; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 11; }
+
+  .form-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; flex-direction: column; align-items: stretch; border: 0; border-radius: 24px 24px 0 0; background: var(--page); padding: 20px 20px 0; max-height: 88dvh; overflow-y: auto; box-shadow: 0 0 0 100vmax rgba(29, 29, 29, .35); }
+  .form-sheet .input { min-height: 48px; font-size: 16px; }
+  .form-actions { position: sticky; bottom: 0; background: var(--page); padding: 8px 0 calc(16px + env(safe-area-inset-bottom)); }
+  .form-actions .button { flex: 1; border-radius: 999px; }
+
+  .tiles { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
+  .tile { min-height: 76px; padding: 10px; }
+  .tile-top svg, .tile-sub { display: none; }
+  .tile-top { order: 2; letter-spacing: 0; text-transform: none; font-size: 12px; }
+  .tile-number { font-size: 28px; margin-top: 0; }
+  .panels { grid-template-columns: minmax(0, 1fr); }
+  .panel .row { border-color: transparent; }
+
+  .place-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
+  .place-tabs .button { flex: none; }
+
+  .day-cards { display: flex; flex-direction: column; gap: 12px; }
+  .week-strip { display: flex; gap: 2px; }
+  .week-strip-day { flex: 1; min-height: 64px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; font-size: 12px; text-align: center; }
+  .week-strip-day[aria-current="date"] { background: var(--butter); font-weight: 600; }
+  .week-strip-dots { height: 12px; line-height: 12px; }
+  .day-card { border: 1px solid var(--line); border-radius: var(--radius-large); padding: 10px; display: flex; flex-direction: column; gap: 6px; background: var(--plain-panel); }
+  .day-card-today { background: var(--blue-panel); border-color: var(--blue-edge); }
+  .day-card .row { border-color: transparent; }
+
+  .item-rows { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 6px; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-large); background: var(--plain-panel); }
+  .item-row { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 6px 6px 12px; background: var(--page); border-radius: 12px; }
+  .item-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .item-row-text .muted { font-size: 12px; }
+  .amount-pair { display: flex; gap: 8px; }
+}

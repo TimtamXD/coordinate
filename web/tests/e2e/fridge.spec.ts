@@ -33,7 +33,7 @@ test("milk due tomorrow shows in the fridge and on the home page to use soon", a
       await expect(page.getByRole("table")).toContainText("Milk");
     },
     async () => {
-      await page.getByRole("link", { name: "Home" }).click();
+      await page.getByRole("link", { name: "Today" }).click();
       await expect(page.getByRole("region", { name: "Use soon" })).toContainText("Milk");
     },
   ]);
@@ -82,7 +82,7 @@ test("undoing an older change after a newer one explains why it can't", async ({
       await expect(page.getByRole("row", { name: /Eggs/ })).toContainText("10");
     },
     async () => {
-      await page.getByRole("link", { name: "Home" }).click();
+      await page.getByRole("link", { name: "Today" }).click();
       await page.getByRole("button", { name: "Undo Eggs now 11" }).click();
     },
     async () => {
