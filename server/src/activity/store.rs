@@ -9,7 +9,6 @@ use crate::platform::rows::{
     fetch_all, fetch_optional, optional_time_column, stored_time, time_column,
 };
 
-const RECENT_ACTIVITY_LIMIT: i64 = 50;
 const ENTRY_QUERY: &str = "SELECT activity.id, activity.member_id, members.name, COALESCE(agent_nicknames.nickname, activity.agent), activity.summary, activity.record_kind, activity.record_id, activity.before_body, activity.happened_at, activity.undone_at FROM activity JOIN members ON members.id = activity.member_id LEFT JOIN agent_nicknames ON agent_nicknames.member_id = activity.member_id AND agent_nicknames.agent_name = activity.agent";
 
 fn entry_from_row(row: &Row) -> HouseholdResult<ActivityEntry> {
@@ -53,6 +52,7 @@ pub async fn record_change(
 pub async fn recent_entries(
     connection: &Connection,
     household_id: &str,
+    limit: i64,
 ) -> HouseholdResult<Vec<ActivityEntry>> {
     let statement = format!(
         "{ENTRY_QUERY} WHERE activity.household_id = ?2 ORDER BY activity.rowid DESC LIMIT ?1"
@@ -60,7 +60,7 @@ pub async fn recent_entries(
     fetch_all(
         connection,
         &statement,
-        params![RECENT_ACTIVITY_LIMIT, household_id],
+        params![limit, household_id],
         entry_from_row,
     )
     .await

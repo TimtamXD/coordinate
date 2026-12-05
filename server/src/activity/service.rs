@@ -7,6 +7,8 @@ use crate::members::model::Actor;
 use crate::platform::errors::{HouseholdError, HouseholdResult};
 use crate::platform::records::{RecordKind, delete_body, load_body, save, save_body};
 
+const RECENT_ACTIVITY_LIMIT: i64 = 50;
+
 pub struct TrackedRecord<'record> {
     pub record_kind: RecordKind,
     pub record_id: &'record str,
@@ -15,7 +17,11 @@ pub struct TrackedRecord<'record> {
 
 impl Household {
     pub async fn activity(&self) -> HouseholdResult<Vec<ActivityEntry>> {
-        store::recent_entries(&*self.database.lock().await, &self.id).await
+        self.newest_changes(RECENT_ACTIVITY_LIMIT).await
+    }
+
+    pub async fn newest_changes(&self, limit: i64) -> HouseholdResult<Vec<ActivityEntry>> {
+        store::recent_entries(&*self.database.lock().await, &self.id, limit).await
     }
 
     pub async fn undo(&self, entry_id: &str) -> HouseholdResult<ActivityEntry> {

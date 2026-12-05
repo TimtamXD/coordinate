@@ -20,7 +20,9 @@ impl From<HouseholdError> for ApiError {
 
 pub fn status_for(problem: &HouseholdError) -> StatusCode {
     match problem {
-        HouseholdError::Invalid(_) => StatusCode::UNPROCESSABLE_ENTITY,
+        HouseholdError::Invalid(_) | HouseholdError::Unusable { .. } => {
+            StatusCode::UNPROCESSABLE_ENTITY
+        }
         HouseholdError::NotFound(_) | HouseholdError::NoMatch(_) => StatusCode::NOT_FOUND,
         HouseholdError::Conflict(_) => StatusCode::CONFLICT,
         HouseholdError::Unauthorised | HouseholdError::NotSignedIn(_) => StatusCode::UNAUTHORIZED,
@@ -53,6 +55,9 @@ fn response_for(problem: HouseholdError) -> Response {
                 Json(json!({ "error": message, "retry_after_seconds": retry_after_seconds })),
             )
                 .into_response(),
+            HouseholdError::Unusable { code, message } => {
+                (status, Json(json!({ "error": message, "code": code }))).into_response()
+            }
             HouseholdError::NotInHousehold => (
                 status,
                 Json(json!({ "error": HouseholdError::NotInHousehold.to_string(), "code": "not_in_household" })),

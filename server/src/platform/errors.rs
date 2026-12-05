@@ -25,6 +25,8 @@ pub enum HouseholdError {
         message: String,
         retry_after_seconds: i64,
     },
+    #[error("{message}")]
+    Unusable { code: &'static str, message: String },
     #[error("storage problem: {0}")]
     Storage(#[from] libsql::Error),
     #[error("stored data problem: {0}")]

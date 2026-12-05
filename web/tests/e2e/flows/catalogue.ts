@@ -37,6 +37,9 @@ export const USER_FLOWS: UserFlow[] = [
   { id: "quick-add", name: "Add anything in one tap", isBuilt: true, steps: ["Tap Add on any page", "Add to the shopping list", "Added, keep going", "A chore", "Something for the fridge or house", "A ping", "Nothing typed yet", "It can’t save"], agent: { tools: ["add_chore", "add_item", "add_to_shopping_list", "ping_someone"], test: "an_agent_can_add_a_chore_food_and_shopping_with_just_a_name" } },
   { id: "shopping-list", name: "Use the shopping list", isBuilt: true, steps: ["See what to buy", "Tick off what you bought", "An empty shopping list"], agent: { tools: ["list_shopping", "mark_bought", "undo_change"], test: "an_agent_can_tick_off_the_shopping_list_and_undo_it" } },
   { id: "hide-the-games", name: "Hide the games", isBuilt: true, steps: ["Open the account menu", "Turn Games off", "The streak is gone from Today"], agent: { tools: ["show_games"], test: "an_agent_can_hide_or_show_the_games_for_its_person" } },
+  { id: "back-up-your-household", name: "Back up your household", isBuilt: true, steps: ["No backup yet", "Download the backup", "See when it was downloaded", "Download a spreadsheet"], agent: { tools: ["download_backup", "download_spreadsheet"], test: "an_agent_can_download_one_list_as_a_spreadsheet" } },
+  { id: "restore-from-a-backup", name: "Restore from a backup", isBuilt: true, steps: ["Choose the backup file", "See what it adds", "Restored", "The same file again adds nothing"], agent: { tools: ["download_backup", "restore_backup"], test: "an_agent_can_download_a_backup_and_restore_it_into_a_new_household" } },
+  { id: "backups-that-cant-be-used", name: "Backups that can’t be used", isBuilt: true, steps: ["Choose a file that isn’t a backup", "See that nothing changed"], agent: { tools: ["restore_backup"], test: "an_agent_is_told_plainly_when_its_backup_is_not_a_coordinate_backup" } },
 ];
 
 export function flowById(flowId: string): UserFlow {

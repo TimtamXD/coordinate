@@ -6,6 +6,7 @@ pub const UNKNOWN_TOOL: &str = "unknown_tool";
 pub fn problem_label(problem: &HouseholdError) -> &'static str {
     match problem {
         HouseholdError::Invalid(_) => "invalid",
+        HouseholdError::Unusable { .. } => "unusable_file",
         HouseholdError::NotFound(_) => "not_found",
         HouseholdError::NoMatch(_) => "no_match",
         HouseholdError::Conflict(_) => "conflict",

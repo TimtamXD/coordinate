@@ -9,6 +9,8 @@ pub struct Reply {
     pub www_authenticate: Option<String>,
     pub cache_control: Option<String>,
     pub referrer_policy: Option<String>,
+    pub content_type: Option<String>,
+    pub content_disposition: Option<String>,
 }
 
 pub struct Visit {
@@ -79,6 +81,10 @@ impl Visit {
         .await
     }
 
+    pub async fn send_file(self, path: &str, text: String) -> Reply {
+        self.send_text("POST", path, "application/json", text).await
+    }
+
     async fn send_text(self, method: &str, path: &str, content_type: &str, text: String) -> Reply {
         let mut request = Request::builder()
             .method(method)
@@ -120,6 +126,8 @@ async fn reply_from(response: axum::response::Response) -> Reply {
     let headers = response.headers();
     let cache_control = header_text(headers, "cache-control");
     let referrer_policy = header_text(headers, "referrer-policy");
+    let content_type = header_text(headers, "content-type");
+    let content_disposition = header_text(headers, "content-disposition");
     let www_authenticate = header_text(headers, "www-authenticate");
     let set_cookie = header_text(headers, "set-cookie");
     let session = set_cookie.as_deref().and_then(session_from_cookie);
@@ -140,6 +148,8 @@ async fn reply_from(response: axum::response::Response) -> Reply {
         www_authenticate,
         cache_control,
         referrer_policy,
+        content_type,
+        content_disposition,
     }
 }
 
