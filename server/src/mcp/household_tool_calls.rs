@@ -54,6 +54,7 @@ pub async fn call_household_tool(
             household.delete(actor, &confirmation.confirm_name).await?;
             "Deleted, with everything in it. This key no longer works.".to_string()
         }
+        "read_event_log" => as_text(&household.event_log(actor).await?),
         _ => return call_account_tool(context, tool_name, arguments).await,
     };
     Ok(ToolOutcome::Answer(answer))

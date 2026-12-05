@@ -5,7 +5,14 @@ use crate::members::model::Role;
 use crate::platform::errors::HouseholdResult;
 use crate::platform::rows::{fetch_all, fetch_optional};
 
-const HOUSEHOLD_DATA_TABLES: [&str; 5] = ["chores", "items", "shopping", "notes", "activity"];
+const HOUSEHOLD_DATA_TABLES: [&str; 6] = [
+    "chores",
+    "items",
+    "shopping",
+    "notes",
+    "activity",
+    "event_log",
+];
 
 fn household_from_row(row: &Row) -> HouseholdResult<HouseholdRow> {
     Ok(HouseholdRow {

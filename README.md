@@ -34,7 +34,7 @@ Agents are the main way to use Coordinate, so every flow in the dashboard has a 
 | Run the shopping list | `add_to_shopping_list`, `list_shopping`, `mark_bought` |
 | Remember what you talked about | `post_conversation_note`, `read_inbox` |
 | See and undo changes | `recent_changes`, `undo_change` |
-| Run your household | `household_overview`, `make_join_code`, `rename_household`, `remove_person`, `make_owner`, `leave_household`, `delete_household` |
+| Run your household | `household_overview`, `make_join_code`, `rename_household`, `remove_person`, `make_owner`, `leave_household`, `delete_household`, `read_event_log` |
 | Start or join another household | `list_my_households`, `start_household`, `join_household` (each gives a new key for that household), `replace_my_key` |
 | Tell us how it's going | `send_feedback`, `list_my_feedback`, `delete_feedback` |
 
@@ -125,6 +125,7 @@ Coordinate has no shared hosted service: in the cloud you run your own copy on y
 - Passwords and recovery codes are stored only as slow one-way hashes. Agent keys, sign-in sessions and join codes are stored only as fingerprints, so a copy of the database can't be used to get in.
 - Each household is walled off: a key or a sign-in only ever reaches the households its person is in. Keys travel only in headers or in an address you keep private.
 - Feedback, notes and changes are plain text, shown as plain text. Feedback is visible only to the person who sent it, and they can delete it.
+- An event log records every request, every agent tool call and every server start: the route or tool name, whether it worked (or what kind of problem it hit), how long it took and which person or agent asked. It never records passwords, keys, join codes, email addresses or anything people typed. It stays in your own database for 30 days, owners can read it (`read_event_log`, or `/api/event-log`), and each line is also printed to the server output (your Vercel logs in the cloud). Nothing is sent anywhere else.
 
 ## Work on it
 
