@@ -39,15 +39,15 @@ pub struct NewInvite<'invite> {
     pub household_id: &'invite str,
     pub nonce: &'invite str,
     pub token_hash: &'invite str,
-    pub made_by_member_id: &'invite str,
+    pub invited_by: &'invite str,
     pub expires_at: &'invite str,
 }
 
 pub async fn replace_invite(connection: &Connection, invite: NewInvite<'_>) -> HouseholdResult<()> {
     connection
         .execute(
-            "INSERT OR REPLACE INTO household_invites (household_id, nonce, token_hash, made_by_member_id, expires_at) VALUES (?1, ?2, ?3, ?4, ?5)",
-            params![invite.household_id, invite.nonce, invite.token_hash, invite.made_by_member_id, invite.expires_at],
+            "INSERT OR REPLACE INTO household_invites (household_id, nonce, token_hash, invited_by, expires_at) VALUES (?1, ?2, ?3, ?4, ?5)",
+            params![invite.household_id, invite.nonce, invite.token_hash, invite.invited_by, invite.expires_at],
         )
         .await?;
     Ok(())
@@ -70,7 +70,7 @@ pub async fn household_with_invite(
 ) -> HouseholdResult<Option<InvitedTo>> {
     fetch_optional(
         connection,
-        "SELECT households.id, households.name, members.name FROM household_invites JOIN households ON households.id = household_invites.household_id JOIN members ON members.id = household_invites.made_by_member_id WHERE household_invites.token_hash = ?1 AND household_invites.expires_at > ?2",
+        "SELECT households.id, households.name, household_invites.invited_by FROM household_invites JOIN households ON households.id = household_invites.household_id WHERE household_invites.token_hash = ?1 AND household_invites.expires_at > ?2",
         params![token_hash, now],
         invited_to_from_row,
     )

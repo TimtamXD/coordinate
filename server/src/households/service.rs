@@ -124,9 +124,18 @@ impl Coordinate {
             .await?
             .is_some()
         {
-            return Err(HouseholdError::Conflict(
-                "You're already in this household".into(),
-            ));
+            if invite_hash.is_none() {
+                return Err(HouseholdError::Conflict(
+                    "You're already in this household".into(),
+                ));
+            }
+            return Ok(JoinedHousehold {
+                unclaimed_people: Vec::new(),
+                household: HouseholdName {
+                    id: household.id,
+                    name: household.name,
+                },
+            });
         }
         if households_for_account(&connection, &account.id)
             .await?

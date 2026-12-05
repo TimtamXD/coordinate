@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { households as householdApi } from "../api/account";
 import type { HouseholdSummary } from "../api/account.types";
-import { forgetInvite, isInviteLink, pendingInvite } from "../households/invite/pendingInvite";
+import { forgetInvite, isInviteLink } from "../households/invite/pendingInvite";
 import { useInvitePreview } from "../households/invite/useInvitePreview";
 import { forgetWelcome, pendingWelcome } from "../onboarding/welcome";
 
-export function useHouseholdToAllow(households: HouseholdSummary[]) {
-  const invite = pendingInvite();
+export function useHouseholdToAllow(households: HouseholdSummary[], invite: string | null) {
   const { preview } = useInvitePreview(invite);
   const welcome = pendingWelcome();
   const [householdId, setHouseholdId] = useState(welcome?.householdId ?? households[0]?.id ?? "");

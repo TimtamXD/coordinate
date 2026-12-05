@@ -35,7 +35,7 @@ pub async fn call_household_tool(
             require_owner(actor)?;
             let link = context
                 .coordinate
-                .invite_link(household.id(), &actor.member.id)
+                .invite_link(household.id(), &actor.member.name)
                 .await?;
             as_text(&json!({
                 "token": link.token,

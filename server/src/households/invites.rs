@@ -21,7 +21,7 @@ impl Coordinate {
     pub async fn invite_link(
         &self,
         household_id: &str,
-        made_by_member_id: &str,
+        invited_by: &str,
     ) -> HouseholdResult<InviteLink> {
         let connection = self.database.lock().await;
         let now = self.clock.now();
@@ -40,7 +40,7 @@ impl Coordinate {
                 household_id,
                 nonce: &nonce,
                 token_hash: &self.invite_hash(&token),
-                made_by_member_id,
+                invited_by,
                 expires_at: &expires_at,
             },
         )

@@ -167,3 +167,32 @@ async fn guessing_invite_links_is_paused_after_ten_wrong_ones() {
 
     assert_eq!(real_one.status, StatusCode::TOO_MANY_REQUESTS);
 }
+
+#[tokio::test]
+async fn a_household_with_a_live_invite_link_can_still_be_deleted() {
+    let home = TestHome::set_up().await;
+    invite_token(&home).await;
+
+    let deleted = home
+        .alex
+        .in_household(
+            &home.household_id,
+            "DELETE",
+            "/api/household",
+            Some(json!({"name": "Our place"})),
+        )
+        .await;
+
+    assert_eq!(deleted.status, StatusCode::NO_CONTENT);
+}
+
+#[tokio::test]
+async fn opening_a_link_to_a_household_you_are_already_in_just_opens_it() {
+    let home = TestHome::set_up().await;
+    let token = invite_token(&home).await;
+
+    let joined = home.alex.joins_with(&token).await;
+
+    assert_eq!(joined.status, StatusCode::OK);
+    assert_eq!(joined.body["household"]["name"], json!("Our place"));
+}

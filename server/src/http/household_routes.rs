@@ -95,7 +95,7 @@ async fn invite_link(
     require_owner(&actor)?;
     Ok(Json(
         coordinate
-            .invite_link(household.id(), &actor.member.id)
+            .invite_link(household.id(), &actor.member.name)
             .await?,
     ))
 }

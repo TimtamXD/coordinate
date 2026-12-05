@@ -149,3 +149,30 @@ test("someone already signed in who adds the invite link to an AI app joins and 
 
   expect(returnedTo().searchParams.get("code")).toBeTruthy();
 });
+
+test("an invite opened earlier doesn't take over connecting an AI app without one", async ({ page, browser, baseURL }) => {
+  await useStandInShareSheet(page);
+  await setUpHome(page, "Home");
+  const link = await shareInvite(page);
+  const jo = await personInNewBrowser(browser, baseURL ?? "", "Jo");
+  await startHouseholdNamed(jo, "Jo's flat");
+  await jo.goto(link);
+
+  await jo.goto(signInLink(await grokRegisters(jo)));
+
+  await expect(jo.getByRole("heading", { name: "Let Grok use Coordinate?" })).toBeVisible();
+  await expect(jo.getByRole("button", { name: "Allow", exact: true })).toBeVisible();
+});
+
+test("adding your own household's invite link to an AI app just connects it there", async ({ page }) => {
+  await useStandInShareSheet(page);
+  await setUpHome(page, "Home");
+  const link = await shareInvite(page);
+  const returnedTo = await catchReturnToGrok(page);
+
+  await page.goto(signInLink(await grokRegisters(page), undefined, link));
+  await page.getByRole("button", { name: "Join Home and allow" }).click();
+  await page.waitForURL("https://grok.com/**");
+
+  expect(returnedTo().searchParams.get("code")).toBeTruthy();
+});

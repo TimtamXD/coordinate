@@ -4,4 +4,5 @@ export interface AppSignInRequest {
   challenge: string;
   challengeMethod: string;
   state: string | null;
+  inviteToken: string | null;
 }

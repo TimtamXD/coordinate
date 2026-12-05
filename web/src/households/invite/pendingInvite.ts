@@ -13,9 +13,12 @@ function remember(invite: string): void {
   localStorage.setItem(INVITE_KEY, invite);
 }
 
+export function inviteTokenInResource(resource: string | null): string | null {
+  return resource ? linkTokenIn(new URL(resource, window.location.origin).pathname) : null;
+}
+
 function rememberFromAppSignIn(): void {
-  const resource = new URLSearchParams(window.location.search).get("resource");
-  const token = resource ? linkTokenIn(new URL(resource, window.location.origin).pathname) : null;
+  const token = inviteTokenInResource(new URLSearchParams(window.location.search).get("resource"));
   if (token) remember(token);
 }
 
