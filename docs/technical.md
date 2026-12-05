@@ -135,3 +135,4 @@ cd server && cargo run -- --no-open     # server on :7420
 The server is Rust (axum, libSQL). The dashboard is React and TypeScript, built into the server binary. See [docs/plan.md](docs/plan.md) for what's next.
 
 To refresh the README pictures: `node scripts/design/readme-screenshots.mjs` (needs a release build first).
+To redraw the app icons after changing `web/public/logo.svg`: `node scripts/design/app-icons.mjs`.
