@@ -10,10 +10,10 @@ use super::location::DatabaseLocation;
 use super::migrations::bring_up_to_date;
 use super::rows::stored_time;
 
-const LOCAL_FILE_SETTINGS: &str =
-    "PRAGMA journal_mode = WAL; PRAGMA foreign_keys = OFF; PRAGMA secure_delete = ON;";
+const LOCAL_FILE_SETTINGS: &str = "PRAGMA journal_mode = WAL; PRAGMA secure_delete = ON;";
 const WRITE_THROUGH: &str = "PRAGMA wal_checkpoint(TRUNCATE);";
 const CHECK_LINKS: &str = "PRAGMA foreign_keys = ON;";
+const UPGRADE_WITHOUT_CHECKING_LINKS: &str = "PRAGMA foreign_keys = OFF;";
 const IN_MEMORY: &str = ":memory:";
 const CLOUD_CONNECTIONS: usize = 6;
 
@@ -63,11 +63,14 @@ impl Database {
         if let Some(settings) = local_settings {
             connection.execute_batch(settings).await?;
         }
+        connection
+            .execute_batch(UPGRADE_WITHOUT_CHECKING_LINKS)
+            .await?;
         bring_up_to_date(connection, &stored_time(SystemClock.now())).await?;
         if local_settings.is_some() {
             connection.execute_batch(WRITE_THROUGH).await?;
-            connection.execute_batch(CHECK_LINKS).await?;
         }
+        connection.execute_batch(CHECK_LINKS).await?;
         Ok(Database {
             connections: Arc::new(connections.into_iter().map(Mutex::new).collect()),
             next_to_wait_for: Arc::default(),
