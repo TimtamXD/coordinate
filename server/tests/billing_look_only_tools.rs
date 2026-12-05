@@ -62,3 +62,33 @@ async fn tools_that_add_or_change_household_things_wait_for_a_plan() {
 async fn a_new_tool_nobody_has_classified_waits_for_a_plan() {
     assert!(tool_changes_things("some_tool_added_next_year"));
 }
+
+#[tokio::test]
+async fn after_the_trial_an_agent_can_still_download_a_backup() {
+    let mut home = BillingHome::set_up().await;
+    home.days_pass(31).await;
+
+    let backup = home
+        .home
+        .alex_agent_uses("download_backup", json!({}))
+        .await;
+
+    assert!(!backup.is_error, "{}", backup.text);
+}
+
+#[tokio::test]
+async fn after_the_trial_an_owner_can_still_check_a_backup_file_before_restoring() {
+    let mut home = BillingHome::set_up().await;
+    home.days_pass(31).await;
+
+    let checking = home
+        .alex_sees("POST", "/api/backup/restore/preview", Some(json!({})))
+        .await;
+
+    assert_ne!(
+        checking.status,
+        axum::http::StatusCode::PAYMENT_REQUIRED,
+        "{}",
+        checking.text
+    );
+}

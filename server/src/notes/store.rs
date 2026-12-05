@@ -6,8 +6,6 @@ use crate::platform::errors::HouseholdResult;
 use crate::platform::ids::new_id;
 use crate::platform::rows::{fetch_all, stored_time, time_column};
 
-const RECENT_NOTES_LIMIT: i64 = 30;
-
 pub struct StoredNote<'note> {
     pub household_id: &'note str,
     pub member_id: &'note str,
@@ -40,11 +38,12 @@ pub async fn insert_note(connection: &Connection, note: StoredNote<'_>) -> House
 pub async fn recent_notes(
     connection: &Connection,
     household_id: &str,
+    limit: i64,
 ) -> HouseholdResult<Vec<ConversationNote>> {
     fetch_all(
         connection,
         "SELECT notes.id, notes.member_id, members.name, notes.agent, notes.transcript, notes.summary, notes.posted_at FROM notes JOIN members ON members.id = notes.member_id WHERE notes.household_id = ?2 ORDER BY notes.rowid DESC LIMIT ?1",
-        params![RECENT_NOTES_LIMIT, household_id],
+        params![limit, household_id],
         note_from_row,
     )
     .await

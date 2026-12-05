@@ -6,6 +6,7 @@ use std::process::Command as Process;
 use super::command_line::{Command, StartOptions};
 use super::tunnel::open_tunnel;
 use crate::app::router_for;
+use crate::backup::nightly::nightly_copies_folder;
 use crate::coordinate::Coordinate;
 use crate::event_log::output::keep_standard_output_for_mcp;
 use crate::mcp::stdio::serve_stdio;
@@ -70,7 +71,11 @@ async fn start(options: StartOptions) -> Result<(), String> {
         open_in_browser(&dashboard_address);
     }
     let coordinate = start_coordinate(database).await?;
-    keep_sending_due_reminders(coordinate.clone());
+    let copies_folder = location_from_environment(&options.data_folder)
+        .ok()
+        .as_ref()
+        .and_then(nightly_copies_folder);
+    keep_up_with_the_clock(coordinate.clone(), copies_folder);
     let _tunnel = if options.opens_tunnel {
         Some(open_tunnel(&coordinate, options.port)?)
     } else {
@@ -84,12 +89,17 @@ async fn start(options: StartOptions) -> Result<(), String> {
     .map_err(|problem| problem.to_string())
 }
 
-fn keep_sending_due_reminders(coordinate: Coordinate) {
+fn keep_up_with_the_clock(coordinate: Coordinate, copies_folder: Option<PathBuf>) {
     tokio::spawn(async move {
         let mut every_minute = tokio::time::interval(REMINDER_CHECK_INTERVAL);
         loop {
             every_minute.tick().await;
             coordinate.send_due_reminders_or_say_why().await;
+            if let Some(folder) = &copies_folder
+                && let Err(problem) = coordinate.save_nightly_copy(folder).await
+            {
+                eprintln!("{problem}");
+            }
         }
     });
 }

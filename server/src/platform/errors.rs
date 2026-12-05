@@ -29,6 +29,8 @@ pub enum HouseholdError {
     ChooseAPlan(String),
     #[error("{0}")]
     Unavailable(String),
+    #[error("{message}")]
+    Unusable { code: &'static str, message: String },
     #[error("storage problem: {0}")]
     Storage(#[from] libsql::Error),
     #[error("stored data problem: {0}")]

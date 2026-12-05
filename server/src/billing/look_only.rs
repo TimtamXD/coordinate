@@ -2,7 +2,7 @@ use axum::http::Method;
 
 const READ_ONLY_METHODS: [Method; 3] = [Method::GET, Method::HEAD, Method::OPTIONS];
 
-pub const CHANGES_ALLOWED_WHILE_LOOK_ONLY: [(&str, &str); 18] = [
+pub const CHANGES_ALLOWED_WHILE_LOOK_ONLY: [(&str, &str); 19] = [
     ("POST", "/api/billing/checkout"),
     ("POST", "/api/billing/manage"),
     ("POST", "/api/household/leave"),
@@ -21,9 +21,10 @@ pub const CHANGES_ALLOWED_WHILE_LOOK_ONLY: [(&str, &str); 18] = [
     ("PUT", "/api/games-shown"),
     ("DELETE", "/api/feedback/{feedback_id}"),
     ("DELETE", "/api/oauth/connections/{connection_id}"),
+    ("POST", "/api/backup/restore/preview"),
 ];
 
-pub const TOOLS_ALLOWED_WHILE_LOOK_ONLY: [&str; 36] = [
+pub const TOOLS_ALLOWED_WHILE_LOOK_ONLY: [&str; 38] = [
     "who_am_i",
     "list_people",
     "list_chores",
@@ -57,6 +58,8 @@ pub const TOOLS_ALLOWED_WHILE_LOOK_ONLY: [&str; 36] = [
     "send_feedback",
     "list_my_feedback",
     "delete_feedback",
+    "download_backup",
+    "download_spreadsheet",
     "read_billing",
     "start_checkout",
     "manage_billing",

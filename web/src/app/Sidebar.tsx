@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { MAIN_PLACES } from "../navigation/places";
 import { PlaceLink } from "../navigation/PlaceLink";
+import { QuickAddButton } from "../quickAdd/QuickAddButton";
 import { CoordinateLogo } from "../ui/CoordinateLogo";
 
 interface SidebarProps {
@@ -17,6 +18,7 @@ export function Sidebar({ currentPath, children, footer }: SidebarProps) {
         <span aria-hidden="true">Coordinate</span>
       </div>
       {children}
+      <QuickAddButton className="button button-strong button-pill sidebar-add" />
       {MAIN_PLACES.map((place) => (
         <PlaceLink key={place.path} path={place.path} isCurrent={place.path === currentPath} className="sidebar-link">
           <place.icon />

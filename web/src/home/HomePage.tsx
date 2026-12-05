@@ -9,6 +9,7 @@ import { PageHeader } from "../ui/PageHeader";
 import { longDate } from "../time/formatting";
 import { AgentInbox } from "./AgentInbox";
 import { greeting } from "./greeting";
+import { ServerRegionAdvice } from "./ServerRegionAdvice";
 import { HomeTiles } from "./HomeTiles";
 import { TodaysChores } from "./TodaysChores";
 import { UseSoon } from "./UseSoon";
@@ -26,6 +27,7 @@ export function HomePage() {
       <PageHeader kicker={longDate(today)} title={greeting(new Date().getHours(), names)} art={<HouseDoodle />} />
       <TodayBillingNotice />
       <TodayPings />
+      <ServerRegionAdvice />
       {isLoading && <LoadingPlaceholder label="Loading your home" tiles={4} panels={4} />}
       {loaded && (
         <>

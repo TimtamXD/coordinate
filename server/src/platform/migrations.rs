@@ -15,6 +15,7 @@ const AVATARS_SCHEMA: &str = include_str!("schema_avatars.sql");
 const AGENTS_SCHEMA: &str = include_str!("schema_agents.sql");
 const GAMES_SCHEMA: &str = include_str!("schema_games.sql");
 const BILLING_SCHEMA: &str = include_str!("schema_billing.sql");
+const BACKUPS_SCHEMA: &str = include_str!("schema_backups.sql");
 const VERSION_WITH_ACCOUNTS: i64 = 2;
 const BEGIN_WITHOUT_CHECKING_LINKS: &str = "PRAGMA foreign_keys = OFF; BEGIN;";
 const COMMIT_AND_CHECK_LINKS: &str = "COMMIT; PRAGMA foreign_keys = ON;";
@@ -76,6 +77,7 @@ fn later_tables() -> String {
         AVATARS_SCHEMA,
         GAMES_SCHEMA,
         BILLING_SCHEMA,
+        BACKUPS_SCHEMA,
     ]
     .join("\n")
 }
