@@ -11,13 +11,17 @@ use crate::platform::records::{RecordKind, load, load_all};
 
 impl Household {
     pub async fn items(&self, filter: PlaceFilter) -> HouseholdResult<Vec<ItemView>> {
-        let items: Vec<Item> =
-            load_all(&*self.database.lock().await, &self.id, RecordKind::Item).await?;
-        Ok(items
+        Ok(self
+            .every_item()
+            .await?
             .into_iter()
             .filter(|item| filter.place.is_none_or(|place| item.place == place))
             .map(|item| self.view_of(item))
             .collect())
+    }
+
+    pub async fn every_item(&self) -> HouseholdResult<Vec<Item>> {
+        load_all(&*self.database.lock().await, &self.id, RecordKind::Item).await
     }
 
     pub async fn items_needing_attention(&self) -> HouseholdResult<Vec<ItemView>> {

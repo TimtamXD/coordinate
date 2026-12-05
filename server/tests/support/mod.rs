@@ -1,6 +1,7 @@
 #![allow(dead_code)]
 
 mod avatars;
+mod backups;
 mod clock;
 mod cloud;
 mod event_log;
@@ -13,6 +14,8 @@ mod visit;
 
 #[allow(unused_imports)]
 pub use avatars::*;
+#[allow(unused_imports)]
+pub use backups::*;
 pub use clock::*;
 #[allow(unused_imports)]
 pub use cloud::*;

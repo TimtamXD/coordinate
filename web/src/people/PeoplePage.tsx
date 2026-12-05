@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { household } from "../api/household";
 import type { TunnelStatus } from "../api/household.types";
 import { useResource } from "../api/useResource";
+import { BackupsPanel } from "../backup/BackupsPanel";
 import { StickerBook } from "../games/StickerBook";
 import { useProgress } from "../games/useProgress";
 import { PageHeader } from "../ui/PageHeader";
@@ -34,6 +35,7 @@ export function PeoplePage() {
       {progress.value?.games_shown && <StickerBook stickers={progress.value.stickers} />}
       <ConnectAgent tunnel={tunnel} hosting={status.value?.hosting ?? "home"} />
       <CalendarsAndApps me={me.value} />
+      {me.value && <BackupsPanel isOwner={me.value.role === "owner"} hosting={status.value?.hosting ?? "home"} />}
       <YourAccount />
     </>
   );

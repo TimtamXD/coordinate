@@ -6,6 +6,7 @@ use crate::members::service::required_text;
 use crate::platform::errors::HouseholdResult;
 
 const UNNAMED_AGENT: &str = "An AI agent";
+const RECENT_NOTES_LIMIT: i64 = 30;
 
 impl Household {
     pub async fn post_note(&self, actor: &Actor, draft: NoteDraft) -> HouseholdResult<()> {
@@ -26,6 +27,10 @@ impl Household {
     }
 
     pub async fn notes(&self) -> HouseholdResult<Vec<ConversationNote>> {
-        recent_notes(&*self.database.lock().await, &self.id).await
+        self.newest_notes(RECENT_NOTES_LIMIT).await
+    }
+
+    pub async fn newest_notes(&self, limit: i64) -> HouseholdResult<Vec<ConversationNote>> {
+        recent_notes(&*self.database.lock().await, &self.id, limit).await
     }
 }

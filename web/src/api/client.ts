@@ -16,12 +16,16 @@ function headers(): Record<string, string> {
   };
 }
 
-async function send(method: string, path: string, body?: unknown): Promise<Response> {
+async function sendText(method: string, path: string, text?: string): Promise<Response> {
   try {
-    return await fetch(path, { method, headers: headers(), credentials: "same-origin", body: body === undefined ? undefined : JSON.stringify(body) });
+    return await fetch(path, { method, headers: headers(), credentials: "same-origin", body: text });
   } catch {
     throw new ApiProblem("stopped", STOPPED_MESSAGE);
   }
+}
+
+function send(method: string, path: string, body?: unknown): Promise<Response> {
+  return sendText(method, path, body === undefined ? undefined : JSON.stringify(body));
 }
 
 async function problemFrom(response: Response): Promise<ApiProblem> {
@@ -31,13 +35,36 @@ async function problemFrom(response: Response): Promise<ApiProblem> {
   return new ApiProblem(response.status >= SERVER_TROUBLE ? "stopped" : "refused", reply.error ?? "That didn't work.");
 }
 
-export async function request<Reply>(method: string, path: string, body?: unknown): Promise<Reply> {
+async function answered(sending: Promise<Response>): Promise<Response> {
   try {
-    const response = await send(method, path, body);
+    const response = await sending;
     if (!response.ok) throw await problemFrom(response);
-    return (response.status === NO_CONTENT || response.headers.get("content-length") === "0" ? undefined : await response.json()) as Reply;
+    return response;
   } catch (problem) {
     if (problem instanceof ApiProblem && problem.kind !== "refused") reportProblem(problem);
     throw problem;
   }
+}
+
+export async function request<Reply>(method: string, path: string, body?: unknown): Promise<Reply> {
+  const response = await answered(send(method, path, body));
+  return (response.status === NO_CONTENT || response.headers.get("content-length") === "0" ? undefined : await response.json()) as Reply;
+}
+
+export async function sendFile<Reply>(path: string, fileText: string): Promise<Reply> {
+  const response = await answered(sendText("POST", path, fileText));
+  return (await response.json()) as Reply;
+}
+
+const FILE_NAME_IN_HEADER = /filename="([^"]+)"/;
+
+export async function downloadFile(path: string): Promise<void> {
+  const response = await answered(sendText("GET", path));
+  const fileName = FILE_NAME_IN_HEADER.exec(response.headers.get("content-disposition") ?? "")?.[1] ?? "coordinate-download";
+  const address = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = address;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(address);
 }
