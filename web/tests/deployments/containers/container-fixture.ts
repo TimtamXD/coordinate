@@ -6,6 +6,8 @@ import type { HomeServer, HomeServerOptions } from "./home-server.types";
 
 const GRACE_SECONDS = "5";
 const SHARED = { isSharedOnNetwork: true };
+const STARTED_LINE = "Coordinate is running at";
+const START_WAIT_MILLISECONDS = 15_000;
 
 async function startHomeServer(options: HomeServerOptions): Promise<HomeServer> {
   const name = `coordinate-test-${crypto.randomUUID()}`;
@@ -29,6 +31,9 @@ async function startHomeServer(options: HomeServerOptions): Promise<HomeServer> 
       docker("kill", "--signal", "KILL", name);
       docker("start", name);
       await answers();
+    },
+    hasStarted: async () => {
+      await expect.poll(() => docker("logs", name), { timeout: START_WAIT_MILLISECONDS }).toContain(STARTED_LINE);
     },
     stop: () => {
       docker("rm", "--force", "--volumes", name);

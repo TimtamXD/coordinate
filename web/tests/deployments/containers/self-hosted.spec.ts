@@ -38,6 +38,7 @@ test("the household survives Coordinate being stopped suddenly, like a power cut
 test("other computers can't reach Coordinate unless sharing on the home network is turned on", async ({ startHomeServer }) => {
   const privateServer = await startHomeServer({ isSharedOnNetwork: false });
 
+  await privateServer.hasStarted();
   const reached = await fetch(`${privateServer.address}/api/status`).then(() => true).catch(() => false);
 
   expect(reached).toBe(false);

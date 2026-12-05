@@ -7,4 +7,5 @@ export interface HomeServerOptions {
 export interface HomeServer extends RunningCopy {
   restarts: () => Promise<void>;
   losesPower: () => Promise<void>;
+  hasStarted: () => Promise<void>;
 }

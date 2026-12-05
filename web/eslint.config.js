@@ -18,7 +18,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["tests/e2e/**"],
+    files: ["tests/e2e/**", "tests/deployments/**"],
     rules: { "react-hooks/rules-of-hooks": "off", "no-empty-pattern": "off" },
   },
 );
