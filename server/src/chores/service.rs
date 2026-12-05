@@ -14,13 +14,13 @@ use crate::platform::records::{RecordKind, load, load_all};
 const DEFAULT_CHORE_MINUTES: u32 = 30;
 
 impl Household {
-    pub fn chores(&self, range: DayRange) -> HouseholdResult<Vec<Chore>> {
+    pub async fn chores(&self, range: DayRange) -> HouseholdResult<Vec<Chore>> {
         if let (Some(from), Some(to)) = (range.from, range.to)
             && to < from
         {
             return invalid("The end of the week is before its start");
         }
-        let chores: Vec<Chore> = load_all(&self.database.lock(), RecordKind::Chore)?;
+        let chores: Vec<Chore> = load_all(&*self.database.lock().await, RecordKind::Chore).await?;
         let mut in_range: Vec<Chore> = chores
             .into_iter()
             .filter(|chore| falls_within(chore, range))
@@ -29,27 +29,28 @@ impl Household {
         Ok(in_range)
     }
 
-    pub fn chores_for_member(&self, member_id: &str) -> HouseholdResult<Vec<Chore>> {
-        let chores: Vec<Chore> = load_all(&self.database.lock(), RecordKind::Chore)?;
+    pub async fn chores_for_member(&self, member_id: &str) -> HouseholdResult<Vec<Chore>> {
+        let chores: Vec<Chore> = load_all(&*self.database.lock().await, RecordKind::Chore).await?;
         Ok(chores
             .into_iter()
             .filter(|chore| chore.assignee_id.as_deref() == Some(member_id))
             .collect())
     }
 
-    pub fn fair_share(&self, range: DayRange) -> HouseholdResult<Vec<FairShare>> {
+    pub async fn fair_share(&self, range: DayRange) -> HouseholdResult<Vec<FairShare>> {
         let planned: Vec<Chore> = self
-            .chores(range)?
+            .chores(range)
+            .await?
             .into_iter()
             .filter(|chore| chore.starts_at.is_some())
             .collect();
         Ok(fair_share(&planned))
     }
 
-    pub fn add_chore(&self, actor: &Actor, draft: ChoreDraft) -> HouseholdResult<Chore> {
+    pub async fn add_chore(&self, actor: &Actor, draft: ChoreDraft) -> HouseholdResult<Chore> {
         let title = required_text(&draft.title, "Give the chore a name")?;
         if let Some(assignee_id) = &draft.assignee_id {
-            self.ensure_member_exists(assignee_id)?;
+            self.ensure_member_exists(assignee_id).await?;
         }
         let chore = Chore {
             id: new_id(),
@@ -62,19 +63,20 @@ impl Household {
             created_by: actor.member.id.clone(),
             first_starts_at: draft.starts_at,
         };
-        self.store_chore(actor, &chore, format!("Added chore: {}", chore.title))?;
+        self.store_chore(actor, &chore, format!("Added chore: {}", chore.title))
+            .await?;
         Ok(chore)
     }
 
-    pub fn change_chore(
+    pub async fn change_chore(
         &self,
         actor: &Actor,
         chore_id: &str,
         changes: ChoreChanges,
     ) -> HouseholdResult<Chore> {
-        let mut chore = self.chore(chore_id)?;
+        let mut chore = self.chore(chore_id).await?;
         if let Some(assignee_id) = &changes.assignee_id {
-            self.ensure_member_exists(assignee_id)?;
+            self.ensure_member_exists(assignee_id).await?;
             chore.assignee_id = Some(assignee_id.clone());
         }
         if let Some(title) = changes.title {
@@ -86,12 +88,13 @@ impl Household {
             chore.starts_at = changes.starts_at;
             chore.first_starts_at = changes.starts_at;
         }
-        self.store_chore(actor, &chore, format!("Changed chore: {}", chore.title))?;
+        self.store_chore(actor, &chore, format!("Changed chore: {}", chore.title))
+            .await?;
         Ok(chore)
     }
 
-    pub fn finish_chore(&self, actor: &Actor, chore_id: &str) -> HouseholdResult<Chore> {
-        let mut chore = self.chore(chore_id)?;
+    pub async fn finish_chore(&self, actor: &Actor, chore_id: &str) -> HouseholdResult<Chore> {
+        let mut chore = self.chore(chore_id).await?;
         match chore
             .starts_at
             .and_then(|starts_at| next_time_for(&chore, starts_at))
@@ -99,12 +102,13 @@ impl Household {
             Some(next_time) => chore.starts_at = Some(next_time),
             None => chore.done_at = Some(self.clock.now()),
         }
-        self.store_chore(actor, &chore, format!("Ticked off: {}", chore.title))?;
+        self.store_chore(actor, &chore, format!("Ticked off: {}", chore.title))
+            .await?;
         Ok(chore)
     }
 
-    pub fn remove_chore(&self, actor: &Actor, chore_id: &str) -> HouseholdResult<()> {
-        let chore = self.chore(chore_id)?;
+    pub async fn remove_chore(&self, actor: &Actor, chore_id: &str) -> HouseholdResult<()> {
+        let chore = self.chore(chore_id).await?;
         self.delete_tracked(
             actor,
             TrackedRecord {
@@ -113,14 +117,21 @@ impl Household {
                 summary: format!("Removed chore: {}", chore.title),
             },
         )
+        .await
     }
 
-    fn chore(&self, chore_id: &str) -> HouseholdResult<Chore> {
-        load(&self.database.lock(), RecordKind::Chore, chore_id)?
+    async fn chore(&self, chore_id: &str) -> HouseholdResult<Chore> {
+        load(&*self.database.lock().await, RecordKind::Chore, chore_id)
+            .await?
             .ok_or_else(|| HouseholdError::NotFound("That chore".into()))
     }
 
-    fn store_chore(&self, actor: &Actor, chore: &Chore, summary: String) -> HouseholdResult<()> {
+    async fn store_chore(
+        &self,
+        actor: &Actor,
+        chore: &Chore,
+        summary: String,
+    ) -> HouseholdResult<()> {
         self.save_tracked(
             actor,
             TrackedRecord {
@@ -130,6 +141,7 @@ impl Household {
             },
             chore,
         )
+        .await
     }
 }
 

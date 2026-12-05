@@ -1,11 +1,14 @@
-use std::path::Path;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::sync::Arc;
 
-use rusqlite::Connection;
+use libsql::{Builder, Connection};
+use tokio::sync::{Mutex, MutexGuard};
 
 use super::errors::HouseholdResult;
+use super::location::DatabaseLocation;
 
 const SCHEMA: &str = include_str!("schema.sql");
+const LOCAL_FILE_SETTINGS: &str = "PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;";
+const IN_MEMORY: &str = ":memory:";
 
 #[derive(Clone)]
 pub struct Database {
@@ -13,24 +16,40 @@ pub struct Database {
 }
 
 impl Database {
-    pub fn open(path: &Path) -> HouseholdResult<Database> {
-        Database::prepare(Connection::open(path)?)
+    pub async fn open(location: &DatabaseLocation) -> HouseholdResult<Database> {
+        match location {
+            DatabaseLocation::LocalFile(path) => {
+                let file = Builder::new_local(path).build().await?;
+                Database::prepare(file.connect()?, Some(LOCAL_FILE_SETTINGS)).await
+            }
+            DatabaseLocation::Turso { address, token } => {
+                let cloud = Builder::new_remote(address.clone(), token.clone())
+                    .build()
+                    .await?;
+                Database::prepare(cloud.connect()?, None).await
+            }
+        }
     }
 
-    pub fn in_memory() -> HouseholdResult<Database> {
-        Database::prepare(Connection::open_in_memory()?)
+    pub async fn in_memory() -> HouseholdResult<Database> {
+        let memory = Builder::new_local(IN_MEMORY).build().await?;
+        Database::prepare(memory.connect()?, Some(LOCAL_FILE_SETTINGS)).await
     }
 
-    fn prepare(connection: Connection) -> HouseholdResult<Database> {
-        connection.execute_batch(SCHEMA)?;
+    async fn prepare(
+        connection: Connection,
+        local_settings: Option<&str>,
+    ) -> HouseholdResult<Database> {
+        if let Some(settings) = local_settings {
+            connection.execute_batch(settings).await?;
+        }
+        connection.execute_batch(SCHEMA).await?;
         Ok(Database {
             connection: Arc::new(Mutex::new(connection)),
         })
     }
 
-    pub fn lock(&self) -> MutexGuard<'_, Connection> {
-        self.connection
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+    pub async fn lock(&self) -> MutexGuard<'_, Connection> {
+        self.connection.lock().await
     }
 }

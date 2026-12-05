@@ -57,7 +57,7 @@ async fn sending_feedback_needs_a_key() {
 
 #[tokio::test]
 async fn reading_feedback_needs_a_key() {
-    let app = fresh_app();
+    let app = fresh_app().await;
 
     let reply = send(&app, "GET", "/api/feedback", None, None).await;
 

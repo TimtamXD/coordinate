@@ -1,46 +1,54 @@
-use std::io::{BufRead, Cursor, Read};
-
 use coordinate::household::Household;
 use coordinate::mcp::stdio::serve_stdio;
 use coordinate::members::model::HomeSetup;
 use coordinate::platform::clock::FixedClock;
 use coordinate::platform::database::Database;
 use serde_json::Value;
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, DuplexStream, Lines, duplex};
 
 const INITIALIZE: &str =
     r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"clientInfo":{"name":"Claude"}}}"#;
 const LIST_PEOPLE: &str = r#"{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_people","arguments":{}}}"#;
+const PIPE_SIZE: usize = 64 * 1024;
 
-struct KeyReplacedAfterFirstLine {
-    lines: Cursor<Vec<u8>>,
-    household: Household,
-    has_replaced: bool,
+struct DesktopAgent {
+    typing: DuplexStream,
+    reading: Lines<BufReader<DuplexStream>>,
 }
 
-impl Read for KeyReplacedAfterFirstLine {
-    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
-        self.lines.read(buffer)
-    }
-}
-
-impl BufRead for KeyReplacedAfterFirstLine {
-    fn fill_buf(&mut self) -> std::io::Result<&[u8]> {
-        if !self.has_replaced && self.lines.position() > 0 {
-            let alex = self.household.members().expect("members").remove(0);
-            self.household.replace_key(&alex).expect("new key");
-            self.has_replaced = true;
+impl DesktopAgent {
+    fn connect(household: &Household, key: &str) -> DesktopAgent {
+        let (typing, agent_input) = duplex(PIPE_SIZE);
+        let (agent_output, reading) = duplex(PIPE_SIZE);
+        let household = household.clone();
+        let key = key.to_string();
+        tokio::spawn(async move {
+            serve_stdio(&household, &key, BufReader::new(agent_input), agent_output).await
+        });
+        DesktopAgent {
+            typing,
+            reading: BufReader::new(reading).lines(),
         }
-        self.lines.fill_buf()
     }
 
-    fn consume(&mut self, amount: usize) {
-        self.lines.consume(amount)
+    async fn ask(&mut self, request: &str) -> Value {
+        self.typing
+            .write_all(format!("{request}\n").as_bytes())
+            .await
+            .expect("sent");
+        let line = self
+            .reading
+            .next_line()
+            .await
+            .expect("read")
+            .expect("a reply");
+        serde_json::from_str(&line).expect("json reply")
     }
 }
 
-fn home_with_alex() -> (Household, String) {
+async fn home_with_alex() -> (Household, String) {
     let household = Household::new(
-        Database::in_memory().expect("database"),
+        Database::in_memory().await.expect("database"),
         FixedClock::at(Default::default()),
     );
     let invitation = household
@@ -48,44 +56,36 @@ fn home_with_alex() -> (Household, String) {
             home_name: "Our place".into(),
             your_name: "Alex".into(),
         })
+        .await
         .expect("setup");
     (household, invitation.key)
 }
 
-fn replies(output: &[u8]) -> Vec<Value> {
-    String::from_utf8_lossy(output)
-        .lines()
-        .map(|line| serde_json::from_str(line).expect("json reply"))
-        .collect()
-}
+#[tokio::test]
+async fn a_desktop_agent_can_list_the_people_in_the_home() {
+    let (household, key) = home_with_alex().await;
+    let mut agent = DesktopAgent::connect(&household, &key);
+    agent.ask(INITIALIZE).await;
 
-#[test]
-fn a_desktop_agent_can_list_the_people_in_the_home() {
-    let (household, key) = home_with_alex();
-    let input = Cursor::new(format!("{INITIALIZE}\n{LIST_PEOPLE}\n").into_bytes());
-    let mut output = Vec::new();
-
-    serve_stdio(&household, &key, input, &mut output).expect("served");
+    let people = agent.ask(LIST_PEOPLE).await;
 
     assert!(
-        replies(&output)[1]["result"]["content"][0]["text"]
+        people["result"]["content"][0]["text"]
             .as_str()
             .unwrap_or_default()
             .contains("Alex")
     );
 }
 
-#[test]
-fn a_desktop_agent_stops_working_as_soon_as_its_key_is_replaced() {
-    let (household, key) = home_with_alex();
-    let input = KeyReplacedAfterFirstLine {
-        lines: Cursor::new(format!("{INITIALIZE}\n{LIST_PEOPLE}\n").into_bytes()),
-        household: household.clone(),
-        has_replaced: false,
-    };
-    let mut output = Vec::new();
+#[tokio::test]
+async fn a_desktop_agent_stops_working_as_soon_as_its_key_is_replaced() {
+    let (household, key) = home_with_alex().await;
+    let mut agent = DesktopAgent::connect(&household, &key);
+    agent.ask(INITIALIZE).await;
+    let alex = household.members().await.expect("members").remove(0);
+    household.replace_key(&alex).await.expect("new key");
 
-    serve_stdio(&household, &key, input, &mut output).expect("served");
+    let people = agent.ask(LIST_PEOPLE).await;
 
-    assert_eq!(replies(&output)[1]["result"]["isError"], Value::Bool(true));
+    assert_eq!(people["result"]["isError"], Value::Bool(true));
 }

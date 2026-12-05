@@ -27,7 +27,7 @@ pub struct TestHome {
 
 impl TestHome {
     pub async fn set_up() -> TestHome {
-        let app = fresh_app();
+        let app = fresh_app().await;
         let reply = send(
             &app,
             "POST",
@@ -78,8 +78,8 @@ impl TestHome {
     }
 }
 
-pub fn fresh_app() -> Router {
-    let database = Database::in_memory().expect("in-memory database");
+pub async fn fresh_app() -> Router {
+    let database = Database::in_memory().await.expect("in-memory database");
     let clock = FixedClock::at(moment(SATURDAY_MORNING));
     build_app(database, clock)
 }

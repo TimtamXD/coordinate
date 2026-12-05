@@ -28,14 +28,14 @@ async fn list(
     _signed_in: SignedIn,
     Query(filter): Query<PlaceFilter>,
 ) -> ApiResult<Vec<ItemView>> {
-    Ok(Json(household.items(filter)?))
+    Ok(Json(household.items(filter).await?))
 }
 
 async fn attention(
     State(household): State<Household>,
     _signed_in: SignedIn,
 ) -> ApiResult<Vec<ItemView>> {
-    Ok(Json(household.items_needing_attention()?))
+    Ok(Json(household.items_needing_attention().await?))
 }
 
 async fn add(
@@ -45,7 +45,7 @@ async fn add(
 ) -> Result<(StatusCode, Json<ItemView>), ApiError> {
     Ok((
         StatusCode::CREATED,
-        Json(household.add_item(&actor, draft)?),
+        Json(household.add_item(&actor, draft).await?),
     ))
 }
 
@@ -55,7 +55,7 @@ async fn adjust(
     Path(item_id): Path<String>,
     Json(amount): Json<AmountChange>,
 ) -> ApiResult<ItemView> {
-    Ok(Json(household.adjust_item(&actor, &item_id, amount)?))
+    Ok(Json(household.adjust_item(&actor, &item_id, amount).await?))
 }
 
 async fn remove(
@@ -63,7 +63,7 @@ async fn remove(
     SignedIn(actor): SignedIn,
     Path(item_id): Path<String>,
 ) -> Result<StatusCode, ApiError> {
-    household.remove_item(&actor, &item_id)?;
+    household.remove_item(&actor, &item_id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -71,7 +71,7 @@ async fn shopping_list(
     State(household): State<Household>,
     _signed_in: SignedIn,
 ) -> ApiResult<Vec<ShoppingEntry>> {
-    Ok(Json(household.shopping_list()?))
+    Ok(Json(household.shopping_list().await?))
 }
 
 async fn add_to_shopping_list(
@@ -81,7 +81,7 @@ async fn add_to_shopping_list(
 ) -> Result<(StatusCode, Json<ShoppingEntry>), ApiError> {
     Ok((
         StatusCode::CREATED,
-        Json(household.add_to_shopping_list(&actor, draft)?),
+        Json(household.add_to_shopping_list(&actor, draft).await?),
     ))
 }
 
@@ -90,5 +90,5 @@ async fn mark_bought(
     SignedIn(actor): SignedIn,
     Path(entry_id): Path<String>,
 ) -> ApiResult<ShoppingEntry> {
-    Ok(Json(household.mark_bought(&actor, &entry_id)?))
+    Ok(Json(household.mark_bought(&actor, &entry_id).await?))
 }

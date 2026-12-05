@@ -22,7 +22,7 @@ async fn list(
     _signed_in: SignedIn,
     Query(range): Query<DayRange>,
 ) -> ApiResult<Vec<Chore>> {
-    Ok(Json(household.chores(range)?))
+    Ok(Json(household.chores(range).await?))
 }
 
 async fn add(
@@ -32,7 +32,7 @@ async fn add(
 ) -> Result<(StatusCode, Json<Chore>), ApiError> {
     Ok((
         StatusCode::CREATED,
-        Json(household.add_chore(&actor, draft)?),
+        Json(household.add_chore(&actor, draft).await?),
     ))
 }
 
@@ -42,7 +42,9 @@ async fn change(
     Path(chore_id): Path<String>,
     Json(changes): Json<ChoreChanges>,
 ) -> ApiResult<Chore> {
-    Ok(Json(household.change_chore(&actor, &chore_id, changes)?))
+    Ok(Json(
+        household.change_chore(&actor, &chore_id, changes).await?,
+    ))
 }
 
 async fn finish(
@@ -50,7 +52,7 @@ async fn finish(
     SignedIn(actor): SignedIn,
     Path(chore_id): Path<String>,
 ) -> ApiResult<Chore> {
-    Ok(Json(household.finish_chore(&actor, &chore_id)?))
+    Ok(Json(household.finish_chore(&actor, &chore_id).await?))
 }
 
 async fn remove(
@@ -58,7 +60,7 @@ async fn remove(
     SignedIn(actor): SignedIn,
     Path(chore_id): Path<String>,
 ) -> Result<StatusCode, ApiError> {
-    household.remove_chore(&actor, &chore_id)?;
+    household.remove_chore(&actor, &chore_id).await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
@@ -67,5 +69,5 @@ async fn fair_share(
     _signed_in: SignedIn,
     Query(range): Query<DayRange>,
 ) -> ApiResult<Vec<FairShare>> {
-    Ok(Json(household.fair_share(range)?))
+    Ok(Json(household.fair_share(range).await?))
 }

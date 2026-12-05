@@ -20,7 +20,7 @@ pub enum ToolOutcome {
     UnknownTool,
 }
 
-pub fn call_tool(
+pub async fn call_tool(
     household: &Household,
     actor: &Actor,
     tool_name: &str,
@@ -28,55 +28,77 @@ pub fn call_tool(
 ) -> HouseholdResult<ToolOutcome> {
     let answer = match tool_name {
         "who_am_i" => as_text(&household.profile(&actor.member)),
-        "list_people" => as_text(&household.members()?),
-        "list_chores" => {
-            as_text(&household.chores(day_range(parse::<RangeArguments>(arguments)?))?)
-        }
-        "add_chore" => as_text(&add_chore(household, actor, parse(arguments)?)?),
-        "change_chore" => as_text(&change_chore(household, actor, parse(arguments)?)?),
-        "tick_off_chore" => {
-            as_text(&household.finish_chore(actor, &parse::<ChoreArguments>(arguments)?.chore_id)?)
-        }
-        "fair_share" => {
-            as_text(&household.fair_share(day_range(parse::<RangeArguments>(arguments)?))?)
-        }
-        _ => return call_inventory_tool(household, actor, tool_name, arguments),
+        "list_people" => as_text(&household.members().await?),
+        "list_chores" => as_text(
+            &household
+                .chores(day_range(parse::<RangeArguments>(arguments)?))
+                .await?,
+        ),
+        "add_chore" => as_text(&add_chore(household, actor, parse(arguments)?).await?),
+        "change_chore" => as_text(&change_chore(household, actor, parse(arguments)?).await?),
+        "tick_off_chore" => as_text(
+            &household
+                .finish_chore(actor, &parse::<ChoreArguments>(arguments)?.chore_id)
+                .await?,
+        ),
+        "fair_share" => as_text(
+            &household
+                .fair_share(day_range(parse::<RangeArguments>(arguments)?))
+                .await?,
+        ),
+        _ => return call_inventory_tool(household, actor, tool_name, arguments).await,
     };
     Ok(ToolOutcome::Answer(answer))
 }
 
-fn call_inventory_tool(
+async fn call_inventory_tool(
     household: &Household,
     actor: &Actor,
     tool_name: &str,
     arguments: Value,
 ) -> HouseholdResult<ToolOutcome> {
     let answer = match tool_name {
-        "list_inventory" => as_text(&household.items(PlaceFilter {
-            place: parse::<PlaceArguments>(arguments)?.place,
-        })?),
-        "add_item" => as_text(&household.add_item(actor, parse::<ItemDraft>(arguments)?)?),
-        "add_items" => {
-            as_text(&household.add_items(actor, parse::<AddItemsArguments>(arguments)?.items)?)
-        }
-        "change_amount" => as_text(&change_amount(household, actor, parse(arguments)?)?),
-        "what_needs_attention" => as_text(&household.items_needing_attention()?),
-        "list_shopping" => as_text(&household.shopping_list()?),
-        "add_to_shopping_list" => as_text(&household.add_to_shopping_list(
-            actor,
-            ShoppingDraft {
-                name: parse::<NameArguments>(arguments)?.name,
-            },
-        )?),
-        "mark_bought" => {
-            as_text(&household.mark_bought(actor, &parse::<EntryArguments>(arguments)?.entry_id)?)
-        }
-        _ => return call_conversation_tool(household, actor, tool_name, arguments),
+        "list_inventory" => as_text(
+            &household
+                .items(PlaceFilter {
+                    place: parse::<PlaceArguments>(arguments)?.place,
+                })
+                .await?,
+        ),
+        "add_item" => as_text(
+            &household
+                .add_item(actor, parse::<ItemDraft>(arguments)?)
+                .await?,
+        ),
+        "add_items" => as_text(
+            &household
+                .add_items(actor, parse::<AddItemsArguments>(arguments)?.items)
+                .await?,
+        ),
+        "change_amount" => as_text(&change_amount(household, actor, parse(arguments)?).await?),
+        "what_needs_attention" => as_text(&household.items_needing_attention().await?),
+        "list_shopping" => as_text(&household.shopping_list().await?),
+        "add_to_shopping_list" => as_text(
+            &household
+                .add_to_shopping_list(
+                    actor,
+                    ShoppingDraft {
+                        name: parse::<NameArguments>(arguments)?.name,
+                    },
+                )
+                .await?,
+        ),
+        "mark_bought" => as_text(
+            &household
+                .mark_bought(actor, &parse::<EntryArguments>(arguments)?.entry_id)
+                .await?,
+        ),
+        _ => return call_conversation_tool(household, actor, tool_name, arguments).await,
     };
     Ok(ToolOutcome::Answer(answer))
 }
 
-fn call_conversation_tool(
+async fn call_conversation_tool(
     household: &Household,
     actor: &Actor,
     tool_name: &str,
@@ -85,29 +107,35 @@ fn call_conversation_tool(
     let answer = match tool_name {
         "post_conversation_note" => {
             let note: NoteArguments = parse(arguments)?;
-            household.post_note(
-                actor,
-                NoteDraft {
-                    agent: None,
-                    transcript: note.transcript,
-                    summary: note.summary,
-                },
-            )?;
+            household
+                .post_note(
+                    actor,
+                    NoteDraft {
+                        agent: None,
+                        transcript: note.transcript,
+                        summary: note.summary,
+                    },
+                )
+                .await?;
             "Posted to the dashboard inbox.".to_string()
         }
-        "recent_changes" => as_text(&household.activity()?),
-        "undo_change" => as_text(&household.undo(&parse::<UndoArguments>(arguments)?.change_id)?),
+        "recent_changes" => as_text(&household.activity().await?),
+        "undo_change" => as_text(
+            &household
+                .undo(&parse::<UndoArguments>(arguments)?.change_id)
+                .await?,
+        ),
         _ => return Ok(ToolOutcome::UnknownTool),
     };
     Ok(ToolOutcome::Answer(answer))
 }
 
-fn add_chore(
+async fn add_chore(
     household: &Household,
     actor: &Actor,
     arguments: AddChoreArguments,
 ) -> HouseholdResult<crate::chores::model::Chore> {
-    let assignee_id = assignee_id(household, arguments.assignee.as_deref())?;
+    let assignee_id = assignee_id(household, arguments.assignee.as_deref()).await?;
     let draft = ChoreDraft {
         title: arguments.title,
         assignee_id,
@@ -115,42 +143,48 @@ fn add_chore(
         minutes: arguments.minutes,
         starts_at: arguments.starts_at,
     };
-    household.add_chore(actor, draft)
+    household.add_chore(actor, draft).await
 }
 
-fn change_chore(
+async fn change_chore(
     household: &Household,
     actor: &Actor,
     arguments: ChangeChoreArguments,
 ) -> HouseholdResult<crate::chores::model::Chore> {
     let changes = ChoreChanges {
         title: arguments.title,
-        assignee_id: assignee_id(household, arguments.assignee.as_deref())?,
+        assignee_id: assignee_id(household, arguments.assignee.as_deref()).await?,
         cadence: arguments.cadence,
         minutes: arguments.minutes,
         starts_at: arguments.starts_at,
     };
-    household.change_chore(actor, &arguments.chore_id, changes)
+    household
+        .change_chore(actor, &arguments.chore_id, changes)
+        .await
 }
 
-fn change_amount(
+async fn change_amount(
     household: &Household,
     actor: &Actor,
     arguments: ChangeAmountArguments,
 ) -> HouseholdResult<crate::inventory::model::ItemView> {
-    let item = household.item_named(&arguments.name)?;
-    household.adjust_item(
-        actor,
-        &item.id,
-        AmountChange {
-            change: arguments.change,
-        },
-    )
+    let item = household.item_named(&arguments.name).await?;
+    household
+        .adjust_item(
+            actor,
+            &item.id,
+            AmountChange {
+                change: arguments.change,
+            },
+        )
+        .await
 }
 
-fn assignee_id(household: &Household, name: Option<&str>) -> HouseholdResult<Option<String>> {
-    name.map(|name| household.member_named(name).map(|member| member.id))
-        .transpose()
+async fn assignee_id(household: &Household, name: Option<&str>) -> HouseholdResult<Option<String>> {
+    match name {
+        Some(name) => Ok(Some(household.member_named(name).await?.id)),
+        None => Ok(None),
+    }
 }
 
 fn day_range(arguments: RangeArguments) -> DayRange {

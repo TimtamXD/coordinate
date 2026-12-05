@@ -10,8 +10,8 @@ use crate::platform::ids::new_id;
 use crate::platform::records::{RecordKind, load, load_all};
 
 impl Household {
-    pub fn items(&self, filter: PlaceFilter) -> HouseholdResult<Vec<ItemView>> {
-        let items: Vec<Item> = load_all(&self.database.lock(), RecordKind::Item)?;
+    pub async fn items(&self, filter: PlaceFilter) -> HouseholdResult<Vec<ItemView>> {
+        let items: Vec<Item> = load_all(&*self.database.lock().await, RecordKind::Item).await?;
         Ok(items
             .into_iter()
             .filter(|item| filter.place.is_none_or(|place| item.place == place))
@@ -19,24 +19,26 @@ impl Household {
             .collect())
     }
 
-    pub fn items_needing_attention(&self) -> HouseholdResult<Vec<ItemView>> {
+    pub async fn items_needing_attention(&self) -> HouseholdResult<Vec<ItemView>> {
         let needs_attention = |view: &ItemView| {
             matches!(view.freshness, Freshness::Expired | Freshness::UseSoon) || view.is_running_low
         };
         Ok(self
-            .items(PlaceFilter::default())?
+            .items(PlaceFilter::default())
+            .await?
             .into_iter()
             .filter(needs_attention)
             .collect())
     }
 
-    pub fn add_item(&self, actor: &Actor, draft: ItemDraft) -> HouseholdResult<ItemView> {
+    pub async fn add_item(&self, actor: &Actor, draft: ItemDraft) -> HouseholdResult<ItemView> {
         let item = new_item(actor, draft)?;
-        self.store_item(actor, &item, format!("Added {}", item.name))?;
+        self.store_item(actor, &item, format!("Added {}", item.name))
+            .await?;
         Ok(self.view_of(item))
     }
 
-    pub fn add_items(
+    pub async fn add_items(
         &self,
         actor: &Actor,
         drafts: Vec<ItemDraft>,
@@ -50,22 +52,22 @@ impl Household {
                 })
             })
             .collect::<HouseholdResult<Vec<Item>>>()?;
-        items
-            .into_iter()
-            .map(|item| {
-                self.store_item(actor, &item, format!("Added {}", item.name))?;
-                Ok(self.view_of(item))
-            })
-            .collect()
+        let mut views = Vec::with_capacity(items.len());
+        for item in items {
+            self.store_item(actor, &item, format!("Added {}", item.name))
+                .await?;
+            views.push(self.view_of(item));
+        }
+        Ok(views)
     }
 
-    pub fn adjust_item(
+    pub async fn adjust_item(
         &self,
         actor: &Actor,
         item_id: &str,
         amount: AmountChange,
     ) -> HouseholdResult<ItemView> {
-        let mut item = self.item(item_id)?;
+        let mut item = self.item(item_id).await?;
         item.quantity = (item.quantity + amount.change).max(0.0);
         self.store_item(
             actor,
@@ -73,12 +75,13 @@ impl Household {
             format!("{} now {} {}", item.name, item.quantity, item.unit)
                 .trim_end()
                 .to_string(),
-        )?;
+        )
+        .await?;
         Ok(self.view_of(item))
     }
 
-    pub fn remove_item(&self, actor: &Actor, item_id: &str) -> HouseholdResult<()> {
-        let item = self.item(item_id)?;
+    pub async fn remove_item(&self, actor: &Actor, item_id: &str) -> HouseholdResult<()> {
+        let item = self.item(item_id).await?;
         self.delete_tracked(
             actor,
             TrackedRecord {
@@ -87,23 +90,25 @@ impl Household {
                 summary: format!("Removed {}", item.name),
             },
         )
+        .await
     }
 
-    pub fn item_named(&self, name: &str) -> HouseholdResult<Item> {
+    pub async fn item_named(&self, name: &str) -> HouseholdResult<Item> {
         let wanted = name.trim().to_lowercase();
-        let items: Vec<Item> = load_all(&self.database.lock(), RecordKind::Item)?;
+        let items: Vec<Item> = load_all(&*self.database.lock().await, RecordKind::Item).await?;
         items
             .into_iter()
             .find(|item| item.name.to_lowercase() == wanted)
             .ok_or_else(|| HouseholdError::NotFound(format!("{name} in the inventory")))
     }
 
-    fn item(&self, item_id: &str) -> HouseholdResult<Item> {
-        load(&self.database.lock(), RecordKind::Item, item_id)?
+    async fn item(&self, item_id: &str) -> HouseholdResult<Item> {
+        load(&*self.database.lock().await, RecordKind::Item, item_id)
+            .await?
             .ok_or_else(|| HouseholdError::NotFound("That item".into()))
     }
 
-    fn store_item(&self, actor: &Actor, item: &Item, summary: String) -> HouseholdResult<()> {
+    async fn store_item(&self, actor: &Actor, item: &Item, summary: String) -> HouseholdResult<()> {
         self.save_tracked(
             actor,
             TrackedRecord {
@@ -113,6 +118,7 @@ impl Household {
             },
             item,
         )
+        .await
     }
 
     fn view_of(&self, item: Item) -> ItemView {
