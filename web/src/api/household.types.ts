@@ -81,6 +81,10 @@ export interface ItemDraft {
   low_at?: number | null;
 }
 
+export interface ShoppingDraft {
+  name: string;
+}
+
 export interface ShoppingEntry {
   id: string;
   name: string;
