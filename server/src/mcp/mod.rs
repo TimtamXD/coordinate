@@ -3,6 +3,7 @@ pub mod arguments;
 pub mod household_catalogue;
 pub mod household_tool_calls;
 pub mod http_route;
+pub mod notification_tools;
 pub mod people_and_feedback_tools;
 pub mod protocol;
 pub mod session;

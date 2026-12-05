@@ -5,6 +5,8 @@ use libsql::params;
 use crate::household::Household;
 use crate::households::model::Hosting;
 use crate::members::model::TunnelStatus;
+use crate::notifications::push::{Push, PushTransport, WebPushTransport};
+use crate::notifications::vapid::PushKeys;
 use crate::platform::clock::Clock;
 use crate::platform::database::Database;
 use crate::platform::errors::HouseholdResult;
@@ -22,6 +24,7 @@ pub struct Coordinate {
     pub(crate) clock: Arc<dyn Clock>,
     pub(crate) secret: ServerSecret,
     pub(crate) passwords: PasswordGuard,
+    pub(crate) push: Push,
     tunnel: Arc<Mutex<TunnelStatus>>,
 }
 
@@ -36,15 +39,25 @@ impl Coordinate {
             }
             _ => ServerSecret::from_text(&stored_secret(&database).await?),
         };
+        let push = Push {
+            transport: Arc::new(WebPushTransport::default()),
+            keys: Arc::new(PushKeys::from_secret(&secret)),
+        };
         let coordinate = Coordinate {
             database,
             clock: Arc::new(clock),
             secret,
+            push,
             passwords: PasswordGuard::default(),
             tunnel: Arc::default(),
         };
         coordinate.log_startup().await;
         Ok(coordinate)
+    }
+
+    pub fn with_push_transport(mut self, transport: Arc<dyn PushTransport>) -> Coordinate {
+        self.push.transport = transport;
+        self
     }
 
     pub fn hosting(&self) -> Hosting {
@@ -61,6 +74,7 @@ impl Coordinate {
             clock: self.clock.clone(),
             secret: self.secret.clone(),
             id: household_id.to_string(),
+            push: self.push.clone(),
         }
     }
 

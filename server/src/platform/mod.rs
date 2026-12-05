@@ -8,3 +8,4 @@ pub mod passwords;
 pub mod records;
 pub mod rows;
 pub mod secrets;
+pub mod text;

@@ -5,6 +5,7 @@ import { FridgePage } from "../fridge/FridgePage";
 import { HomePage } from "../home/HomePage";
 import { placeForPath } from "../navigation/places";
 import { useCurrentPath } from "../navigation/useCurrentPath";
+import { NotificationsPage } from "../notifications/NotificationsPage";
 import { PeoplePage } from "../people/PeoplePage";
 import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
 import { AccountButton } from "./AccountButton";
@@ -20,6 +21,7 @@ const PAGES: Record<string, () => ReactElement> = {
   "/fridge": FridgePage,
   "/people": PeoplePage,
   "/feedback": FeedbackPage,
+  "/notifications": NotificationsPage,
 };
 
 export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged, onSignOut }: ShellProps) {

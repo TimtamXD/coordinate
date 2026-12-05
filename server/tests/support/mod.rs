@@ -6,6 +6,7 @@ mod legacy;
 mod mcp;
 mod oauth;
 mod people;
+mod push;
 mod visit;
 
 pub use clock::*;
@@ -17,6 +18,8 @@ pub use mcp::*;
 #[allow(unused_imports)]
 pub use oauth::*;
 pub use people::*;
+#[allow(unused_imports)]
+pub use push::*;
 pub use visit::*;
 
 use std::net::SocketAddr;
@@ -28,7 +31,7 @@ use axum::http::{Request, StatusCode};
 use chrono::NaiveDateTime;
 use coordinate::app::build_app;
 use coordinate::platform::clock::FixedClock;
-use coordinate::platform::database::Database;
+pub use coordinate::platform::database::Database;
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use tower::ServiceExt;

@@ -24,6 +24,10 @@ export const USER_FLOWS: UserFlow[] = [
   { id: "invite-with-a-link", name: "Invite with a link", isBuilt: true, steps: ["Share the invite", "Open the link", "Make your account and join", "Connect your AI, then land in the household"] , agent: { tools: ["join_household"], test: "an_agent_can_join_with_a_code" } },
   { id: "manage-household", name: "Manage household", isBuilt: true, steps: ["See who’s in your household", "Remove someone", "Make a new join code", "Switch household"] , agent: { tools: ["household_overview", "remove_person", "make_join_code", "list_my_households"], test: "an_agent_can_manage_a_household" } },
   { id: "leave-household", name: "Leave household", isBuilt: true, steps: ["Open your household as a member", "Confirm you’re leaving", "Last owner hands over first", "Removed while away"] , agent: { tools: ["leave_household"], test: "an_agent_can_leave_a_household" } },
+  { id: "ping-someone", name: "Ping someone", isBuilt: true, steps: ["Open Ping on People", "Write the ping", "See it sent", "Sam sees it on Today", "Sam taps Got it"] , agent: { tools: ["ping_someone", "list_pings", "mark_ping_read"], test: "an_agent_can_ping_someone_by_name" } },
+  { id: "ping-later", name: "Ping later (a reminder)", isBuilt: true, steps: ["Choose Later", "Pick a time and set it", "See it in Coming up", "Cancel it and undo"] , agent: { tools: ["set_reminder", "list_reminders", "cancel_reminder", "restore_reminder"], test: "an_agent_can_set_list_and_cancel_a_reminder" } },
+  { id: "too-many-pings", name: "Pings that can’t be sent", isBuilt: true, steps: ["A blank ping, then three pings", "The fourth waits kindly"] , agent: { tools: ["ping_someone"], test: "an_agents_pings_count_towards_its_persons_limit" } },
+  { id: "turn-on-notifications", name: "Turn on notifications", isBuilt: true, steps: ["See the invite on Today", "Turn on banners", "Open Notifications", "Choose what reaches you"] , agent: { tools: ["notification_settings", "change_notification_settings"], test: "an_agent_can_read_and_change_its_persons_notification_settings" } },
 ];
 
 export function flowById(flowId: string): UserFlow {

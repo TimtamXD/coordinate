@@ -1,0 +1,19 @@
+.switch { position: relative; width: 50px; min-height: 30px; height: 30px; border: 0; border-radius: 999px; background: var(--line); cursor: pointer; flex: none; }
+.switch[aria-checked="true"] { background: var(--ink); }
+.switch-knob { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--page); transition: left .15s; }
+.switch[aria-checked="true"] .switch-knob { left: 23px; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; background: var(--page); border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 8px 6px 12px; }
+.setting-row .muted { display: block; font-size: 13px; }
+.sheet-dim { background: rgba(29, 29, 29, .32); }
+.ping-sheet { position: fixed; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box; background: var(--page); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.ping-sheet .textarea { min-height: 88px; }
+.quick-pings { display: flex; flex-wrap: wrap; gap: 6px; }
+.quick-pings .button { border-radius: 999px; background: var(--stone); }
+.segmented { display: flex; gap: 4px; padding: 4px; background: var(--stone); border-radius: 999px; }
+.segmented .button { flex: 1; border: 0; border-radius: 999px; background: transparent; font-weight: 600; }
+.segmented .button[aria-pressed="true"] { background: var(--page); box-shadow: 0 1px 3px rgba(29, 29, 29, .15); }
+.ping-card { display: flex; flex-direction: column; gap: 8px; }
+.ping-card .quote { margin: 0; }
+@media (max-width: 720px) {
+  .ping-sheet { left: 0; right: 0; top: auto; bottom: 0; transform: none; width: 100%; max-height: 90vh; border-radius: 24px 24px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+}

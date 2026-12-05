@@ -1,4 +1,4 @@
-import { ChoresIcon, FridgeIcon, HouseIcon, PeopleIcon, SparkIcon } from "../ui/Icons";
+import { BellIcon, ChoresIcon, FridgeIcon, HouseIcon, PeopleIcon, SparkIcon } from "../ui/Icons";
 import type { MainPlace } from "./places.types";
 
 export const MAIN_PLACES: MainPlace[] = [
@@ -10,8 +10,10 @@ export const MAIN_PLACES: MainPlace[] = [
 
 export const FEEDBACK_PLACE: MainPlace = { path: "/feedback", label: "Send feedback", shortLabel: "Feedback", icon: SparkIcon };
 
+export const NOTIFICATIONS_PLACE: MainPlace = { path: "/notifications", label: "Notifications", shortLabel: "Notifications", icon: BellIcon };
+
 export const YOUR_ACCOUNT_SECTION = "your-account";
 
 export function placeForPath(path: string): MainPlace {
-  return [...MAIN_PLACES, FEEDBACK_PLACE].find((place) => place.path === path) ?? MAIN_PLACES[0];
+  return [...MAIN_PLACES, FEEDBACK_PLACE, NOTIFICATIONS_PLACE].find((place) => place.path === path) ?? MAIN_PLACES[0];
 }

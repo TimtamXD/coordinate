@@ -1,9 +1,10 @@
 use libsql::{Connection, Row, params};
 
 use super::model::{Member, NewMemberRow, Role, UnclaimedPerson};
+use crate::notifications::device_store::forget_notifications_of;
 use crate::platform::errors::{HouseholdError, HouseholdResult};
 use crate::platform::ids::new_id;
-use crate::platform::rows::{fetch_all, fetch_optional};
+use crate::platform::rows::{count_of, fetch_all, fetch_optional};
 
 const MEMBER_COLUMNS: &str =
     "id, name, colour, role, household_id, account_id, agent_name, calendar_version";
@@ -44,20 +45,6 @@ fn unclaimed_from_row(row: &Row) -> HouseholdResult<UnclaimedPerson> {
     })
 }
 
-fn count_from_row(row: &Row) -> HouseholdResult<i64> {
-    Ok(row.get(0)?)
-}
-
-async fn count(
-    connection: &Connection,
-    statement: &str,
-    values: impl libsql::params::IntoParams,
-) -> HouseholdResult<i64> {
-    fetch_optional(connection, statement, values, count_from_row)
-        .await?
-        .ok_or_else(|| HouseholdError::Corrupt("count returned no row".into()))
-}
-
 async fn one_member(
     connection: &Connection,
     condition: &str,
@@ -69,7 +56,7 @@ async fn one_member(
 }
 
 pub async fn add_member(connection: &Connection, row: NewMemberRow<'_>) -> HouseholdResult<Member> {
-    let people_so_far = count(
+    let people_so_far = count_of(
         connection,
         "SELECT COUNT(*) FROM members WHERE household_id = ?1",
         params![row.household_id],
@@ -167,11 +154,11 @@ pub async fn unclaimed_people(
 }
 
 pub async fn owner_count(connection: &Connection, household_id: &str) -> HouseholdResult<i64> {
-    count(connection, "SELECT COUNT(*) FROM members WHERE left_at IS NULL AND role = 'owner' AND household_id = ?1", params![household_id]).await
+    count_of(connection, "SELECT COUNT(*) FROM members WHERE left_at IS NULL AND role = 'owner' AND household_id = ?1", params![household_id]).await
 }
 
 pub async fn people_count(connection: &Connection, household_id: &str) -> HouseholdResult<i64> {
-    count(
+    count_of(
         connection,
         "SELECT COUNT(*) FROM members WHERE left_at IS NULL AND household_id = ?1",
         params![household_id],
@@ -218,7 +205,11 @@ pub async fn mark_left(
             params![left_at, member_id],
         )
         .await?;
-    Ok(())
+    forget_notifications_of(connection, member_id).await
+}
+
+fn id_from_row(row: &Row) -> HouseholdResult<String> {
+    Ok(row.get(0)?)
 }
 
 pub async fn forget_account(
@@ -226,6 +217,16 @@ pub async fn forget_account(
     account_id: &str,
     left_at: &str,
 ) -> HouseholdResult<()> {
+    let member_ids = fetch_all(
+        connection,
+        "SELECT id FROM members WHERE account_id = ?1",
+        params![account_id],
+        id_from_row,
+    )
+    .await?;
+    for member_id in member_ids {
+        forget_notifications_of(connection, &member_id).await?;
+    }
     connection
         .execute(
             "UPDATE members SET name = ?1, account_id = NULL, agent_name = NULL, key_hash = NULL, left_at = COALESCE(left_at, ?2), calendar_version = calendar_version + 1 WHERE account_id = ?3",

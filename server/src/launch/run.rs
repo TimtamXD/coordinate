@@ -13,6 +13,8 @@ use crate::platform::clock::SystemClock;
 use crate::platform::database::Database;
 use crate::platform::location::{DatabaseLocation, location_from_environment};
 
+const REMINDER_CHECK_INTERVAL: std::time::Duration = std::time::Duration::from_secs(60);
+
 pub async fn run(command: Command) -> Result<(), String> {
     match command {
         Command::Version => {
@@ -68,6 +70,7 @@ async fn start(options: StartOptions) -> Result<(), String> {
         open_in_browser(&dashboard_address);
     }
     let coordinate = start_coordinate(database).await?;
+    keep_sending_due_reminders(coordinate.clone());
     let _tunnel = if options.opens_tunnel {
         Some(open_tunnel(&coordinate, options.port)?)
     } else {
@@ -79,6 +82,18 @@ async fn start(options: StartOptions) -> Result<(), String> {
     )
     .await
     .map_err(|problem| problem.to_string())
+}
+
+fn keep_sending_due_reminders(coordinate: Coordinate) {
+    tokio::spawn(async move {
+        let mut every_minute = tokio::time::interval(REMINDER_CHECK_INTERVAL);
+        loop {
+            every_minute.tick().await;
+            if let Err(problem) = coordinate.send_due_reminders().await {
+                eprintln!("Couldn't send due reminders: {problem}");
+            }
+        }
+    });
 }
 
 async fn start_coordinate(database: Database) -> Result<Coordinate, String> {

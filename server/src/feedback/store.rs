@@ -2,9 +2,9 @@ use chrono::NaiveDateTime;
 use libsql::{Connection, Row, params};
 
 use super::model::{FeedbackKind, SentFeedback};
-use crate::platform::errors::{HouseholdError, HouseholdResult};
+use crate::platform::errors::HouseholdResult;
 use crate::platform::ids::new_id;
-use crate::platform::rows::{fetch_all, fetch_optional, stored_time, time_column};
+use crate::platform::rows::{count_of, fetch_all, stored_time, time_column};
 
 pub struct StoredFeedback<'feedback> {
     pub member_id: &'feedback str,
@@ -38,23 +38,17 @@ fn feedback_from_row(row: &Row) -> HouseholdResult<SentFeedback> {
     })
 }
 
-fn count_from_row(row: &Row) -> HouseholdResult<i64> {
-    Ok(row.get(0)?)
-}
-
 pub async fn sent_since(
     connection: &Connection,
     member_id: &str,
     since: NaiveDateTime,
 ) -> HouseholdResult<i64> {
-    fetch_optional(
+    count_of(
         connection,
         "SELECT COUNT(*) FROM feedback WHERE member_id = ?1 AND sent_at > ?2",
         params![member_id, stored_time(since)],
-        count_from_row,
     )
-    .await?
-    .ok_or_else(|| HouseholdError::Corrupt("count returned no row".into()))
+    .await
 }
 
 pub async fn insert_feedback(

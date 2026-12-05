@@ -2,6 +2,7 @@ use libsql::{Connection, Row, params};
 
 use super::model::{HouseholdRow, HouseholdSummary};
 use crate::members::model::Role;
+use crate::notifications::device_store::forget_household_notifications;
 use crate::platform::errors::HouseholdResult;
 use crate::platform::rows::{fetch_all, fetch_optional};
 
@@ -143,6 +144,7 @@ pub async fn delete_household(connection: &Connection, household_id: &str) -> Ho
             )
             .await?;
     }
+    forget_household_notifications(connection, household_id).await?;
     connection
         .execute(
             "DELETE FROM feedback WHERE member_id IN (SELECT id FROM members WHERE household_id = ?1)",

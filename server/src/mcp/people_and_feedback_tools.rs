@@ -66,7 +66,9 @@ pub async fn call(
                 .await?;
             "Deleted.".to_string()
         }
-        _ => return Ok(ToolOutcome::UnknownTool),
+        _ => {
+            return super::notification_tools::call(household, actor, tool_name, arguments).await;
+        }
     };
     Ok(ToolOutcome::Answer(answer))
 }
