@@ -24,6 +24,10 @@ describe("the ready-to-send invite message", () => {
     expect(inviteFor(HOSTED)).toContain("tell it: “Join the household with code 4821 3907”");
   });
 
+  it("tells them the one address to paste into their AI app", () => {
+    expect(inviteFor(HOSTED)).toContain("paste https://coordinate-home.vercel.app/mcp into it and sign in");
+  });
+
   it("leaves the link out when Coordinate only runs on this computer, since nobody else could open it", () => {
     const message = inviteFor("http://localhost:4321");
 

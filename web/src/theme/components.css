@@ -104,3 +104,6 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .choices { display: grid; gap: 12px; }
 button.sidebar-home, button.sidebar-link { background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.setup .form { grid-template-columns: 1fr; align-items: stretch; }
+.join-code { font-family: var(--mono); font-size: 28px; letter-spacing: .12em; text-align: center; padding: 16px; background: var(--stone); border-radius: var(--radius-large); }
+@media (max-width: 600px) { .setup .toolbar > .button { flex: 1 1 100%; } }

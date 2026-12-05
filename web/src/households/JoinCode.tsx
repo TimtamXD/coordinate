@@ -14,7 +14,7 @@ export function JoinCode({ code, householdName }: JoinCodeProps) {
   const share = () => navigator.share({ text: message }).catch(() => undefined);
   return (
     <>
-      <span className="code mono" aria-label="Join code">{spacedJoinCode(code)}</span>
+      <span className="join-code" aria-label="Join code">{spacedJoinCode(code)}</span>
       <div className="toolbar">
         {canShare && <Button isStrong onClick={share}>Share invite</Button>}
         <CopyButton label="Copy invite" text={message} />
