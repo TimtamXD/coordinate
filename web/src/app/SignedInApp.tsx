@@ -46,7 +46,7 @@ export function SignedInApp({ overview, onChanged, onSignOut }: SignedInAppProps
   }
   if (invitedCode) {
     const declineInvite = () => { forgetInvite(); setInvitedCode(null); };
-    return <JoinHousehold invitedCode={invitedCode} onBack={declineInvite} onOpen={(householdId) => { setInvitedCode(null); open(householdId); }} />;
+    return <JoinHousehold invitedCode={invitedCode} yourName={overview.name} onBack={declineInvite} onOpen={(householdId) => { setInvitedCode(null); open(householdId); }} />;
   }
   if (!current || isChoosingAnother) {
     return <WhereYouLive yourName={overview.name} onOpen={open} onSignOut={onSignOut} onBack={current ? () => setIsChoosingAnother(false) : undefined} />;

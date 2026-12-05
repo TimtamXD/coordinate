@@ -13,13 +13,26 @@ use crate::coordinate::Coordinate;
 use crate::event_log::model::{RequestAttribution, WhoAsked};
 use crate::http::caller::Caller;
 use crate::http::errors::ApiError;
-use crate::http::public_address::mcp_resource_metadata;
+use crate::http::public_address::{MCP_PATH, invite_path, resource_metadata_for};
+use crate::http::web_assets::serve_dashboard;
 use crate::platform::errors::HouseholdError;
 
 pub fn routes() -> Router<Coordinate> {
     Router::new()
         .route("/mcp", post(handle_with_header_key))
         .route("/mcp/{key}", post(handle_with_address_key))
+        .route(
+            "/i/{token}",
+            post(handle_at_invite_address).get(serve_dashboard),
+        )
+}
+
+struct McpCall {
+    coordinate: Coordinate,
+    caller: Caller,
+    attribution: Option<Extension<RequestAttribution>>,
+    headers: HeaderMap,
+    body: String,
 }
 
 async fn handle_with_header_key(
@@ -29,20 +42,58 @@ async fn handle_with_header_key(
     headers: HeaderMap,
     body: String,
 ) -> Result<Response, ApiError> {
-    let Some(key) = bearer_from(&headers) else {
-        return Ok(sign_in_needed(&headers));
+    let call = McpCall {
+        coordinate,
+        caller,
+        attribution,
+        headers,
+        body,
     };
-    let reply = respond(coordinate, caller, attribution, &key, &body).await;
+    handle_with_bearer(call, MCP_PATH).await
+}
+
+async fn handle_at_invite_address(
+    State(coordinate): State<Coordinate>,
+    caller: Caller,
+    attribution: Option<Extension<RequestAttribution>>,
+    Path(token): Path<String>,
+    headers: HeaderMap,
+    body: String,
+) -> Result<Response, ApiError> {
+    let call = McpCall {
+        coordinate,
+        caller,
+        attribution,
+        headers,
+        body,
+    };
+    handle_with_bearer(call, &invite_path(&token)).await
+}
+
+async fn handle_with_bearer(call: McpCall, resource_path: &str) -> Result<Response, ApiError> {
+    let Some(key) = bearer_from(&call.headers) else {
+        return Ok(sign_in_needed(&call.headers, resource_path));
+    };
+    let reply = respond(
+        call.coordinate,
+        call.caller,
+        call.attribution,
+        &key,
+        &call.body,
+    )
+    .await;
     match reply {
-        Err(ApiError(HouseholdError::Unauthorised)) => Ok(sign_in_needed(&headers)),
+        Err(ApiError(HouseholdError::Unauthorised)) => {
+            Ok(sign_in_needed(&call.headers, resource_path))
+        }
         other => other,
     }
 }
 
-fn sign_in_needed(headers: &HeaderMap) -> Response {
+fn sign_in_needed(headers: &HeaderMap, resource_path: &str) -> Response {
     let pointer = format!(
         r#"Bearer resource_metadata="{}""#,
-        mcp_resource_metadata(headers)
+        resource_metadata_for(headers, resource_path)
     );
     (StatusCode::UNAUTHORIZED, [(WWW_AUTHENTICATE, pointer)]).into_response()
 }

@@ -6,13 +6,14 @@ use crate::notifications::device_store::forget_household_notifications;
 use crate::platform::errors::HouseholdResult;
 use crate::platform::rows::{fetch_all, fetch_optional};
 
-const HOUSEHOLD_DATA_TABLES: [&str; 6] = [
+const HOUSEHOLD_DATA_TABLES: [&str; 7] = [
     "chores",
     "items",
     "shopping",
     "notes",
     "activity",
     "event_log",
+    "household_invites",
 ];
 
 fn household_from_row(row: &Row) -> HouseholdResult<HouseholdRow> {

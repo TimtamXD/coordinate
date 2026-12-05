@@ -10,6 +10,7 @@ const ACCOUNTS_SCHEMA: &str = include_str!("schema_accounts.sql");
 const EVENT_LOG_SCHEMA: &str = include_str!("schema_event_log.sql");
 const OAUTH_SCHEMA: &str = include_str!("schema_oauth.sql");
 const NOTIFICATIONS_SCHEMA: &str = include_str!("schema_notifications.sql");
+const INVITES_SCHEMA: &str = include_str!("schema_invites.sql");
 const VERSION_WITH_ACCOUNTS: i64 = 2;
 const DATA_TABLES: [&str; 5] = ["chores", "items", "shopping", "notes", "activity"];
 
@@ -57,6 +58,7 @@ pub async fn bring_up_to_date(connection: &Connection, now: &str) -> HouseholdRe
     connection.execute_batch(EVENT_LOG_SCHEMA).await?;
     connection.execute_batch(OAUTH_SCHEMA).await?;
     connection.execute_batch(NOTIFICATIONS_SCHEMA).await?;
+    connection.execute_batch(INVITES_SCHEMA).await?;
     Ok(())
 }
 

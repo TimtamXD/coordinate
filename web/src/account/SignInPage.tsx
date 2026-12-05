@@ -20,7 +20,7 @@ export function SignInPage({ onSignedIn, onOpen }: SignInPageProps) {
   });
   return (
     <AuthLayout title="Welcome back">
-      <InvitedNote />
+      <InvitedNote preview={null} />
       <form className="form" onSubmit={submit}>
         <Field label="Email" name="email" type="email" autoComplete="email" required />
         <Field label="Password" name="password" type="password" autoComplete="current-password" required />

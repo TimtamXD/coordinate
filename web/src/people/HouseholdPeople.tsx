@@ -7,6 +7,7 @@ import { PingSheet } from "../notifications/PingSheet";
 import { usePeoplePings } from "../notifications/usePeoplePings";
 import { EmptyNote } from "../ui/Note";
 import { Panel } from "../ui/Panel";
+import { InviteSomeone } from "../households/invite/InviteSomeone";
 import { JoinCodeRow } from "./JoinCodeRow";
 import { LeaveHousehold } from "./LeaveHousehold";
 import { PersonRow } from "./PersonRow";
@@ -50,6 +51,7 @@ export function HouseholdPeople({ people, me, onPeopleChanged }: HouseholdPeople
           </div>
         </Dialog>
       )}
+      {isOwner && <InviteSomeone householdName={current.name} />}
       {isOwner && <JoinCodeRow householdName={current.name} />}
       <div className="toolbar">
         {isOwner && <RenameHousehold currentName={current.name} onRenamed={onChanged} />}
