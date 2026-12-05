@@ -106,7 +106,7 @@ The agent gets tools to list, add, move and tick off chores, see each person's f
 
 ## Run it in the cloud
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ftimmytamz%2Fcoordinate&project-name=coordinate&repository-name=coordinate&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22tursocloud%22%2C%22productSlug%22%3A%22database%22%2C%22protocol%22%3A%22storage%22%7D%5D)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ftimmytamz%2Fcoordinate&project-name=coordinate-home&repository-name=coordinate-home&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22tursocloud%22%2C%22productSlug%22%3A%22database%22%2C%22protocol%22%3A%22storage%22%7D%5D)
 
 Press the button, sign in to Vercel, and press **Deploy**. Vercel copies Coordinate to your GitHub, makes a free Turso database for it and connects it. You type in no settings. When it's live, open your new address, make your account and start your household.
 
