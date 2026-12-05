@@ -43,7 +43,7 @@
 
 .tab-blob { display: none; }
 @media (max-width: 720px) {
-  .tab-blob { display: block; position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 24px) / 4); border-radius: 999px; background: var(--sidebar-active); transform: translateX(calc(var(--tab-index, 0) * (100% + 4px))); transition: transform 300ms var(--motion-spring); }
+  .tab-blob { display: block; position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 28px) / 5); border-radius: 999px; background: var(--sidebar-active); transform: translateX(calc(var(--tab-index, 0) * (100% + 4px))); transition: transform 300ms var(--motion-spring); }
   .tab-blob-at-1 { --tab-index: 1; }
   .tab-blob-at-2 { --tab-index: 2; }
   .tab-blob-at-3 { --tab-index: 3; }

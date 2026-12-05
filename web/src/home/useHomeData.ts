@@ -1,5 +1,6 @@
 import { household } from "../api/household";
 import { useResource } from "../api/useResource";
+import { useHouseholdChanges } from "../quickAdd/QuickAddProvider";
 import { localToday } from "../time/formatting";
 import type { HomeData, LoadedHome } from "./home.types";
 
@@ -11,6 +12,7 @@ async function loadHome(today: string): Promise<LoadedHome> {
 
 export function useHomeData(): HomeData {
   const today = localToday();
-  const loaded = useResource(() => loadHome(today), today);
+  const changes = useHouseholdChanges();
+  const loaded = useResource(() => loadHome(today), `${today}:${changes}`);
   return { today, loaded: loaded.value, isLoading: loaded.isLoading, reload: loaded.reload };
 }
