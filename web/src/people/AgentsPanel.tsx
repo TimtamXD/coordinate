@@ -1,6 +1,7 @@
 import { agents } from "../api/agents";
 import { useResource } from "../api/useResource";
 import { useAvatarBook } from "../avatars/avatarBook";
+import { LoadingPlaceholder } from "../ui/LoadingPlaceholder";
 import { EmptyNote } from "../ui/Note";
 import { Panel } from "../ui/Panel";
 import { AgentRow } from "./AgentRow";
@@ -15,7 +16,7 @@ export function AgentsPanel() {
   };
   return (
     <Panel title="AI agents" tone="cream" count={household.length}>
-      {listed.isLoading && <EmptyNote>Looking for agents…</EmptyNote>}
+      {listed.isLoading && <LoadingPlaceholder label="Looking for agents" rows={2} />}
       {listed.value && household.length === 0 && <EmptyNote>No AI agents yet. Connect one in Connect your AI agent below.</EmptyNote>}
       {household.length > 0 && (
         <ul className="rows" aria-label="AI agents">

@@ -8,6 +8,7 @@ import { appSignInRequest } from "../apps/appSignInRequest";
 import { forgetHouseholdChoice } from "../session/householdChoice";
 import { ToastProvider } from "../ui/Toast";
 import { SignedInApp } from "./SignedInApp";
+import { StartingUp } from "./StartingUp";
 
 const NOT_LOADED_YET = undefined;
 
@@ -24,7 +25,7 @@ export function App() {
     forgetHouseholdChoice();
     refresh();
   };
-  if (overview === NOT_LOADED_YET) return null;
+  if (overview === NOT_LOADED_YET) return <StartingUp />;
   const appSignIn = appSignInRequest();
   const canAllow = overview && (overview.households.length > 0 || appSignIn?.inviteToken);
   if (overview && appSignIn && canAllow) return <AllowAppPage signIn={appSignIn} households={overview.households} />;

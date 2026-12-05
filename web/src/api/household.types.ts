@@ -109,3 +109,12 @@ export interface ConversationNote {
   summary: string;
   posted_at: string;
 }
+
+export interface TodayOverview {
+  members: Member[];
+  chores: Chore[];
+  attention: ItemView[];
+  shopping: ShoppingEntry[];
+  notes: ConversationNote[];
+  activity: ActivityEntry[];
+}

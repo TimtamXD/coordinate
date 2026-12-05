@@ -21,3 +21,4 @@ pub mod notifications;
 pub mod oauth;
 pub mod platform;
 pub mod shopping;
+pub mod today;

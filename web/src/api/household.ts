@@ -1,6 +1,6 @@
 import { request } from "./client";
 import type {
-  ActivityEntry, Chore, ChoreDraft, ConversationNote, ItemDraft, ItemView, Member, MemberProfile, NewAgentKey, Place, ServerStatus, ShoppingEntry,
+  ActivityEntry, Chore, ChoreDraft, ConversationNote, ItemDraft, ItemView, Member, MemberProfile, NewAgentKey, Place, ServerStatus, ShoppingEntry, TodayOverview,
 } from "./household.types";
 
 export const household = {
@@ -19,6 +19,7 @@ export const household = {
   activity: () => request<ActivityEntry[]>("GET", "/api/activity"),
   undo: (entryId: string) => request<ActivityEntry>("POST", `/api/activity/${entryId}/undo`),
   notes: () => request<ConversationNote[]>("GET", "/api/notes"),
+  today: (day: string) => request<TodayOverview>("GET", `/api/today?day=${day}`),
 };
 
 export async function undoLatestChangeTo(recordId: string): Promise<void> {

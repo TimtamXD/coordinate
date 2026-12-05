@@ -4,14 +4,7 @@ import { localToday } from "../time/formatting";
 import type { HomeData, LoadedHome } from "./home.types";
 
 async function loadHome(today: string): Promise<LoadedHome> {
-  const [members, chores, attention, shopping, notes, activity] = await Promise.all([
-    household.members(),
-    household.chores(today, today),
-    household.itemsNeedingAttention(),
-    household.shopping(),
-    household.notes(),
-    household.activity(),
-  ]);
+  const { members, chores, attention, shopping, notes, activity } = await household.today(today);
   const todaysChores = chores.filter((chore) => chore.starts_at !== null && chore.done_at === null);
   return { members, todaysChores, attention, shopping, notes, activity };
 }
