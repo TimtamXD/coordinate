@@ -9,7 +9,7 @@
   .account-phone { position: absolute; top: 24px; right: 20px; z-index: 25; }
   .account-phone .account-button { padding: 0; }
   .avatar { width: var(--touch); height: var(--touch); }
-  .sheet { position: fixed; top: auto; left: 0; right: 0; bottom: 0; border-radius: 24px 24px 0 0; padding: 16px 20px calc(24px + env(safe-area-inset-bottom)); max-height: 88dvh; overflow-y: auto; }
+  .sheet { position: fixed; top: auto; left: 0; right: 0; bottom: 0; width: auto; border-radius: 24px 24px 0 0; padding: 16px 20px calc(24px + env(safe-area-inset-bottom)); max-height: 88dvh; overflow-y: auto; }
   .sheet-backdrop { background: rgba(29, 29, 29, .35); }
   .sheet-title { font-size: 30px; }
 

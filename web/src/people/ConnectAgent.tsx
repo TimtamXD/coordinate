@@ -5,7 +5,6 @@ import { Button } from "../ui/Button";
 import { CopyButton } from "../ui/CopyButton";
 import { Panel } from "../ui/Panel";
 import { AppSteps } from "./AppSteps";
-import { ConnectedApps } from "./ConnectedApps";
 import { ConnectGrok } from "./ConnectGrok";
 import { claudeCodeCommand, desktopAppConfig } from "./agentSetup";
 
@@ -35,8 +34,6 @@ export function ConnectAgent({ tunnel, hosting }: { tunnel: TunnelStatus; hostin
   return (
     <Panel title="Connect your AI agent" tone="pink">
       <AppSteps origin={origin} />
-      <div className="label">Connected apps</div>
-      <ConnectedApps />
       <div className="label">Or use a key (Claude Code, desktop apps)</div>
       <p className="muted">A key belongs to you in this household only, so an agent can only ever see this household.</p>
       <div className="toolbar">

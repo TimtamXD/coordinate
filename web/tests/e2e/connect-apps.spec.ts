@@ -7,8 +7,12 @@ function connectPanel(page: Page) {
   return page.getByRole("region", { name: "Connect your AI agent" });
 }
 
+function agentsPanel(page: Page) {
+  return page.getByRole("region", { name: "AI agents" });
+}
+
 function connectedApps(page: Page) {
-  return connectPanel(page).getByRole("list", { name: "Connected apps" }).getByRole("listitem");
+  return agentsPanel(page).getByRole("listitem");
 }
 
 test("connecting an AI app: paste one address, sign in, press Allow, and it shows as connected", async ({ page, baseURL }) => {
@@ -37,7 +41,7 @@ test("connecting an AI app: paste one address, sign in, press Allow, and it show
     async () => {
       await page.goto("/");
       await page.getByRole("link", { name: "People & agents" }).click();
-      await expect(connectedApps(page).filter({ hasText: "Grok" })).toContainText("grok.com");
+      await expect(connectedApps(page).filter({ hasText: "Grok" })).toContainText("works for Alex");
     },
   ]);
 });
@@ -53,7 +57,7 @@ test("disconnecting an app removes it from the list", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "People & agents" }).click();
 
-  await connectPanel(page).getByRole("button", { name: "Disconnect Grok" }).click();
+  await agentsPanel(page).getByRole("button", { name: "Disconnect Grok" }).click();
 
   await expect(connectedApps(page)).toHaveCount(0);
 });
