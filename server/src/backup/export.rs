@@ -1,6 +1,4 @@
-use super::model::{
-    Backup, BackupChange, BackupHousehold, BackupNote, BackupPerson, BackupStatus,
-};
+use super::model::{Backup, BackupChange, BackupHousehold, BackupNote, BackupPerson, BackupStatus};
 use super::store::{backup_status, record_backup};
 use crate::chores::requests::DayRange;
 use crate::household::Household;
@@ -10,20 +8,33 @@ use crate::platform::errors::HouseholdResult;
 
 pub const BACKUP_FORMAT: &str = "coordinate-backup";
 pub const BACKUP_VERSION: u32 = 1;
-const HISTORY_KEPT_IN_A_BACKUP: i64 = 5000;
+const HISTORY_KEPT_IN_A_BACKUP: i64 = 1000;
 const LONGEST_FILE_NAME_PART: usize = 40;
 
 pub fn backup_file_name(household_name: &str, backup: &Backup, extension: &str) -> String {
     let slug: String = household_name
         .to_lowercase()
         .chars()
-        .map(|letter| if letter.is_ascii_alphanumeric() { letter } else { '-' })
+        .map(|letter| {
+            if letter.is_ascii_alphanumeric() {
+                letter
+            } else {
+                '-'
+            }
+        })
         .collect();
     let words: Vec<&str> = slug.split('-').filter(|word| !word.is_empty()).collect();
     let joined = words.join("-");
     let short: String = joined.chars().take(LONGEST_FILE_NAME_PART).collect();
-    let name = if short.is_empty() { "household".to_string() } else { short };
-    format!("coordinate-{name}-{}.{extension}", backup.made_at.format("%Y-%m-%d"))
+    let name = if short.is_empty() {
+        "household".to_string()
+    } else {
+        short
+    };
+    format!(
+        "coordinate-{name}-{}.{extension}",
+        backup.made_at.format("%Y-%m-%d")
+    )
 }
 
 impl Household {

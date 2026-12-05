@@ -4,12 +4,11 @@ use super::export::{BACKUP_FORMAT, BACKUP_VERSION};
 use super::model::Backup;
 use crate::platform::errors::{HouseholdError, HouseholdResult};
 
-pub const LARGEST_BACKUP_BYTES: usize = 5 * 1024 * 1024;
+pub const LARGEST_BACKUP_BYTES: usize = 25 * 1024 * 1024;
 pub const MOST_THINGS_PER_LIST: usize = 5000;
 const NOT_A_BACKUP: &str = "not_a_backup";
 const NEWER_BACKUP: &str = "newer_backup";
-const NOT_A_BACKUP_MESSAGE: &str =
-    "That file isn't a Coordinate backup. Nothing was changed. Choose the .json file from Download backup.";
+const NOT_A_BACKUP_MESSAGE: &str = "That file isn't a Coordinate backup. Nothing was changed. Choose the .json file from Download backup.";
 const NEWER_BACKUP_MESSAGE: &str = "This backup is from a newer Coordinate. Nothing was changed. Ask whoever set up Coordinate to update it, then try again.";
 const TOO_MANY_MESSAGE: &str = "This backup holds more than 5,000 things in one list, which is more than a household backup can. Nothing was changed.";
 
@@ -39,10 +38,14 @@ pub fn backup_from_value(value: Value) -> HouseholdResult<Backup> {
     }
     let backup: Backup =
         serde_json::from_value(value).map_err(|_| unusable(NOT_A_BACKUP, NOT_A_BACKUP_MESSAGE))?;
-    let biggest_list = [backup.chores.len(), backup.fridge_and_house.len(), backup.shopping.len()]
-        .into_iter()
-        .max()
-        .unwrap_or(0);
+    let biggest_list = [
+        backup.chores.len(),
+        backup.fridge_and_house.len(),
+        backup.shopping.len(),
+    ]
+    .into_iter()
+    .max()
+    .unwrap_or(0);
     if biggest_list > MOST_THINGS_PER_LIST {
         return Err(unusable(NOT_A_BACKUP, TOO_MANY_MESSAGE));
     }

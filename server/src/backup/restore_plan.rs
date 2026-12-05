@@ -39,7 +39,10 @@ fn sort_out<'backup, Entry, Key: Eq + Hash>(
 ) -> SortedOut<'backup, Entry> {
     let keys_here: HashSet<Key> = here.iter().map(key_of).collect();
     let mut seen = HashSet::new();
-    let mut sorted = SortedOut { new: Vec::new(), already_here: 0 };
+    let mut sorted = SortedOut {
+        new: Vec::new(),
+        already_here: 0,
+    };
     for entry in from_backup {
         let key = key_of(entry);
         let is_here = keys_here.contains(&key);
@@ -58,7 +61,9 @@ fn sort_out<'backup, Entry, Key: Eq + Hash>(
 fn checked_name(name: &str, what: &str) -> HouseholdResult<()> {
     let length = name.trim().chars().count();
     if length == 0 {
-        return invalid(format!("{what} in this backup has no name. Nothing was changed."));
+        return invalid(format!(
+            "{what} in this backup has no name. Nothing was changed."
+        ));
     }
     if length > LONGEST_NAME {
         return invalid(format!(
@@ -144,22 +149,43 @@ fn item_draft(item: &&Item) -> ItemDraft {
 
 pub fn plan_restore(backup: &Backup, current: &CurrentLists) -> HouseholdResult<RestorePlan> {
     check_every_name(backup)?;
-    let chores = sort_out(backup.chores.iter().filter(is_still_to_do), current.chores, chore_key);
-    let items = sort_out(backup.fridge_and_house.iter(), current.fridge_and_house, item_key);
+    let chores = sort_out(
+        backup.chores.iter().filter(is_still_to_do),
+        current.chores,
+        chore_key,
+    );
+    let items = sort_out(
+        backup.fridge_and_house.iter(),
+        current.fridge_and_house,
+        item_key,
+    );
     let shopping = sort_out(
-        backup.shopping.iter().filter(|entry| entry.bought_at.is_none()),
+        backup
+            .shopping
+            .iter()
+            .filter(|entry| entry.bought_at.is_none()),
         current.shopping,
         shopping_key,
     );
-    let mut people = PeopleHere { backup, current, not_here: BTreeSet::new() };
-    let chore_drafts = chores.new.iter().map(|chore| chore_draft(chore, &mut people)).collect();
+    let mut people = PeopleHere {
+        backup,
+        current,
+        not_here: BTreeSet::new(),
+    };
+    let chore_drafts = chores
+        .new
+        .iter()
+        .map(|chore| chore_draft(chore, &mut people))
+        .collect();
     Ok(RestorePlan {
         chores: chore_drafts,
         fridge_and_house: items.new.iter().map(item_draft).collect(),
         shopping: shopping
             .new
             .iter()
-            .map(|entry| ShoppingDraft { name: entry.name.clone() })
+            .map(|entry| ShoppingDraft {
+                name: entry.name.clone(),
+            })
             .collect(),
         already_here: ListCounts {
             chores: chores.already_here,

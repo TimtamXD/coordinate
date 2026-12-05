@@ -58,7 +58,9 @@ pub async fn call(
         "download_backup" => serde_json::to_string(&household.download_backup(actor).await?)?,
         "download_spreadsheet" => {
             let choice: SpreadsheetArguments = parse(arguments)?;
-            household.spreadsheet(actor, list_called(&choice.list)?).await?
+            household
+                .spreadsheet(actor, list_called(&choice.list)?)
+                .await?
         }
         "restore_backup" => {
             let request: RestoreArguments = parse(arguments)?;

@@ -13,6 +13,7 @@ use crate::backup::reading::{LARGEST_BACKUP_BYTES, backup_from_bytes};
 use crate::backup::restore::RestoreStep;
 use crate::backup::spreadsheet::list_called;
 use crate::coordinate::Coordinate;
+use crate::households::management::require_owner;
 use crate::members::access::HouseholdAccess;
 
 const BACKUP_TYPE: &str = "application/json";
@@ -28,11 +29,18 @@ pub fn routes() -> Router<Coordinate> {
         .layer(DefaultBodyLimit::max(LARGEST_BACKUP_BYTES))
 }
 
-fn as_attachment(content_type: &'static str, file_name: String, contents: String) -> impl IntoResponse {
+fn as_attachment(
+    content_type: &'static str,
+    file_name: String,
+    contents: String,
+) -> impl IntoResponse {
     (
         [
             (CONTENT_TYPE, content_type.to_string()),
-            (CONTENT_DISPOSITION, format!("attachment; filename=\"{file_name}\"")),
+            (
+                CONTENT_DISPOSITION,
+                format!("attachment; filename=\"{file_name}\""),
+            ),
             (CACHE_CONTROL, "no-store".to_string()),
         ],
         contents,
@@ -44,7 +52,8 @@ async fn download(
 ) -> Result<impl IntoResponse, ApiError> {
     let backup = household.download_backup(&actor).await?;
     let file_name = backup_file_name(&backup.household.name, &backup, "json");
-    let contents = serde_json::to_string_pretty(&backup).map_err(crate::platform::errors::HouseholdError::from)?;
+    let contents = serde_json::to_string_pretty(&backup)
+        .map_err(crate::platform::errors::HouseholdError::from)?;
     Ok(as_attachment(BACKUP_TYPE, file_name, contents))
 }
 
@@ -70,6 +79,7 @@ async fn restore_step(
     file: Bytes,
     step: RestoreStep,
 ) -> ApiResult<RestoreSummary> {
+    require_owner(&actor)?;
     let backup = backup_from_bytes(&file)?;
     Ok(Json(household.restore_backup(&actor, &backup, step).await?))
 }

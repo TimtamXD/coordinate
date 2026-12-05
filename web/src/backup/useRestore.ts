@@ -5,7 +5,7 @@ import { problemText } from "../ui/problemText";
 import { isTooBigToRestore, totalOf } from "./backupWording";
 import type { RestoreState } from "./restoring.types";
 
-const TOO_BIG = { stage: "problem", title: "This file is over 5 MB, too big to restore", detail: "Nothing was changed. A household backup is usually well under 1 MB." } as const;
+const TOO_BIG = { stage: "problem", title: "This file is over 25 MB, too big to restore", detail: "Nothing was changed. A household backup is usually well under 1 MB." } as const;
 
 const OFFLINE = { stage: "problem", title: "Couldn't reach Coordinate", detail: "Nothing was changed. Try again in a moment." } as const;
 

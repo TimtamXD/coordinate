@@ -64,7 +64,9 @@ fn number_cell(number: f64) -> String {
 }
 
 fn time_cell(moment: Option<NaiveDateTime>) -> String {
-    moment.map(|time| time.format("%Y-%m-%d %H:%M").to_string()).unwrap_or_default()
+    moment
+        .map(|time| time.format("%Y-%m-%d %H:%M").to_string())
+        .unwrap_or_default()
 }
 
 fn date_cell(day: Option<NaiveDate>) -> String {
@@ -166,7 +168,9 @@ impl Household {
             .map(|member| (member.id, member.name))
             .collect();
         Ok(match list {
-            SpreadsheetList::Chores => chores_sheet(&self.chores(DayRange::default()).await?, &names),
+            SpreadsheetList::Chores => {
+                chores_sheet(&self.chores(DayRange::default()).await?, &names)
+            }
             SpreadsheetList::FridgeAndHouse => items_sheet(&self.every_item().await?, &names),
             SpreadsheetList::Shopping => shopping_sheet(&self.shopping_list().await?, &names),
         })

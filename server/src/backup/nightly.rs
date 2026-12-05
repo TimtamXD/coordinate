@@ -49,14 +49,20 @@ fn keep_only_the_newest(folder: &Path) -> HouseholdResult<()> {
 }
 
 #[cfg(unix)]
-fn readable_only_by_this_account(path: &Path) -> HouseholdResult<()> {
-    use std::os::unix::fs::PermissionsExt;
-    fs::set_permissions(path, fs::Permissions::from_mode(0o600)).map_err(file_problem)
+fn empty_file_readable_only_by_this_account(path: &Path) -> HouseholdResult<()> {
+    use std::os::unix::fs::OpenOptionsExt;
+    fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .mode(0o600)
+        .open(path)
+        .map(|_| ())
+        .map_err(file_problem)
 }
 
 #[cfg(not(unix))]
-fn readable_only_by_this_account(_path: &Path) -> HouseholdResult<()> {
-    Ok(())
+fn empty_file_readable_only_by_this_account(path: &Path) -> HouseholdResult<()> {
+    fs::File::create_new(path).map(|_| ()).map_err(file_problem)
 }
 
 impl Coordinate {
@@ -67,12 +73,20 @@ impl Coordinate {
             return Ok(());
         }
         fs::create_dir_all(folder).map_err(file_problem)?;
-        self.database
+        empty_file_readable_only_by_this_account(&copy)?;
+        let copying = self
+            .database
             .lock()
             .await
-            .execute("VACUUM INTO ?1", params![copy.to_string_lossy().to_string()])
-            .await?;
-        readable_only_by_this_account(&copy)?;
+            .execute(
+                "VACUUM INTO ?1",
+                params![copy.to_string_lossy().to_string()],
+            )
+            .await;
+        if let Err(problem) = copying {
+            fs::remove_file(&copy).map_err(file_problem)?;
+            return Err(problem.into());
+        }
         keep_only_the_newest(folder)
     }
 }

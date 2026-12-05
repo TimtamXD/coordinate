@@ -67,7 +67,13 @@ impl FilledHome {
         self.home.alex.starts_household("New place").await.id
     }
 
-    pub async fn alex_in(&self, household_id: &str, method: &str, path: &str, body: Option<Value>) -> Reply {
+    pub async fn alex_in(
+        &self,
+        household_id: &str,
+        method: &str,
+        path: &str,
+        body: Option<Value>,
+    ) -> Reply {
         self.home
             .alex
             .in_household(household_id, method, path, body)
@@ -79,6 +85,12 @@ pub fn names_in(list: &Value) -> Vec<String> {
     list.as_array()
         .expect("a list")
         .iter()
-        .map(|entry| entry["name"].as_str().or(entry["title"].as_str()).unwrap_or_default().to_string())
+        .map(|entry| {
+            entry["name"]
+                .as_str()
+                .or(entry["title"].as_str())
+                .unwrap_or_default()
+                .to_string()
+        })
         .collect()
 }

@@ -43,8 +43,8 @@ describe("counting what a restore adds", () => {
 
 describe("file size", () => {
   it.each([
-    [5 * 1024 * 1024, false],
-    [5 * 1024 * 1024 + 1, true],
+    [25 * 1024 * 1024, false],
+    [25 * 1024 * 1024 + 1, true],
   ])("a file of %i bytes is too big: %s", (bytes, isTooBig) => {
     expect(isTooBigToRestore(bytes)).toBe(isTooBig);
   });

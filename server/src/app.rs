@@ -6,9 +6,9 @@ use crate::http::reminders_on_each_visit::send_due_reminders_after_each_visit;
 use crate::http::request_log::log_each_request;
 use crate::http::same_site::only_the_dashboard_changes_things;
 use crate::http::{
-    account_routes, activity_routes, agent_routes, avatar_routes, calendar_routes, chores_routes,
-    backup_routes, event_log_routes, feedback_routes, games_routes, household_routes, inventory_routes,
-    members_routes, notification_routes, oauth_routes, today_routes, web_assets,
+    account_routes, activity_routes, agent_routes, avatar_routes, backup_routes, calendar_routes,
+    chores_routes, event_log_routes, feedback_routes, games_routes, household_routes,
+    inventory_routes, members_routes, notification_routes, oauth_routes, today_routes, web_assets,
 };
 use crate::mcp;
 use crate::platform::clock::Clock;

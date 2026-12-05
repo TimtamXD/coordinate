@@ -2,7 +2,7 @@ import type { BackupStatus, ListCounts } from "../api/backup.types";
 import { clockTime, daysBetween } from "../time/formatting";
 import type { LastBackupLine } from "./backupWording.types";
 
-export const LARGEST_BACKUP_BYTES = 5 * 1024 * 1024;
+export const LARGEST_BACKUP_BYTES = 25 * 1024 * 1024;
 const DAYS_BEFORE_A_NUDGE = 30;
 
 export function shortDate(moment: string): string {
