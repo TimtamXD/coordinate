@@ -33,9 +33,11 @@ impl Coordinate {
     }
 
     pub async fn agent_access(&self, key: &str) -> HouseholdResult<HouseholdAccess> {
-        let member = member_with_key(&*self.database.lock().await, &fingerprint(key))
-            .await?
-            .ok_or(HouseholdError::Unauthorised)?;
+        let member_with_this_key =
+            member_with_key(&*self.database.lock().await, &fingerprint(key)).await?;
+        let Some(member) = member_with_this_key else {
+            return self.app_access(key).await;
+        };
         Ok(HouseholdAccess {
             household: self.household(&member.household_id),
             actor: Actor {

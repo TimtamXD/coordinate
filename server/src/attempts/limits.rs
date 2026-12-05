@@ -40,3 +40,9 @@ pub const WRONG_CODES_EVERYWHERE: AttemptLimit = AttemptLimit {
 
 pub const EVERYONE: &str = "everyone";
 pub const ATTEMPTS_KEPT_FOR: Duration = Duration::days(1);
+
+pub const APP_REGISTRATIONS_BY_NETWORK: AttemptLimit = AttemptLimit {
+    purpose: "oauth-register",
+    most: 20,
+    within: Duration::hours(1),
+};
